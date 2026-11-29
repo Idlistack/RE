@@ -186,6 +186,8 @@ function render(force) {
       const line = stop.handover || stop.leadIn || (peopleOf(stop).length === 1 ? P("joins", { name: C.personas[stop.persona].name }) : "");
       return (app.innerHTML = card(stop.team ? "route" : personaIcon(C, stopPersona(stop)), line));
     }
+    case "lead": // the lead-in to the people we ride with next, as the handover shows it
+      return (app.innerHTML = card(stop.team ? "route" : personaIcon(C, stopPersona(stop)), stop.leadInBefore || ""));
     case "ignite": case "fired": return (app.innerHTML = card("bolt", C.ignition.phone));
     case "ride": {
       const dest = placeOf(C, stop)?.name;

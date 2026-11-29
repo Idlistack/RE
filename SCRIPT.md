@@ -145,6 +145,8 @@ _Presenter note (not on screen): A pause, no vote. Read the line on screen, then
 
 ## Stop 4 of 6 · Nagpur · The checkpost · Arif, Tech lead
 
+Lead-in (its own screen, before the situation; the handover card's style): **Meera and Lakshmi hand their data to Arif to sort.**
+
 _Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers. The spreadsheet on screen is invented sample data._
 _Presenter note (not on screen): The facts, to say aloud: Records hold names, phones and exact locations. Some villages have only a few families._
 Spreadsheet (invented sample data, on the listen and vote screens; phones: rows 1, 4, 5 in the situation sheet):
@@ -179,6 +181,8 @@ Handover: **Arif joins the convoy.**
 
 **Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
 _Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name._
+
+Lead-in (its own screen, before the situation; the handover card's style): **Now Meera, Lakshmi and Arif must work as one team.**
 
 Card heading: **Conservation team** · Jhansi
 

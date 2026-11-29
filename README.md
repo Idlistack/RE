@@ -107,7 +107,8 @@ ride, one line per click on the prologue card), `ignition`,
 `note` (the persona's intro, for the presenter), `meta` (the card's label/value rows, Q1 and Q2), `factsNote` (the
 same facts as sentences, in the presenter's notes), `summary` (the phones' one line under
 the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
-`handover` or `leadIn` (the one line on the handover screen), `leadIns` (one line per option, in the presenter's
+`handover` or `leadIn` (the one line on the handover screen after the stop), `leadInBefore` (a lead-in on its own
+screen right before the stop's situation, in the handover card's style: the leads to Arif and to the team), `leadIns` (one line per option, in the presenter's
 notes), and for a team stop `teamName` and `teamRole` (the card's header). Steps and hidden costs can carry a `note`
 too; a hidden cost's `riders` are the riders whose bikes carry its marker (Q4's: all three; never the Tech4Good crew).
 `storySoFar` is kept in the file but no longer shown: the header shows only "Stop n of 6 · Place".

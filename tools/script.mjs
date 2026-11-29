@@ -75,6 +75,7 @@ for (const st of C.stops) {
     note(b.note);
     w();
   }
+  if (st.leadInBefore) w(`Lead-in (its own screen, before the situation; the handover card's style): **${st.leadInBefore}**\n`);
   if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}\n`);
   if (st.voices) {
     w("Voices (the team card):");

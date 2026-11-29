@@ -738,7 +738,8 @@
       "factsNote": [
         "Records hold names, phones and exact locations",
         "Some villages have only a few families"
-      ]
+      ],
+      "leadInBefore": "Meera and Lakshmi hand their data to Arif to sort."
     },
     {
       "id": "jhansi",
@@ -834,7 +835,8 @@
         }
       ],
       "summary": "Reports, the AI and the warnings, linked.",
-      "teamName": "Conservation team"
+      "teamName": "Conservation team",
+      "leadInBefore": "Now Meera, Lakshmi and Arif must work as one team."
     },
     {
       "id": "palace",

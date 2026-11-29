@@ -438,7 +438,7 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "dash", "night", "gather", "ledger", "routes", "closing", "signoff", "rules", "takeaway", "handover", "card"];
+const OWN_CARD = ["arrive", "ride", "detour", "lead", "dash", "night", "gather", "ledger", "routes", "closing", "signoff", "rules", "takeaway", "handover", "card"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
   if (s.beat === "card") return `card|${s.step}`; // the card and its last line (Insight Out) share one card
@@ -503,6 +503,7 @@ function cardHTML(s, stop) {
   if (s.beat === "card") return cardStepHTML(s, stop);
   if (s.beat === "takeaway") return takeawayHTML(s, stop);
   if (s.beat === "handover") return handoverHTML(s, stop);
+  if (s.beat === "lead") return leadHTML(stop);
   if (stop.steps.some((x) => x.sites)) return sitesCardHTML(s, stop);
   return stopCardHTML(s, stop);
 }
@@ -675,7 +676,7 @@ function dashHTML(s) {
 
 // ------------------------------------------------------------------ after a question: takeaway, handover, the stop's own cards
 function stopPill(stop) {
-  if (stop.team) return teamPill(C, stop.team);
+  if (stop.team) return teamPill(C, stop.team, "label-lg", stop.teamName); // the three dots and "Conservation team"
   return stop.persona ? pill(C, stopPersona(stop)) : `<span class="pill persona" data-p="crew">${icon("explore")}<span class="label-lg">${esc(stopLabel(stop))} · ${esc(stop.spot)}</span></span>`;
 }
 function takeawayHTML(s, stop) {
@@ -694,6 +695,14 @@ function handoverHTML(s, stop) {
     <div class="row">${stopPill(stop)}</div>
     ${lead ? `<p class="lead-in pcb balance">${esc(lead)}</p>` : ""}
     ${line ? `<h1 class="solo-text balance">${esc(line)}</h1>` : ""}
+  </div>`;
+}
+/** The lead-in to the people we ride with next: the handover card, its pill in their colour (the team: the three
+ *  dots, in teal), the line in the lead-in style. */
+function leadHTML(stop) {
+  return `<div class="card solo handover lead" data-p="${stopPersona(stop)}">
+    <div class="row">${stopPill(stop)}</div>
+    <p class="lead-in pcb balance">${esc(stop.leadInBefore)}</p>
   </div>`;
 }
 /** "Lakshmi → Family 1": the swap drawn as two tokens. */
@@ -1013,7 +1022,7 @@ let roadKey = "";
 function waitingAt(s, stop, joined) {
   const pid = stop?.persona;
   if (!pid || pid === "crew" || joined.includes(pid)) return null;
-  return ["arrive", "detour", "listen", "vote", "locked", "reveal", "takeaway", "card"].includes(s.beat) ? pid : null;
+  return ["arrive", "detour", "lead", "listen", "vote", "locked", "reveal", "takeaway", "card"].includes(s.beat) ? pid : null;
 }
 const D = () => C.dashboard;
 function rider(pid) {

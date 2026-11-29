@@ -10,7 +10,7 @@
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
 //   beat   lobby | cold | title | crew | fact | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
 //          look | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
-//          handover | closing | signoff
+//          handover | lead | closing | signoff
 //   bolt   (detour screens) the hidden cost that comes due here
 //   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
 //   transient  plays by itself and moves on (the rides and the ignition)
@@ -67,7 +67,10 @@ export function buildScreens(C) {
     if (!st.sameCity) add({ key: `arrive-${st.id}`, slot: st.id, beat: "arrive", stop: si, enter: "Arrive" });
     // A hidden cost comes due on arrival, before anything else at the stop
     boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Hidden cost", optional: true }));
-    if (persona || st.team) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: st.team ? "Meet the team" : `Meet ${st.persona === "crew" ? persona.short : persona.name}` });
+    // The lead-in to the people we ride with next (the handover card's style), right before their situation
+    const meet = st.team ? "Meet the team" : persona ? `Meet ${st.persona === "crew" ? persona.short : persona.name}` : "";
+    if (st.leadInBefore) add({ key: `lead-${st.id}`, slot: `${st.id}-lead`, beat: "lead", stop: si, enter: meet });
+    if (persona || st.team) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: st.leadInBefore ? "The situation" : meet });
     for (const step of st.steps) {
       const base = { slot: step.id, stop: si, step: step.id };
       switch (step.type) {
