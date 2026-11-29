@@ -54,8 +54,15 @@ export function milestone(pid, top, bottom, ic) {
   return `<div class="milestone" data-p="${esc(pid)}">${ic ? icon(ic) : ""}<span class="mono-md caps">${esc(top)}</span><span class="label-sm">${esc(bottom)}</span></div>`;
 }
 
-/** The route (bottom HUD): passed stops ticked, the current one a pill in its persona's colour. */
-export function route(C, cur, { lobby = false, personaAt = () => "crew", riding = false } = {}) {
+/** Three small colour dots for a team stop ("Meera · Lakshmi · Arif"). */
+export const teamDots = (team) => `<span class="tdots" aria-hidden="true">${team.map((p) => `<i data-p="${esc(p)}"></i>`).join("")}</span>`;
+/** A team's pill: the dots and their names. */
+export function teamPill(C, team, cls = "label-lg", label) {
+  return `<span class="pill persona team-pill" data-p="crew">${teamDots(team)}<span class="${cls}">${esc(label ?? team.map((p) => C.personas[p].name).join(" · "))}</span></span>`;
+}
+
+/** The route (bottom HUD): passed stops ticked, the current one a pill in its persona's colour (a team: three dots). */
+export function route(C, cur, { lobby = false, personaAt = () => "crew", teamAt = () => null, riding = false } = {}) {
   const sep = `<span class="sep mono-md" aria-hidden="true">${lobby ? "→" : "──"}</span>`;
   return C.places
     .map((p, k) => {
@@ -64,7 +71,7 @@ export function route(C, cur, { lobby = false, personaAt = () => "crew", riding 
       if (k === cur && !riding)
         return lobby
           ? `<span class="stopname now" data-p="${pid}"><i class="dot"></i><span class="label-lg">${esc(p.name)}</span></span>`
-          : `<span class="stopname now" data-p="${pid}">${icon(last ? "flag" : personaIcon(C, pid))}<span class="label-lg">${esc(p.name)}</span></span>`;
+          : `<span class="stopname now" data-p="${pid}">${teamAt(p) ? teamDots(teamAt(p)) : icon(last ? "flag" : personaIcon(C, pid))}<span class="label-lg">${esc(p.name)}</span></span>`;
       if (k < cur || (riding && k === cur)) return `<span class="stopname done">${icon("check_circle")}<span class="label-lg">${esc(p.name)}</span></span>`;
       return `<span class="stopname label-lg">${esc(p.name)}</span>`;
     })

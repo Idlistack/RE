@@ -18,12 +18,15 @@ room's pick on the screen) and keeps its place. When the Worker answers again, t
 ## The route (v5)
 
 Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
-the guess "Who built it?") → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
+the guess "Who built it?", then "Anyone can build now. Let's go where the problems are.") → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
 (Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3,
-the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken bridge (no vote) → Stop 6 Travancore
+the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
+Question 4) → Stop 6 Travancore
 Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
 
-A question: LISTEN (the persona's intro line) → THINK (15 s, options hidden) → VOTE (60 s) → LOCK (the leading
+A question: LISTEN (the persona's intro line, or the team card's three voices) → VOTE (the question and the answers
+together; voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0
+it reads "Time's up. Locking soon.") → LOCK (the leading
 answer marked, or "Tie: the presenter will pick") → REVEAL (the choice coloured by its type, effect chips, the
 outcome sentence) → TAKEAWAY → HANDOVER (the lead-in for the room's choice, in the persona's colour). The
 persona's situation card stays on the left from LISTEN to REVEAL. A hidden cost comes due as its own screen
@@ -72,7 +75,7 @@ appears at the bottom right; move it away and it hides, so the audience sees onl
 presenter-only message (ties, low turnout, server news) shows inside the dock, never over the stage. The
 main button names the next action: **Begin**, **Turn the first card**, **Fire it up**, **Meet Meera**,
 **Show the question**, **Open voting**, **Lock votes**, **Reveal**, **Meera joins**, **Ride to Nagpur**,
-**Hidden cost**, **That night**. Beside it: Back, the Think/Vote timers (pause, add 15 s, reopen), Skip the
+**Hidden cost**, **That night**. Beside it: Back, the vote timer (pause, add 15 s, reopen), Skip the
 pump, Live/Host, sound, **Notes**, **Placeholders** (amber, with a count) and reset. In Host mode, click
 the room's answer on the screen. A clicker or the keyboard works without the dock.
 
@@ -80,7 +83,7 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 |---|---|
 | **→ / Space / Enter / PageDown** | The dock's main button (clickers work) |
 | **← / PageUp** | Back |
-| **V** · **P** · **+** | Lock now or reopen voting · pause the Think or Vote timer · add 15 seconds |
+| **V** · **P** · **+** | Lock now or reopen voting · pause the vote timer · add 15 seconds |
 | **A–D**, **1–9**, **0** | The room's pick by hand, 0 clears |
 | **S** · **M** · **L** · **F** | Skip the pump · sound · Host/Live · fullscreen |
 
@@ -89,8 +92,9 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 Every word on the projector and phones comes from this file: `lobby`, `coldOpen`, `crew`, `ignition`,
 `rules`, `dashboard`, `places` (the five route dots), `personas`, `bolts` (the hidden costs), `stops` in order and
 `routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
-`voice` (the intro line), `situation` (the facts on the situation card), `steps`, and optionally `handover`,
-`leadIns` (one line per option of the stop's question) and `storySoFar` (the HUD strip from that handover on).
+`voice` (the intro line), `situation` (the facts on the situation card), `steps`, and optionally
+`team` and `voices` (a three-voice stop: the team card replaces the situation card), `handover`,
+`leadIns` (one line per option of the stop's question) or `leadIn` (one line whatever the choice), and `storySoFar` (the HUD strip from that handover on).
 Step types: `look`, `guess`, `question`, `takeaway`, `card` (title, `bullets`, `foot`, and an optional `insight`
 line on the next click), `dash`, `night` (rows of cases matched against the room's choices), `gather`, `ledger`,
 `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;

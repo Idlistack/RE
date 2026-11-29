@@ -12,7 +12,6 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .saffron { color: var(--lakshmi-bright); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--g-md); }
 .row.between { justify-content: space-between; flex-wrap: nowrap; }
-.spacer { flex: 1; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc-bright); flex: none; }
 .dot.pulse { animation: pulse 1.6s ease-in-out infinite; margin-right: var(--g-xs); }
 @keyframes pulse { 50% { opacity: .35; } }
@@ -88,7 +87,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 #main { padding: var(--g-md) var(--section); display: grid; align-items: center; }
 #main > .layer { grid-area: 1 / 1; min-width: 0; }
 .card {
-  width: 100%; padding: var(--g-xl); border-radius: var(--r-xl); background: rgb(30 27 24 / .9); border: 1px solid var(--d-outline-variant); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  width: 100%; padding: var(--g-lg) var(--g-xl); border-radius: var(--r-xl); background: rgb(30 27 24 / .9); border: 1px solid var(--d-outline-variant); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   /* A soft local scrim: the card darkens only the scene right around it */
   box-shadow: 0 0 0 1px rgb(0 0 0 / .2), 0 24px 140px 56px rgb(12 10 8 / .42);
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: var(--g-xl); transform-origin: center;
@@ -119,7 +118,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .fact.on { opacity: 1; }
 @keyframes rev { 50% { filter: brightness(1.6); transform: scaleY(1.3); } }
 /* One line at a time: the prologue and the story beats sit in a compact card, centred over the scene */
-.card.prologue { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-md); max-width: 1040px; justify-self: center; background: rgb(30 27 24 / .78); }
+.card.prologue { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-md); max-width: 1040px; justify-self: center; }
 .prologue [data-title]:empty { display: none; }
 .prologue [data-line] { font: 600 36px/46px var(--f-display); color: var(--d-on-surface); }
 .prologue [data-title]:not(:empty) + [data-line] { font: 600 26px/34px var(--f-ui); color: var(--d-on-surface-variant); }
@@ -134,8 +133,8 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .meter.rev i { transform-origin: left; }
 
 /* ---------------------------------------------------------------- arrive and ride cards */
-.card.arrive { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-sm); max-width: 760px; justify-self: center; background: rgb(30 27 24 / .78); }
-.card.ride { display: flex; flex-direction: column; align-items: center; gap: var(--g-sm); max-width: 640px; justify-self: center; text-align: center; background: rgb(30 27 24 / .8); }
+.card.arrive { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-sm); max-width: 760px; justify-self: center; }
+.card.ride { display: flex; flex-direction: column; align-items: center; gap: var(--g-sm); max-width: 640px; justify-self: center; text-align: center; }
 .card.ride .mono-lg { color: var(--lakshmi-bright); font-size: 32px; line-height: 40px; }
 .card.ride .ic { font-size: 40px; }
 
@@ -293,20 +292,20 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* The dashboard on the lead motorcycle: arrival (clock face, time, early or late), fuel, hidden costs, labelled */
 .dash { display: none; position: relative; align-items: stretch; gap: 8px; padding: 4px 14px 5px 8px; border-radius: var(--r-lg); background: rgb(16 14 11 / .92); border: 1px solid var(--d-outline-variant); white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
 .trip-on .dash { display: inline-flex; }
-.dcell { display: flex; flex-direction: column; gap: 1px; }
-.dl { font: 600 10px/12px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-on-surface-variant); }
-.dv { display: inline-flex; align-items: center; gap: 6px; font: 600 16px/22px var(--f-mono); font-variant-numeric: tabular-nums; }
+.dcell { display: flex; flex-direction: column; gap: 0; }
+.dl { font: 600 15px/18px var(--f-ui); letter-spacing: .6px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.dv { display: inline-flex; align-items: center; gap: 6px; font: 600 18px/24px var(--f-mono); font-variant-numeric: tabular-nums; }
 .dash .dt { color: var(--meera-bright); }
 .dash.late .dt { color: var(--lakshmi-bright); }
-.dlate { font: 500 12px/16px var(--f-mono); color: var(--meera-bright); }
+.dlate { font: 500 15px/20px var(--f-ui); color: var(--meera-bright); }
 .dash.late .dlate { color: var(--lakshmi-bright); }
 .dash .df { color: var(--d-on-surface); }
 .dash .dh { color: var(--d-on-surface); }
 .dash.owed .dh { color: #FBBF24; }
-.dash .dclock { width: 20px; height: 20px; }
+.dash .dclock { width: 22px; height: 22px; }
 .dash .dsep { width: 1px; align-self: stretch; background: var(--d-outline-variant); }
-.dash .dfuel { font-size: 16px; color: var(--lakshmi-bright); }
-.dash .dwarn { font-size: 16px; opacity: .45; }
+.dash .dfuel { font-size: 18px; color: var(--lakshmi-bright); }
+.dash .dwarn { font-size: 18px; opacity: .45; }
 .dash.owed .dwarn { opacity: 1; }
 .dash.bump { animation: bump 700ms var(--glide-ease); }
 @keyframes bump { 30% { transform: scale(1.12); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lakshmi-bright) 40%, transparent), 0 4px 16px rgb(0 0 0 / .35); } }
@@ -323,12 +322,13 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 
 /* Effect chips: green = time saved, amber = time added, red-orange = rupees and bolts */
 .chips { display: inline-flex; flex-wrap: wrap; gap: var(--g-sm); }
-.fx { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: var(--r-full); font: 600 14px/22px var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid; background: rgb(16 14 11 / .9); }
+.fx { display: inline-flex; align-items: center; gap: 6px; padding: 2px 14px; border-radius: var(--r-full); font: 600 18px/28px var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid; background: rgb(16 14 11 / .9); }
 .warn-ic { display: inline-grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: #F59E0B; color: #1E1B18; font: 800 .72em/1 var(--f-ui); flex: none; }
 .fx.saved { color: #4ade80; border-color: rgb(74 222 128 / .55); background: color-mix(in srgb, #4ade80 14%, rgb(16 14 11 / .9)); }
 .fx.added { color: #fbbf24; border-color: rgb(251 191 36 / .55); background: color-mix(in srgb, #fbbf24 14%, rgb(16 14 11 / .9)); }
 .fx.rupees { color: #fb8a5a; border-color: rgb(251 138 90 / .6); background: color-mix(in srgb, #fb8a5a 14%, rgb(16 14 11 / .9)); }
-.fx.bolt { color: #FBBF24; border-color: rgb(245 158 11 / .7); background: color-mix(in srgb, #F59E0B 16%, rgb(16 14 11 / .9)); }
+.fx.bolt { color: #fb8a5a; border-color: rgb(251 138 90 / .6); background: color-mix(in srgb, #fb8a5a 14%, rgb(16 14 11 / .9)); }
+.fx .warn-ic { background: #fb8a5a; }
 .chips.big .fx { font-size: 20px; line-height: 30px; padding: 4px 18px; }
 .chips.big .fx { animation: chipin 500ms var(--glide-ease) both; }
 .chips.big .fx:nth-child(2) { animation-delay: 120ms; }
@@ -354,7 +354,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 @keyframes jolt { 0% { transform: none; } 18% { transform: translateX(16px) rotate(-3deg); } 38% { transform: translateX(-6px) rotate(1.5deg); } 60% { transform: translateX(3px); } 100% { transform: none; } }
 
 /* ---------------------------------------------------------------- rules */
-.card.rules { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-lg); max-width: 1000px; justify-self: center; background: rgb(30 27 24 / .82); }
+.card.rules { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-lg); max-width: 1000px; justify-self: center; }
 .rule-lines { display: flex; flex-direction: column; gap: var(--g-md); text-align: left; }
 .rule-lines li { display: flex; align-items: center; gap: var(--g-md); animation: rise 500ms var(--glide-ease) both; animation-delay: calc(var(--k) * 380ms + 200ms); }
 .rule-lines li > span:last-child { font: 500 26px/34px var(--f-ui); }
@@ -363,13 +363,13 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .rule-lines li:last-child > span:last-child { font-weight: 600; color: #FBBF24; }
 
 /* ---------------------------------------------------------------- detour card */
-.card.detour { display: flex; flex-direction: column; gap: var(--g-md); max-width: 1040px; justify-self: center; border: 2px solid color-mix(in srgb, #F59E0B 70%, transparent); }
+.card.detour { display: flex; flex-direction: column; gap: var(--g-md); max-width: 1040px; justify-self: center; }
 .card.detour .display-md { color: #FBBF24; text-transform: uppercase; letter-spacing: 3px; }
 .card.detour .msg { font: 600 32px/42px var(--f-display); color: var(--d-on-surface); }
 .card.detour .pill .warn-ic { font-size: 18px; }
 
 /* ---------------------------------------------------------------- petrol pump: the dashboard, large */
-.card.dash-card { display: flex; flex-direction: column; gap: var(--g-lg); max-width: 1100px; justify-self: center; align-items: center; padding: var(--g-xl) var(--g-xl); }
+.card.dash-card { display: flex; flex-direction: column; gap: var(--g-lg); max-width: 1100px; justify-self: center; align-items: center; }
 .kicker { letter-spacing: 2px; font-size: 16px; }
 .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-md); width: 100%; }
 .readout { display: flex; align-items: center; justify-content: center; gap: var(--g-md); padding: var(--g-lg); border-radius: var(--r-xl); background: var(--d-surface-container); border: 1px solid var(--d-outline-variant); }
@@ -389,20 +389,23 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .card.dash-card .prompt { font: 600 36px/46px var(--f-display); color: var(--d-on-surface); text-align: center; }
 
 /* ---------------------------------------------------------------- the trip ledger and routes */
-.card.ledger, .card.routes { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md) var(--g-xl); }
-.ledger-head { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: var(--g-lg); align-items: end; }
+.card.ledger, .card.routes { display: flex; flex-direction: column; gap: var(--g-sm); }
+/* The ledger: the totals on the left, one row per choice and per hidden cost on the right */
+.card.ledger { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: center; gap: var(--g-lg); }
+.ledger-head { display: flex; flex-direction: column; gap: var(--g-md); }
 .ledger-head > div { display: flex; flex-direction: column; gap: 2px; }
 .ledger-head .ok { color: var(--meera-bright); }
 .ledger-head .warn { color: var(--lakshmi-bright); }
 .ledger-head .stat b { color: var(--d-on-surface); }
 .ledger-rows { display: flex; flex-direction: column; gap: 6px; }
-.ledger-rows li { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: var(--g-md); padding: 8px var(--g-md); border-radius: var(--r-md); background: var(--d-surface-container); border-left: 3px solid var(--pc-bright); font: 400 18px/24px var(--f-ui); }
+.ledger-rows { gap: 4px !important; }
+.ledger-rows li { display: grid; grid-template-columns: 160px 1fr auto; align-items: center; gap: var(--g-md); padding: 5px var(--g-md); border-radius: var(--r-md); background: var(--d-surface-container); border-left: 3px solid var(--pc-bright); font: 400 18px/24px var(--f-ui); }
 .ledger-rows li.broke { border-left-color: #F59E0B; background: color-mix(in srgb, #F59E0B 9%, var(--d-surface-container)); }
 .ledger-rows .where { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .ledger-rows li.broke .where { color: #FBBF24; }
 .ledger-rows .what b { color: var(--pc-bright); margin-right: 4px; font-family: var(--f-mono); }
 .ledger-head .stat b.headline-lg { font-size: 32px; line-height: 40px; }
-.route-chart { width: 100%; max-height: 210px; height: auto; display: block; }
+.route-chart { width: 100%; max-height: 160px; height: auto; display: block; }
 .route-chart .axis { font: 500 13px var(--f-mono); fill: var(--d-on-surface-variant); }
 .route-chart .tick { stroke: var(--d-outline-variant); stroke-dasharray: 2 4; }
 .route-chart .ideal { stroke: var(--d-outline); stroke-dasharray: 6 6; }
@@ -433,7 +436,6 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .room-key { font-size: 16px; }
 
 .card.closing { max-width: 1100px; }
-.closing-text { font: 500 24px/36px var(--f-ui); color: var(--d-on-surface); text-align: left; }
 .card.signoff h1 { color: var(--crew-bright); }
 .closing-lines { display: flex; flex-direction: column; align-items: center; gap: var(--g-md); text-align: center; }
 .closing-lines li { font: 600 32px/42px var(--f-display); color: var(--d-on-surface); animation: rise 600ms var(--glide-ease) both; animation-delay: calc(var(--k) * 500ms + 200ms); }
@@ -442,7 +444,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .card.closing.more .closing-more { display: flex; flex-direction: column; align-items: center; }
 
 /* ---------------------------------------------------------------- cold open: four cards, turned one by one */
-.card.coldcards { display: flex; flex-direction: column; align-items: center; gap: var(--g-md); padding: var(--g-lg); background: rgb(30 27 24 / .72); }
+.card.coldcards { display: flex; flex-direction: column; align-items: center; gap: var(--g-md); }
 .cc-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g-lg); perspective: 1400px; }
 .coldcards.n3 { max-width: 1180px; justify-self: center; }
 .coldcards.n3 .cc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -477,7 +479,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .cc-place { color: var(--d-on-surface-variant); letter-spacing: 1px; }
 .avatar { display: inline-grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--pc); color: var(--pc-on); font-size: 28px; }
 /* ---------------------------------------------------------------- the line after the cards */
-.card.coldline { gap: var(--g-md); padding: var(--g-xl) var(--section); }
+.card.coldline { gap: var(--g-md); }
 .cl-row { display: flex; justify-content: center; gap: var(--section); }
 .cl-who { display: flex; flex-direction: column; align-items: center; gap: var(--g-sm); color: var(--d-on-surface); animation: rise 600ms var(--glide-ease) both; animation-delay: calc(var(--k) * 180ms); }
 .cl-av { width: 72px; height: 72px; font-size: 36px; }
@@ -540,20 +542,20 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 
 
 /* ================================================================ v5: the question card, the stop's own cards, the palace */
-/* A question: the persona's situation on the left, the question on the right (listen → think → vote → locked → reveal).
+/* A question: the persona's situation on the left, the question on the right (listen → vote → locked → reveal).
    The layout never changes between those beats, so nothing jumps. Text stays at 18 CSS px or more (24 px at 1080p). */
-.card.qcard { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--g-lg); padding: var(--g-lg); align-items: stretch; }
-.situ { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md) var(--g-lg) var(--g-lg); border-radius: var(--r-xl); background: color-mix(in srgb, var(--pc) 14%, var(--d-surface-container)); border: 1px solid color-mix(in srgb, var(--pc-bright) 55%, transparent); }
+.card.qcard { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--g-lg); align-items: stretch; }
+.situ { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md) var(--g-lg); border-radius: var(--r-lg); background: var(--d-surface-container); border-left: 4px solid var(--pc-bright); }
 .situ-head { display: flex; align-items: center; gap: var(--g-md); }
 .situ-av { width: 56px; height: 56px; font-size: 28px; }
 .situ-who { display: flex; flex-direction: column; }
-.situ-who b { font: 700 30px/36px var(--f-display); color: var(--d-on-surface); }
-.situ-who span { font: 600 18px/24px var(--f-ui); color: var(--pc-bright); }
+.situ-who b { font: 700 30px/36px var(--f-display); color: var(--pc-bright); }
+.situ-who span { font: 600 18px/24px var(--f-ui); color: var(--d-on-surface-variant); }
 .situ-place { font: 500 16px/22px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-on-surface-variant); padding-bottom: var(--g-sm); border-bottom: 1px solid var(--d-outline-variant); }
 .situ-facts { display: flex; flex-direction: column; gap: 10px; }
 .situ-facts li { position: relative; padding-left: 22px; font: 500 19px/26px var(--f-ui); color: var(--d-on-surface); }
-.situ-facts li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--pc-bright); }
-.col-q { display: flex; flex-direction: column; gap: 10px; min-width: 0; justify-content: center; }
+.situ-facts li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--d-on-surface-variant); }
+.col-q { display: flex; flex-direction: column; gap: 8px; min-width: 0; justify-content: center; }
 .q-top { display: flex; align-items: center; justify-content: space-between; gap: var(--g-md); min-height: 32px; }
 .q-n { font: 600 18px/24px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--pc-bright); }
 .status { display: inline-flex; align-items: center; gap: var(--g-md); margin-left: auto; }
@@ -565,13 +567,12 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .story { font: 400 20px/28px var(--f-ui); color: var(--d-on-surface); }
 .story.context { font-style: italic; color: var(--d-on-surface-variant); }
 .story.solo { font: 600 30px/40px var(--f-display); color: var(--d-on-surface); }
-.q-head { font: 600 34px/42px var(--f-display); color: var(--d-on-surface); }
+.q-head { font: 600 32px/40px var(--f-display); color: var(--d-on-surface); }
 .q-meter { height: 10px; }
 .q-meter i { background: var(--pc-bright); }
-/* The timer bar shows while thinking and voting; its room is kept after, so the answers never move */
+/* The timer bar shows while voting; its room is kept after, so the answers never move */
 [data-beat="locked"] .q-meter, [data-beat="reveal"] .q-meter { visibility: hidden; }
 [data-beat="listen"] .q-meter, [data-beat="listen"] .opts, [data-beat="listen"] .q-top { display: none; }
-[data-beat="think"] .opts { visibility: hidden; }
 
 /* Answers: the share of votes fills each card from the left */
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--g-sm); }
@@ -606,16 +607,16 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 [data-t="answer"] { --tc: #4ADE80; }
 .tag[data-t] { color: var(--tc); }
 .st-label.chose { color: var(--tc); }
-[data-beat="reveal"] .opt:not(.chosen) { opacity: .55; }
+[data-beat="reveal"] .opt:not(.chosen) { opacity: .5; }
 .outcome { display: flex; align-items: center; flex-wrap: wrap; gap: var(--g-sm) var(--g-md); }
-.outcome-line { flex: 1 1 360px; font: 600 22px/30px var(--f-ui); color: var(--tc); }
-.chips.big .fx { font-size: 20px; line-height: 30px; padding: 4px 16px; animation: chipin 500ms var(--glide-ease) both; }
+.outcome-line { flex: 1 1 360px; font: 600 20px/27px var(--f-ui); color: var(--tc); }
+.chips.big .fx { animation: chipin 500ms var(--glide-ease) both; }
 .chips.big .fx:nth-child(2) { animation-delay: 120ms; }
 .chips.big .fx:nth-child(3) { animation-delay: 240ms; }
 /* The guess: who built it */
 .reveal-note { font: 600 22px/30px var(--f-ui); color: #4ADE80; }
 .reveal-line { font: 700 26px/34px var(--f-display); color: var(--d-on-surface); animation: rise 700ms 1.2s var(--glide-ease) both; }
-.card.sites-q { align-items: center; padding: var(--g-lg); gap: var(--g-lg); }
+.card.sites-q { align-items: center; gap: var(--g-lg); }
 .card.sites-look { max-width: 1000px; justify-self: center; }
 .card.sites-look .story.solo { text-align: center; }
 
@@ -626,7 +627,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .card.handover .lead-in + .solo-text { font: 600 26px/34px var(--f-ui); color: var(--d-on-surface-variant); }
 
 /* A stop's own card: a title and short bullets; the last line (Insight Out) arrives on the next click */
-.card.info { display: flex; flex-direction: column; gap: var(--g-md); max-width: 1120px; justify-self: center; padding: var(--g-lg) var(--g-xl); }
+.card.info { display: flex; flex-direction: column; gap: var(--g-md); max-width: 1120px; justify-self: center; }
 .info-title { font: 700 34px/42px var(--f-display); color: var(--d-on-surface); }
 .info-bullets { display: flex; flex-direction: column; gap: 10px; }
 .info-bullets li { position: relative; padding-left: 26px; font: 500 22px/30px var(--f-ui); color: var(--d-on-surface); animation: rise 500ms var(--glide-ease) both; animation-delay: calc(var(--k) * 260ms + 150ms); }
@@ -643,9 +644,9 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .ins-mark { background: color-mix(in srgb, var(--crew-bright) 20%, transparent); color: var(--crew-bright); padding: 0 .2em; border-radius: var(--r-sm); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 /* That night: one line per row, the outcome of the room's own choices */
-.card.night { display: flex; flex-direction: column; gap: var(--g-md); max-width: 1080px; justify-self: center; }
+.card.night { display: flex; flex-direction: column; gap: var(--g-sm); max-width: 1080px; justify-self: center; }
 .night-rows { display: flex; flex-direction: column; gap: var(--g-sm); }
-.night-rows li { display: grid; grid-template-columns: auto 170px 1fr; align-items: center; gap: var(--g-md); padding: 12px var(--g-lg); border-radius: var(--r-lg); background: var(--d-surface-container); border-left: 4px solid var(--pc-bright); animation: rise 600ms var(--glide-ease) both; animation-delay: calc(var(--k) * 600ms + 200ms); }
+.night-rows li { display: grid; grid-template-columns: auto 170px 1fr; align-items: center; gap: var(--g-md); padding: 8px var(--g-lg); border-radius: var(--r-lg); background: var(--d-surface-container); border-left: 4px solid var(--pc-bright); animation: rise 600ms var(--glide-ease) both; animation-delay: calc(var(--k) * 600ms + 200ms); }
 .n-av { width: 48px; height: 48px; font-size: 24px; }
 .n-label { font: 600 18px/24px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--pc-bright); }
 .n-text { font: 600 28px/36px var(--f-display); color: var(--d-on-surface); }
@@ -665,3 +666,49 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .t-av { width: 48px; height: 48px; font-size: 24px; }
 .t-line { font: 600 26px/34px var(--f-display); color: var(--d-on-surface); }
 .gather-line { font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); text-align: center; animation: rise 700ms 1.2s var(--glide-ease) both; }
+
+/* ================================================================ v5 · Question 4 and the polish pass */
+/* Voting stays open until the presenter locks it: at 0 the label says so */
+.st-up { display: none; color: var(--lakshmi-bright); }
+.card.times-up .st-open { display: none; }
+.card.times-up .st-up { display: inline-flex; }
+.card.times-up .st-clock { color: var(--lakshmi-bright); }
+
+/* A three-voice stop: the team card (one compact row per persona, appearing one by one on LISTEN) */
+.situ.team { border-left-color: var(--crew-bright); }
+.team-rows { display: flex; flex-direction: column; gap: var(--g-md); }
+.team-rows li { display: grid; grid-template-columns: auto 1fr; gap: var(--g-sm) var(--g-md); align-items: start; padding-left: 10px; border-left: 3px solid var(--pc-bright); }
+.team-rows b { font: 700 22px/28px var(--f-display); color: var(--pc-bright); }
+.team-rows p { font: 500 19px/26px var(--f-ui); color: var(--d-on-surface); }
+.tm-av { width: 40px; height: 40px; font-size: 20px; }
+[data-beat="listen"] .team-rows li { animation: rise 500ms var(--glide-ease) both; animation-delay: calc(var(--k) * 600ms + 200ms); }
+.q-head.place-head { font: 700 44px/52px var(--f-display); }
+/* Team pills: three small colour dots and the names */
+.tdots { display: inline-flex; gap: 3px; }
+.tdots i { width: 9px; height: 9px; border-radius: 50%; background: var(--pc-bright); box-shadow: 0 0 0 1.5px rgb(16 14 11 / .6); }
+.team-pill { gap: var(--g-sm); }
+/* The three in the convoy glow a little during their stop */
+.team-stop .rider:is([data-p="meera"], [data-p="lakshmi"], [data-p="arif"]) .bike { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--pc-bright) 55%, transparent)); }
+
+/* Late joiners: a medium QR code by the road while the first two votes are open */
+#joinbig { position: absolute; right: 190px; bottom: 6px; display: flex; align-items: center; gap: var(--g-md); padding: var(--g-sm) var(--g-md) var(--g-sm) var(--g-sm); border-radius: var(--r-lg); background: var(--l-surface-lowest); color: var(--l-on-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .4); opacity: 0; transform: translateY(12px); transition: opacity var(--enter), transform var(--enter); pointer-events: none; }
+#joinbig.on { opacity: 1; transform: none; }
+.jb-qr { width: 120px; height: 120px; }
+.jb-qr svg { width: 100%; height: 100%; display: block; }
+.jb-t { display: flex; flex-direction: column; gap: 2px; }
+.jb-t b { font: 700 22px/28px var(--f-display); }
+.jb-t span { font: 500 16px/22px var(--f-mono); color: var(--l-on-surface-variant); }
+
+/* A hidden cost: the DETOUR sign stands where the milestone was */
+#stage[data-beat="detour"] #sign { opacity: 0; transition: opacity 300ms; }
+
+/* Bengaluru: the voice beside the website, so the card fits without scaling */
+.sl-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--g-xl); align-items: center; }
+.card.sites-look .story.solo { text-align: left; }
+.card.sites-look { max-width: 1180px; }
+.card.sites-q { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+.card.sites-q .col-main, .card.sites-q .col-q { grid-column: auto; }
+
+/* That night and the routes: the room's own, marked */
+.card.night .room-tag { position: static; }
+.routes-foot { font: 600 22px/30px var(--f-display); text-align: center; color: var(--d-on-surface); }

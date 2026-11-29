@@ -127,3 +127,40 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-night .label-sm { color: var(--pc-ink); }
 .v-night [data-tone="bad"] .title-md { color: var(--l-error); }
 .v-closing { display: flex; flex-direction: column; gap: var(--g-sm); }
+
+/* ================================================================ v5 · Question 4 and the polish pass */
+/* All text at 16 px or more; tap targets at least 56 px */
+.voter .label-sm { font-size: 16px; line-height: 22px; }
+.voter .mono-md { font-size: 16px; line-height: 22px; }
+.voter .body-md { font-size: 16px; line-height: 24px; }
+.sit-btn { min-height: 56px; padding: var(--g-sm) var(--g-md); }
+.v-opt { min-height: 64px; }
+.v-go, .v-link { min-height: 56px; }
+.v-opt .key { width: 32px; height: 32px; }
+
+/* One card style, the same as the projector's situation card: a quiet surface, a thin left border in the colour */
+.v-card, .v-situ, .v-night li, .v-dash > div { border-radius: var(--r-lg); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
+.v-card, .v-situ { border-left: 4px solid var(--pc); }
+.v-card.quiet { border-left-color: var(--l-outline-variant); }
+.v-card.detour { border-left-color: #F59E0B; }
+.v-card.outcome { border-width: 1px 1px 1px 4px; }
+.v-card.outcome[data-t="smart"] { border-color: var(--l-outline-variant); border-left-color: #15803D; }
+.v-card.outcome[data-t="careful"] { border-color: var(--l-outline-variant); border-left-color: #0F766E; }
+.v-card.outcome[data-t="over-cautious"] { border-color: var(--l-outline-variant); border-left-color: #4338CA; }
+.v-card.outcome[data-t="shortcut"] { border-color: var(--l-outline-variant); border-left-color: #C2410C; }
+.v-chose { font: 600 16px/22px var(--f-mono); text-transform: uppercase; letter-spacing: 1px; color: var(--l-on-surface-variant); }
+.v-situ li::before { background: var(--l-on-surface-variant); }
+
+/* A team stop: three voices, and the dots in the header */
+.tdots { display: inline-flex; gap: 3px; }
+.tdots i { width: 9px; height: 9px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8); }
+.v-voices { display: flex; flex-direction: column; gap: var(--g-md); }
+.v-voices li { display: flex; gap: var(--g-sm); align-items: flex-start; padding-left: 0; }
+.v-voices li::before { display: none; }
+.v-voices b { color: var(--pc-ink); }
+.badge.sm { width: 36px; height: 36px; border-radius: 50%; background: var(--pc); color: var(--pc-on); display: grid; place-items: center; font-size: 18px; flex: none; }
+/* Header and footer stay on one line at 16 px: beside the situation button, the connection shows as its dot */
+.v-side, .v-foot span { white-space: nowrap; }
+.v-head:has(.sit-btn) .v-side .label-sm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.v-foot #km { font-family: var(--f-ui); font-weight: 500; letter-spacing: 0; }
+.v-foot { gap: var(--g-sm); }

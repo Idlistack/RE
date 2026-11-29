@@ -3,7 +3,6 @@
   "config": {
     "publicUrl": "",
     "voteSeconds": 60,
-    "thinkSeconds": 15,
     "extendSeconds": 15,
     "rideMs": 3000,
     "lowTurnout": 0.3,
@@ -36,7 +35,6 @@
   "ui": {
     "playersOnBoard": "Players on board",
     "hostMode": "Host mode",
-    "thinkLabel": "Think it over",
     "votesLocked": "Votes locked",
     "builtBy": "Built by",
     "took": "Took",
@@ -52,7 +50,6 @@
       "lookUp": "Look up.",
       "lookAtScreen": "Look at the screen.",
       "listenTo": "Listen to {name}.",
-      "think": "Think it over. Options coming.",
       "sendFailed": "That didn't go through. Check your connection and tap again.",
       "youreIn": "Your answer is in. Look up to see the room.",
       "locked": "Votes locked. Look up.",
@@ -67,6 +64,7 @@
       "progress": "{km} km of {total} km",
       "yourPick": "Your pick: {answer}",
       "roomChose": "The room chose {id}: {outcome}",
+      "roomChoseId": "The room chose {id}",
       "saved": "That saved {time}.",
       "savedHidden": "That saved {time}, but it left a hidden cost.",
       "cost": "That cost {time}.",
@@ -77,7 +75,11 @@
       "seeSituation": "{name} · see the situation",
       "backToVoting": "Back to voting",
       "theQuestion": "The question",
-      "seconds": "{n} s left"
+      "seconds": "{n} s left",
+      "timesUp": "Time's up. Locking soon.",
+      "close": "Close",
+      "theTeam": "The team",
+      "listenTeam": "Listen to the team."
     },
     "chapter": "Stop {n} of {total} · {name}",
     "towards": "On the road to {place} · {km}",
@@ -119,7 +121,9 @@
       "hours": "{n} hours",
       "minute": "1 minute",
       "minutes": "{n} minutes"
-    }
+    },
+    "timesUp": "Time's up. Locking soon.",
+    "thisRoom": "This room"
   },
   "lobby": {
     "title": "Join the ride",
@@ -179,11 +183,31 @@
     "note": "One screen, short. Point at the dashboard on the lead motorcycle: arrival, fuel and hidden costs stay on screen all the way."
   },
   "places": [
-    { "id": "bengaluru", "name": "Bengaluru", "km": 0 },
-    { "id": "adilabad", "name": "Adilabad", "km": 870 },
-    { "id": "nagpur", "name": "Nagpur", "km": 1050 },
-    { "id": "jhansi", "name": "Jhansi", "km": 1650 },
-    { "id": "palace", "name": "Travancore Palace", "km": 2100 }
+    {
+      "id": "bengaluru",
+      "name": "Bengaluru",
+      "km": 0
+    },
+    {
+      "id": "adilabad",
+      "name": "Adilabad",
+      "km": 870
+    },
+    {
+      "id": "nagpur",
+      "name": "Nagpur",
+      "km": 1050
+    },
+    {
+      "id": "jhansi",
+      "name": "Jhansi",
+      "km": 1650
+    },
+    {
+      "id": "palace",
+      "name": "Travancore Palace",
+      "km": 2100
+    }
   ],
   "personas": {
     "crew": {
@@ -244,6 +268,14 @@
       "minutes": 60,
       "rupees": 1500,
       "message": "Names were removed, but the file showed exactly where each attack happened. It got shared. Those spots map the tiger's movements, which is exactly what poachers look for."
+    },
+    "bolt4": {
+      "label": "One link broke",
+      "persona": "crew",
+      "breaksAt": "palace",
+      "minutes": 60,
+      "rupees": 1500,
+      "message": "One link broke. New sightings never reached the AI. Warnings went out on old data."
     }
   },
   "stops": [
@@ -282,17 +314,30 @@
           "type": "guess",
           "question": "Who built it?",
           "options": [
-            { "id": "A", "text": "A bird photographer who knows some coding" },
-            { "id": "B", "text": "A freelance designer using AI" },
-            { "id": "C", "text": "A small web team" },
-            { "id": "D", "text": "A finance professional with no coding background" }
+            {
+              "id": "A",
+              "text": "A bird photographer who knows some coding"
+            },
+            {
+              "id": "B",
+              "text": "A freelance designer using AI"
+            },
+            {
+              "id": "C",
+              "text": "A small web team"
+            },
+            {
+              "id": "D",
+              "text": "A finance professional with no coding background"
+            }
           ],
           "answer": "D",
           "revealNote": "A finance professional, with no coding background, using AI.",
           "revealLine": "Anyone can build now. The question is what's worth building.",
           "note": "A quick guess, not one of the three questions. Lock it, then reveal who built it."
         }
-      ]
+      ],
+      "leadIn": "Anyone can build now. Let's go where the problems are."
     },
     {
       "id": "adilabadA",
@@ -364,7 +409,10 @@
         "D": "The expert finally confirms the list. Lakshmi receives it with less daylight left."
       },
       "storySoFar": [
-        { "persona": "meera", "text": "Meera found the risk." }
+        {
+          "persona": "meera",
+          "text": "Meera found the risk."
+        }
       ]
     },
     {
@@ -436,8 +484,14 @@
         "D": "Every home is visited, but the last families hear the warning after dark. Lakshmi joins the convoy."
       },
       "storySoFar": [
-        { "persona": "meera", "text": "Meera found the risk." },
-        { "persona": "lakshmi", "text": "Lakshmi worked to warn the families." }
+        {
+          "persona": "meera",
+          "text": "Meera found the risk."
+        },
+        {
+          "persona": "lakshmi",
+          "text": "Lakshmi worked to warn the families."
+        }
       ]
     },
     {
@@ -533,9 +587,18 @@
       ],
       "handover": "Arif joins the convoy.",
       "storySoFar": [
-        { "persona": "meera", "text": "Meera found the risk." },
-        { "persona": "lakshmi", "text": "Lakshmi warned the families." },
-        { "persona": "arif", "text": "Arif is helping the team use their data responsibly." }
+        {
+          "persona": "meera",
+          "text": "Meera found the risk."
+        },
+        {
+          "persona": "lakshmi",
+          "text": "Lakshmi warned the families."
+        },
+        {
+          "persona": "arif",
+          "text": "Arif is helping the team use their data responsibly."
+        }
       ]
     },
     {
@@ -545,18 +608,90 @@
       "short": "Jhansi",
       "chapter": "The broken bridge",
       "scene": "bridge",
+      "team": [
+        "meera",
+        "lakshmi",
+        "arif"
+      ],
+      "voices": [
+        {
+          "persona": "meera",
+          "line": "New sightings make the warnings better."
+        },
+        {
+          "persona": "lakshmi",
+          "line": "My team sees them every day. We need an easy way to report."
+        },
+        {
+          "persona": "arif",
+          "line": "Then the AI updates, and the warning goes out."
+        }
+      ],
       "steps": [
         {
-          "id": "bridge",
-          "type": "card",
-          "title": "The team has made progress:",
-          "bullets": [
-            "The warning system works.",
-            "The person who built it leaves next month.",
-            "More villages want to use it."
+          "id": "q4",
+          "type": "question",
+          "question": "How do we connect it all?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Join the tools we already use",
+              "type": "shortcut",
+              "minutes": -30,
+              "rupees": 0,
+              "bolt": "bolt4",
+              "outcome": "Linked up in a day."
+            },
+            {
+              "id": "B",
+              "text": "One simple system for everyone",
+              "type": "smart",
+              "minutes": 15,
+              "rupees": 150,
+              "outcome": "Report, update, warn. All in one place."
+            },
+            {
+              "id": "C",
+              "text": "Separate systems, checked at each step",
+              "type": "careful",
+              "minutes": 30,
+              "rupees": 200,
+              "outcome": "Safe, but each check slows the warning."
+            },
+            {
+              "id": "D",
+              "text": "A custom system for every case",
+              "type": "over-cautious",
+              "minutes": 60,
+              "rupees": 500,
+              "outcome": "Covers everything. Months away."
+            }
           ],
-          "button": "The team's progress",
-          "note": "About 90 seconds: “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep. The question isn't just whether we can build something. It's whether the organisation can keep it useful.”"
+          "note": "After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep.”"
+        },
+        {
+          "id": "t4",
+          "type": "takeaway",
+          "text": "A warning system is only as strong as its weakest link."
+        }
+      ],
+      "leadIn": "The convoy heads for Delhi.",
+      "storySoFar": [
+        {
+          "persona": "meera",
+          "text": "Meera found the risk."
+        },
+        {
+          "persona": "lakshmi",
+          "text": "Lakshmi warned the families."
+        },
+        {
+          "persona": "arif",
+          "text": "Arif protected their data."
+        },
+        {
+          "persona": "crew",
+          "text": "Together, they connected it all."
         }
       ]
     },
@@ -578,26 +713,119 @@
               "persona": "meera",
               "label": "Cattle",
               "cases": [
-                { "when": [{ "q1": ["A"] }], "text": "One village lost cattle because it wasn't warned.", "tone": "bad" },
-                { "when": [{ "q1": ["D"] }, { "q2": ["B"] }], "text": "Some cattle were left out at dusk.", "tone": "mixed" },
-                { "text": "All brought in safe.", "tone": "good" }
+                {
+                  "when": [
+                    {
+                      "q1": [
+                        "A"
+                      ]
+                    }
+                  ],
+                  "text": "One village lost cattle because it wasn't warned.",
+                  "tone": "bad"
+                },
+                {
+                  "when": [
+                    {
+                      "q1": [
+                        "D"
+                      ]
+                    },
+                    {
+                      "q2": [
+                        "B"
+                      ]
+                    }
+                  ],
+                  "text": "Some cattle were left out at dusk.",
+                  "tone": "mixed"
+                },
+                {
+                  "text": "All brought in safe.",
+                  "tone": "good"
+                }
               ]
             },
             {
               "persona": "lakshmi",
               "label": "Families",
               "cases": [
-                { "when": [{ "q2": ["A"] }], "text": "Every family heard the warning in time.", "tone": "good" },
-                { "when": [{ "q2": ["B"] }], "text": "Many couldn't read the text.", "tone": "bad" },
-                { "when": [{ "q2": ["C", "D"] }], "text": "Some heard the warning after dark.", "tone": "mixed" }
+                {
+                  "when": [
+                    {
+                      "q2": [
+                        "A"
+                      ]
+                    }
+                  ],
+                  "text": "Every family heard the warning in time.",
+                  "tone": "good"
+                },
+                {
+                  "when": [
+                    {
+                      "q2": [
+                        "B"
+                      ]
+                    }
+                  ],
+                  "text": "Many couldn't read the text.",
+                  "tone": "bad"
+                },
+                {
+                  "when": [
+                    {
+                      "q2": [
+                        "C",
+                        "D"
+                      ]
+                    }
+                  ],
+                  "text": "Some heard the warning after dark.",
+                  "tone": "mixed"
+                }
               ]
             },
             {
               "persona": "arif",
               "label": "The tiger",
               "cases": [
-                { "when": [{ "q3": ["A"] }], "text": "Its movements were exposed.", "tone": "bad" },
-                { "text": "Its movements remained protected.", "tone": "good" }
+                {
+                  "when": [
+                    {
+                      "q3": [
+                        "A"
+                      ]
+                    }
+                  ],
+                  "text": "Its movements were exposed.",
+                  "tone": "bad"
+                },
+                {
+                  "text": "Its movements remained protected.",
+                  "tone": "good"
+                }
+              ]
+            },
+            {
+              "persona": "crew",
+              "label": "Warnings",
+              "cases": [
+                {
+                  "when": [
+                    {
+                      "q4": [
+                        "A"
+                      ]
+                    }
+                  ],
+                  "text": "Warnings went out on old data.",
+                  "tone": "bad"
+                },
+                {
+                  "text": "Warnings stayed up to date.",
+                  "tone": "good"
+                }
               ]
             }
           ],
@@ -608,9 +836,18 @@
           "id": "gather",
           "type": "gather",
           "cards": [
-            { "persona": "meera", "line": "I read the data." },
-            { "persona": "lakshmi", "line": "I reach the people." },
-            { "persona": "arif", "line": "I protect their data and keep it running." }
+            {
+              "persona": "meera",
+              "line": "I read the data."
+            },
+            {
+              "persona": "lakshmi",
+              "line": "I reach the people."
+            },
+            {
+              "persona": "arif",
+              "line": "I protect their data and keep it running."
+            }
           ],
           "line": "Meera found the risk. Lakshmi warned the families. Arif helped protect their data and make the system sustainable. None of them could have done it alone."
         },
@@ -645,10 +882,27 @@
     "title": "Four routes",
     "room": "This room",
     "list": [
-      { "id": "optimal", "name": "Best route", "line": "" },
-      { "id": "careful", "name": "Careful route", "line": "" },
-      { "id": "shortcut", "name": "All shortcuts", "line": "Saved {saved}. The hidden costs took {cost} and {rupees}." },
-      { "id": "over-cautious", "name": "Too safe", "line": "" }
-    ]
+      {
+        "id": "optimal",
+        "name": "Best route",
+        "line": ""
+      },
+      {
+        "id": "careful",
+        "name": "Careful route",
+        "line": ""
+      },
+      {
+        "id": "shortcut",
+        "name": "All shortcuts",
+        "line": "Saved {saved}. The hidden costs took {cost} and {rupees}."
+      },
+      {
+        "id": "over-cautious",
+        "name": "Too safe",
+        "line": ""
+      }
+    ],
+    "foot": "Nobody made it by 6:00. The best choices get you closest."
   }
 }

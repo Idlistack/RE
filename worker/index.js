@@ -3,15 +3,15 @@
 // The Durable Object holds only:
 //   - the current slot (the step id on screen, e.g. "q3") and phase
 //   - vote tallies per step, by option id
-//   - the think and voting countdowns and a random round id
+//   - the voting countdown and a random round id
 //   - the room's choice on the question on screen (an option id), whether the vote ended in a tie, and the room's
 //     choice at each question so far (option ids), so phones can show the outcome and the trip dashboard
 //   - anonymous random voter ids, to allow one vote per phone per step (wiped on reset)
 // No names, no IP addresses, no personal data.
 
 // The beat on screen (public/js/route.js → phaseOf): idle = lobby, open / closed = voting, and the story beats
-// phones show a status line for (cold open, arrive, listen, think, reveal, handover, ride, …).
-const PHASES = ["idle", "cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "think", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "closing", "signoff"];
+// phones show a status line for (cold open, arrive, listen, reveal, handover, ride, …).
+const PHASES = ["idle", "cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "closing", "signoff"];
 const SLOT_RE = /^[A-Za-z0-9_-]{1,24}$/; // slots are step ids
 const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const MAX_CHOICES = 12;
@@ -51,7 +51,7 @@ function cleanChoices(c) {
   if (!c || typeof c !== "object" || Array.isArray(c)) return {};
   return Object.fromEntries(Object.entries(c).filter(([k, v]) => SLOT_RE.test(k) && typeof v === "string" && ID_RE.test(v)).slice(0, MAX_CHOICES));
 }
-/** A countdown as the projector has it right now (voting, or the think time before it). */
+/** The voting countdown as the projector has it right now. */
 function countdown(v, slot, max) {
   const left = Math.max(0, Math.min(900000, Number(v.remainingMs) || 0));
   const duration = Math.max(1, Math.min(900, Number(v.duration) || max));
@@ -86,9 +86,6 @@ export class Game {
   voteView() {
     return this.view(this.state.vote);
   }
-  thinkView() {
-    return this.view(this.state.think);
-  }
 
   publicState(forPresenter) {
     const s = this.state;
@@ -100,7 +97,6 @@ export class Game {
       n: tally.n,
       riders: this.ctx.getWebSockets("voter").length, // phones connected right now (the lobby's "riders joined")
       vote: this.voteView(),
-      think: this.thinkView(),
       pick: s.pick || null,
       tie: !!s.tie,
       choices: s.choices || {},
@@ -187,15 +183,13 @@ export class Game {
         const choices = cleanChoices(body.choices);
         const changed = s.slot !== slot || s.phase !== body.phase || (s.pick || null) !== pick || !!s.tie !== tie || JSON.stringify(s.choices || {}) !== JSON.stringify(choices);
         Object.assign(s, { pick, tie, choices, slot, phase: body.phase });
-        // The countdowns, as the projector has them right now
-        const before = [this.voteView(), this.thinkView()];
+        // The voting countdown, as the projector has it right now
+        const before = this.voteView();
         if (body.vote && typeof body.vote === "object") s.vote = countdown(body.vote, slot, 60);
         else if (s.vote?.slot !== slot) s.vote = null;
-        s.think = body.think && typeof body.think === "object" ? countdown(body.think, slot, 15) : null;
-        const after = [this.voteView(), this.thinkView()];
+        const after = this.voteView();
         // Phones hear about a countdown that started, paused, locked or jumped (extended); not about it ticking down
-        const moved = (a, b) => !a !== !b || (!!a && (a.paused !== b.paused || a.locked !== b.locked || Math.abs(a.remainingMs - b.remainingMs) > 1500));
-        const timersChanged = moved(before[0], after[0]) || moved(before[1], after[1]);
+        const timersChanged = !before !== !after || (!!after && (after.paused !== before.paused || after.locked !== before.locked || Math.abs(after.remainingMs - before.remainingMs) > 1500));
         await this.ctx.storage.put("state", s);
         if (changed || timersChanged) this.scheduleBroadcast(true);
         return [{ ok: true, state: this.publicState(true) }, 200];

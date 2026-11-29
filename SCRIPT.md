@@ -66,6 +66,8 @@ _Presenter note (not on screen): Click the website (or press →) to bring it up
 Reveal: **A finance professional, with no coding background, using AI.** then **Anyone can build now. The question is what's worth building.**
 _Presenter note (not on screen): A quick guess, not one of the three questions. Lock it, then reveal who built it._
 
+Handover lead-in: **Anyone can build now. Let's go where the problems are.**
+
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
 
 Intro line: “Meera has spent 10 years studying tiger movements and cattle attacks.”
@@ -75,7 +77,7 @@ Situation card:
 - AI flags three villages at risk tonight, one of them Lakshmi's.
 - Most historical records come from the old patrol routes.
 
-**Question 1 of 3: What should Meera do?**  
+**Question 1 of 4: What should Meera do?**  
 _The AI has identified a pattern. But has it seen the whole picture?_
 
 | | Option | Type | Effect | Outcome |
@@ -108,7 +110,7 @@ Situation card:
 - Most have basic phones; many can't read.
 - Signal drops after 6 PM.
 
-**Question 2 of 3: How should Lakshmi warn them?**
+**Question 2 of 4: How should Lakshmi warn them?**
 
 | | Option | Type | Effect | Outcome |
 |---|---|---|---|---|
@@ -144,7 +146,7 @@ Situation card:
 - The records contain names, phone numbers and exact locations.
 - Some villages have only a few families.
 
-**Question 3 of 3: What should AI be allowed to see?**
+**Question 3 of 4: What should AI be allowed to see?**
 
 | | Option | Type | Effect | Outcome |
 |---|---|---|---|---|
@@ -168,22 +170,41 @@ Handover: **Arif joins the convoy.**
 
 Story so far (HUD, from here on): Meera found the risk. Lakshmi warned the families. Arif is helping the team use their data responsibly.
 
-## Stop 5 of 6 · Jhansi · The broken bridge
+## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
 
 **Hidden cost** from The checkpost (only if that shortcut was taken): +1 hr, +₹1,500 · “Names were removed, but the file showed exactly where each attack happened. It got shared. Those spots map the tiger's movements, which is exactly what poachers look for.”
 
-Card: **The team has made progress:**
-- The warning system works.
-- The person who built it leaves next month.
-- More villages want to use it.
-_Presenter note (not on screen): About 90 seconds: “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep. The question isn't just whether we can build something. It's whether the organisation can keep it useful.”_
+Voices (the team card):
+- Meera: “New sightings make the warnings better.”
+- Lakshmi: “My team sees them every day. We need an easy way to report.”
+- Arif: “Then the AI updates, and the warning goes out.”
+
+**Question 4 of 4: How do we connect it all?**
+
+| | Option | Type | Effect | Outcome |
+|---|---|---|---|---|
+| A | Join the tools we already use | Shortcut | −30 min, Hidden cost | Linked up in a day. |
+| B | One simple system for everyone | Smart | +15 min, +₹150 | Report, update, warn. All in one place. |
+| C | Separate systems, checked at each step | Careful | +30 min, +₹200 | Safe, but each check slows the warning. |
+| D | A custom system for every case | Over-cautious | +1 hr, +₹500 | Covers everything. Months away. |
+
+_Presenter note (not on screen): After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep.”_
+
+Takeaway: **A warning system is only as strong as its weakest link.**
+
+Handover lead-in: **The convoy heads for Delhi.**
+
+Story so far (HUD, from here on): Meera found the risk. Lakshmi warned the families. Arif protected their data. Together, they connected it all.
 
 ## Stop 6 of 6 · Travancore Palace · The gathering
+
+**Hidden cost** from The broken bridge (only if that shortcut was taken): +1 hr, +₹1,500 · “One link broke. New sightings never reached the AI. Warnings went out on old data.”
 
 **That night** (only the one line per row that matches the room's choices):
 - Cattle: Q1 = A → “One village lost cattle because it wasn't warned.” · Q1 = D or Q2 = B → “Some cattle were left out at dusk.” · otherwise → “All brought in safe.”
 - Families: Q2 = A → “Every family heard the warning in time.” · Q2 = B → “Many couldn't read the text.” · Q2 = C or D → “Some heard the warning after dark.”
 - The tiger: Q3 = A → “Its movements were exposed.” · otherwise → “Its movements remained protected.”
+- Warnings: Q4 = A → “Warnings went out on old data.” · otherwise → “Warnings stayed up to date.”
 
 Line: **The outcome reflects the decisions made along the way.**
 _Presenter note (not on screen): Read the three lines slowly. They follow from the room's own choices._
@@ -202,10 +223,12 @@ _Presenter note (not on screen): Read out the arrival time and the fuel bill, th
 
 | Route | Picks | Arrival | Fuel | Hidden costs | Line |
 |---|---|---|---|---|---|
-| Best route | B, A, B | 6:15 PM | ₹2,450 | 0 |  |
-| Careful route | C, C, C | 7:30 PM | ₹2,600 | 0 |  |
-| All shortcuts | A, B, A | 7:30 PM | ₹6,200 | 3 | Saved 1 hour 30 minutes. The hidden costs took 3 hours and ₹4,200. |
-| Too safe | D, D, D | 9:30 PM | ₹3,600 | 0 |  |
+| Best route | B, A, B, B | 6:30 PM | ₹2,600 | 0 |  |
+| Careful route | C, C, C, C | 8:00 PM | ₹2,800 | 0 |  |
+| All shortcuts | A, B, A, A | 8:00 PM | ₹7,700 | 4 | Saved 2 hours. The hidden costs took 4 hours and ₹5,700. |
+| Too safe | D, D, D, D | 10:30 PM | ₹4,100 | 0 |  |
+
+Under the routes: **Nobody made it by 6:00. The best choices get you closest.**
 
 The route that ends at the same time with the same fuel bill as the room is marked “This room”.
 _Presenter note (not on screen): The room's own route is the bright line. The routes are worked out from the options, never typed in._

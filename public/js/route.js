@@ -1,6 +1,7 @@
 // The Ride: the route as one ordered list of screens, shared by the projector and the phones.
 // Each screen is one beat of the story:
-//   RIDE → ARRIVE → (DETOUR, if a hidden cost comes due here) → LISTEN → THINK → VOTE → LOCK → REVEAL → TAKEAWAY → HANDOVER.
+//   RIDE → ARRIVE → (DETOUR, if a hidden cost comes due here) → LISTEN → VOTE → LOCK → REVEAL → TAKEAWAY → HANDOVER.
+// Voting opens with the question and stays open until the presenter locks it.
 // The presenter's main button always moves to the next screen, so every step is reached in order. A DETOUR screen
 // is in the list for every hidden cost that can come due at a stop; the projector passes over it when it isn't owed.
 // (In the code a hidden cost is still called a "bolt": planted by a shortcut, it "breaks" later.)
@@ -8,7 +9,7 @@
 // A screen: { i, key, slot, beat, stop, step, enter, transient }
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
 //   beat   lobby | cold | title | crew | fact | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
-//          look | think | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
+//          look | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
 //          handover | closing | signoff
 //   bolt   (detour screens) the hidden cost that comes due here
 //   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
@@ -62,12 +63,10 @@ export function buildScreens(C) {
     const place = placeOf(C, st);
     if (si > 0 && !st.sameCity)
       add({ key: `ride-${st.id}`, slot: `ride-${st.id}`, beat: "ride", stop: si, transient: true, enter: st.type === "pump" ? "Pull in to refuel" : `Ride to ${place?.name || st.spot}` });
-    // A hidden cost due at the destination comes due on the road in, before the convoy arrives; elsewhere, on arrival
-    const detours = () => boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Hidden cost", optional: true, onRoad: !!st.arrival }));
-    if (st.arrival) detours();
     if (!st.sameCity) add({ key: `arrive-${st.id}`, slot: st.id, beat: "arrive", stop: si, enter: "Arrive" });
-    if (!st.arrival) detours();
-    if (persona) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: `Meet ${st.persona === "crew" ? persona.short : persona.name}` });
+    // A hidden cost comes due on arrival, before anything else at the stop
+    boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Hidden cost", optional: true }));
+    if (persona || st.team) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: st.team ? "Meet the team" : `Meet ${st.persona === "crew" ? persona.short : persona.name}` });
     for (const step of st.steps) {
       const base = { slot: step.id, stop: si, step: step.id };
       switch (step.type) {
@@ -82,8 +81,7 @@ export function buildScreens(C) {
           add({ ...base, key: `${step.id}-reveal`, beat: "reveal", enter: "Reveal who built it" });
           break;
         case "question":
-          add({ ...base, key: `${step.id}-think`, beat: "think", enter: "Show the question" });
-          add({ ...base, key: `${step.id}-vote`, beat: "vote", enter: "Open voting" });
+          add({ ...base, key: `${step.id}-vote`, beat: "vote", enter: "Show the question" });
           add({ ...base, key: `${step.id}-locked`, beat: "locked", enter: "Lock votes" });
           add({ ...base, key: `${step.id}-reveal`, beat: "reveal", enter: "Reveal" });
           break;
@@ -117,11 +115,14 @@ export function buildScreens(C) {
           break;
       }
     }
-    if ((st.handover || st.leadIns) && persona && st.persona !== "crew")
-      add({ key: `handover-${st.id}`, slot: `${st.id}-out`, beat: "handover", stop: si, enter: `${persona.name} joins` });
+    if (st.handover || st.leadIns || st.leadIn)
+      add({ key: `handover-${st.id}`, slot: `${st.id}-out`, beat: "handover", stop: si, enter: st.team ? "Head for Delhi" : st.persona === "crew" ? "Point the way" : `${persona.name} joins` });
   });
   return out;
 }
+
+/** The personas a stop is about: its own, or its team (a three-voice stop). */
+export const peopleOf = (stop) => (stop?.team ? stop.team : stop?.persona && stop.persona !== "crew" ? [stop.persona] : []);
 
 /** "Stop 2 of 6": stops with a chapter name count; the pump is on the road. */
 export function stopNumber(C, stop) {

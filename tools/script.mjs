@@ -64,9 +64,14 @@ for (const st of C.stops) {
   const place = C.places.find((p) => p.id === st.place);
   w();
   if (st.type === "pump") w(`## Petrol pump · On the road to Nagpur (no question)`);
-  else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
+  else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.team ? ` · ${st.team.map((p) => persona(p).name).join(", ").replace(/, ([^,]*)$/, " & $1")}` : st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
   w();
   for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken): ${effectPhrase(C, b)} · “${b.message}”\n`);
+  if (st.voices) {
+    w("Voices (the team card):");
+    st.voices.forEach((v) => w(`- ${persona(v.persona).name}: “${v.line}”`));
+    w();
+  }
   if (st.voice) w(`${st.persona === "crew" ? "Crew voice" : "Intro line"}: “${st.voice}”\n`);
   if (st.situation) {
     w("Situation card:");
@@ -93,6 +98,8 @@ for (const st of C.stops) {
       w("| | Option | Type | Effect | Outcome |");
       w("|---|---|---|---|---|");
       step.options.forEach((o) => w(`| ${o.id} | ${o.text} | ${typeName(o.type)} | ${effectPhrase(C, o)} | ${o.outcome} |`));
+      w();
+      note(step.note);
       w();
     }
     if (step.type === "takeaway") w(`Takeaway: **${step.text}**\n`);
@@ -135,6 +142,7 @@ for (const st of C.stops) {
       w("|---|---|---|---|---|---|");
       for (const r of routes(C, buildScreens(C)))
         w(`| ${r.name} | ${Object.values(r.picks).join(", ")} | ${clockText(C, r.trip.minutes)} | ${rupeeText(r.trip.rupees)} | ${r.trip.planted.length} | ${filled(r.line) ? r.line.replace("{saved}", longText(C, r.saved)).replace("{cost}", longText(C, r.cost)).replace("{rupees}", rupeeText(r.costRupees)) : ""} |`);
+      if (C.routes.foot) w(`\nUnder the routes: **${C.routes.foot}**`);
       w(`\nThe route that ends at the same time with the same fuel bill as the room is marked “${C.routes.room}”.`);
       note(step.note);
       w();
@@ -152,6 +160,7 @@ for (const st of C.stops) {
     Object.entries(st.leadIns).forEach(([k, v]) => w(`- ${k}: ${v}`));
     w();
   }
+  if (st.leadIn) w(`Handover lead-in: **${st.leadIn}**\n`);
   if (st.handover) w(`Handover: **${st.handover}**\n`);
   if (st.storySoFar) w(`Story so far (HUD, from here on): ${st.storySoFar.map((p) => p.text).join(" ")}\n`);
 }
