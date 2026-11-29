@@ -136,10 +136,10 @@ export function avatar(C, pid, cls = "") {
  *  its value (the original, "removed", the label), stacked; data-mode on the sheet picks which shows, column by
  *  column: full (as recorded) · A (names and phones wiped) · B (labels, key locked) · C (offline frame) ·
  *  D (greyed, checked by hand) · leak (A, the locations pulsing, the two-family village flagged, "Shared").
- *  rows: which rows to show (the phone's mini version shows three). */
-export function sheetHTML(C, sh, { rows, mini = false, mode = "full" } = {}) {
+ *  rows, columns: which to show (the phone's mini version: three rows, three columns). */
+export function sheetHTML(C, sh, { rows, columns, mini = false, mode = "full" } = {}) {
   const idx = rows || sh.rows.map((_, k) => k);
-  const cols = sh.columns;
+  const cols = columns ? sh.columns.filter((c) => columns.includes(c.id)) : sh.columns;
   const smallRows = idx.filter((k) => sh.rows[k].small);
   const head = `<tr class="xs-letters"><th></th>${cols.map((_, k) => `<th>${"ABCDEFG"[k]}</th>`).join("")}<th class="xs-flagc"></th></tr>
     <tr class="xs-head"><th>1</th>${cols.map((c, k) => `<td style="--c:${k}">${esc(c.label)}</td>`).join("")}<td class="xs-flagc"></td></tr>`;

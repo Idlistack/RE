@@ -191,7 +191,7 @@ function lowTurnout() {
   const fin = S.final[s.slot];
   if (fin) return fin.ratio < cfg("lowTurnout", 0.3);
   const at = openedAt[s.slot];
-  return !!at && Date.now() - at > 10000 && tallyOf(s.slot).n / live.riders < cfg("lowTurnout", 0.3);
+  return !!at && Date.now() - at > 10000 && tallyOf(s.slot).n / Math.max(live.riders, tallyOf(s.slot).n) < cfg("lowTurnout", 0.3);
 }
 
 // ------------------------------------------------------------------ init
@@ -451,7 +451,7 @@ function cardKeyOf(s, stop) {
   if (s.beat === "closing") return "closing"; // so does the closing and "Want to go further?"
   if (s.beat === "handover") return `${s.key}|${roomChoice(ctxOf(s, stop))}`;
   if (OWN_CARD.includes(s.beat)) return s.key;
-  if (s.beat === "cold") return s.line >= C.coldOpen.cards.length ? "coldline" : "cold";
+  if (s.beat === "cold") return "cold"; // one scene: the cards, then the line under them
   if (s.focus) return s.key;
   if (PROLOGUE.includes(s.beat)) return "prologue";
   return `${stop.id}|${live.on}`;
@@ -471,7 +471,7 @@ function renderCard(s, stop, forward) {
   const root = current();
   if (!root) return;
   root.dataset.beat = s.beat;
-  if (s.beat === "cold") s.line < C.coldOpen.cards.length && patchCold(root, s, forward);
+  if (s.beat === "cold") patchCold(root, s, forward);
   else if (PROLOGUE.includes(s.beat) && s.beat !== "rules") patchPrologue(root, s);
   else if (s.beat === "card" || s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
   else if (stop && !OWN_CARD.includes(s.beat) && !s.focus) patchStop(root, s, stop);
@@ -495,7 +495,7 @@ function cardHTML(s, stop) {
   if (s.beat === "lobby") return lobbyHTML();
   if (s.beat === "rules") return rulesHTML();
   if (s.focus) return siteFocusHTML(stop);
-  if (s.beat === "cold") return s.line >= C.coldOpen.cards.length ? coldLineHTML() : coldHTML();
+  if (s.beat === "cold") return coldHTML();
   if (PROLOGUE.includes(s.beat)) return prologueHTML();
   if (s.beat === "ride") return rideHTML(s, stop);
   if (s.beat === "arrive") return arriveHTML(stop);
@@ -525,14 +525,11 @@ function coldHTML() {
       <div class="cc-face cc-back">${avatar(C, c.persona, "cc-av")}<span class="cc-name">${esc(p.name)}</span><span class="cc-tag">${esc(p.role)}</span><span class="cc-place label-sm caps">${esc(c.place)}</span><p class="cc-line balance">${esc(c.hook)}</p></div>
     </div></article>`;
   }).join("");
-  return `<div class="card coldcards n${CO.cards.length}" data-p="crew"><div class="cc-grid">${cards}</div></div>`;
-}
-/** The next scene: the people in a row, and the line that sets the ride going. */
-function coldLineHTML() {
-  const CO = C.coldOpen;
-  return `<div class="card prologue coldline" data-p="crew"><div class="cl-row">${CO.cards.map((c, k) => `<span class="cl-who" style="--k:${k}">${avatar(C, c.persona, "cl-av")}<span class="label-lg">${esc(C.personas[c.persona].name)}</span><span class="cc-tag sm" data-p="${esc(c.persona)}">${esc(C.personas[c.persona].role)}</span></span>`).join("")}</div><h1 class="cl-line balance">${esc(CO.line || "")}</h1>${CO.lineYou ? `<p class="cl-you balance">${esc(CO.lineYou)}</p>` : ""}</div>`;
+  return `<div class="card coldcards n${CO.cards.length}" data-p="crew"><div class="cc-grid">${cards}</div>${CO.line ? `<h1 class="cc-final balance">${esc(CO.line)}</h1>` : ""}</div>`;
 }
 function patchCold(root, s, forward) {
+  // After the last card: all three dim and the line comes in under them
+  root.querySelector(".coldcards")?.classList.toggle("final", s.line >= C.coldOpen.cards.length);
   root.querySelectorAll(".cc").forEach((c) => {
     const on = Number(c.dataset.k) <= s.line;
     if (on && !c.classList.contains("flipped") && forward && !reduceMotion()) {
@@ -802,32 +799,40 @@ function closingHTML(s) {
   return `<div class="card prologue closing" data-p="crew"><ul class="closing-lines">${step.lines.map((l, k) => `<li style="--k:${k}" class="balance">${esc(l)}</li>`).join("")}</ul>${step.more ? `<p class="closing-more">${step.more.split(/(?<=[?.])\s+/).map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}</div>`;
 }
 
-// ------------------------------------------------------------------ a question: who and the facts on top, the question large, four answers
-/** Who the question is about: the persona's avatar and name (a team: the three dots), and "Question n of 4". */
-function whoHTML(stop) {
-  if (stop.team) return `<div class="q-who" data-p="crew">${teamDots(stop.team)}<div><b>${esc(C.ui.phone.theTeam)}</b><span class="q-n" data-qn></span></div></div>`;
-  const p = C.personas[stop.persona];
-  return `<div class="q-who" data-p="${esc(stop.persona)}">${avatar(C, stop.persona, "q-av")}<div><b>${esc(p.name)}</b><span class="q-role">${esc(p.role)}</span><span class="q-n" data-qn></span></div></div>`;
+// ------------------------------------------------------------------ a question: the situation on the left, the question on the right
+/** The persona's situation card: who they are and where, then the facts, one short line each. Arif's stop: the
+ *  spreadsheet under a label. A three-voice stop: the team card. */
+function situationHTML(stop) {
+  if (stop.team) return teamHTML(stop);
+  const pid = stop.persona;
+  const p = C.personas[pid];
+  const place = placeOf(C, stop);
+  if (stop.sheet)
+    return `<aside class="situ sheet-col" data-p="${esc(pid)}"><div class="sheet-label">${avatar(C, pid, "sl-av")}<b>${esc(p.name)}</b><span>${esc(stop.sheet.label)}</span></div>${sheetHTML(C, stop.sheet)}</aside>`;
+  return `<aside class="situ" data-p="${esc(pid)}">
+    <div class="situ-head">${avatar(C, pid, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>
+    <ul class="situ-facts">${(stop.situation || []).slice(0, 3).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+  </aside>`;
 }
-/** The facts as tiles (up to three), or the team's three voices. */
-function factsHTML(stop) {
-  if (stop.voices) return `<ul class="q-facts">${stop.voices.map((v) => `<li class="voice" data-p="${esc(v.persona)}"><span><b>${esc(C.personas[v.persona].name)}</b> “${esc(v.line)}”</span></li>`).join("")}</ul>`;
-  return `<ul class="q-facts">${(stop.situation || []).slice(0, 3).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
+/** A three-voice stop: one row per persona (avatar, name, their line). */
+function teamHTML(stop) {
+  const place = placeOf(C, stop);
+  return `<aside class="situ team" data-p="crew">
+    <span class="situ-place">${esc(place ? `${place.name} · ${stop.spot}` : stop.spot)}</span>
+    <ul class="team-rows">${stop.voices.map((v, k) => `<li data-p="${esc(v.persona)}" style="--k:${k}">${avatar(C, v.persona, "tm-av")}<div><b>${esc(C.personas[v.persona].name)}</b><p>“${esc(v.line)}”</p></div></li>`).join("")}</ul>
+  </aside>`;
 }
 function stopCardHTML(s, stop) {
   const ctx = ctxOf(s, stop);
-  const opts = ctx ? `<div class="opts n${ctx.options.length}">${ctx.options.map((o, k) => optionCard(C, ctx, o, k)).join("")}</div>` : "";
-  const head = `<h1 class="q-head balance" data-head></h1>`;
-  const status = `<span class="status" data-status></span>`;
-  // Arif's stop: the spreadsheet takes the facts' place, the question beside it
-  const top = stop.sheet
-    ? `<div class="q-hd sheet-top"><div class="q-sheet">${sheetHTML(C, stop.sheet)}</div><div class="q-side">${whoHTML(stop)}${head}${status}</div></div>`
-    : `<div class="q-hd">${whoHTML(stop)}${factsHTML(stop)}</div><div class="q-row">${head}${status}</div>`;
   return `<div class="card stop qcard${stop.sheet ? " has-sheet" : ""}" data-p="${stopPersona(stop)}">
-    ${top}
-    <span class="meter q-meter"><i data-meter></i></span>
-    ${opts}
-    <div class="after" data-after></div>
+    ${situationHTML(stop)}
+    <div class="col-q">
+      <span class="q-n" data-qn></span>
+      <h1 class="q-head balance" data-head></h1>
+      <div class="q-status"><span class="status" data-status></span><span class="meter q-meter"><i data-meter></i></span></div>
+      ${ctx ? `<div class="opts n${ctx.options.length}">${ctx.options.map((o, k) => optionCard(C, ctx, o, k)).join("")}</div>` : ""}
+      <div class="after" data-after></div>
+    </div>
   </div>`;
 }
 /** The question column: number and status, the lead-in line, the question, the timer bar, the answers, the outcome. */
@@ -891,7 +896,11 @@ function statusHTML(s, ctx) {
     return live.on
       ? `<span class="st-label pcb st-open"><i class="dot pulse"></i>${esc(U("votingOpen"))}</span><span class="st-label st-up">${esc(U("timesUp"))}</span><span class="st-clock pcb" data-clock></span>${voted}`
       : `<span class="st-label pcb st-open">${icon("front_hand")}${esc(U("showOfHands"))}</span><span class="st-label st-up">${esc(U("timesUp"))}</span><span class="st-clock pcb" data-clock></span>`;
-  if (s.beat === "vote" || s.beat === "locked") return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${voted}`;
+  if (s.beat === "vote" || s.beat === "locked") {
+    // The leading answer is named here (the answers themselves never change width)
+    const lead = s.beat === "locked" ? (movesClock(ctx) ? roomChoice(ctx) : roomTop(ctx)[0]) : null;
+    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(C.ui.leading)}: ${esc(lead)}</span>` : ""}${voted}`;
+  }
   return ""; // the reveal: the chosen answer, its outcome and its chips say it all
 }
 /** Under the answers: the tie note (LOCKED, no choice), the outcome (REVEAL), or who built the website (the guess). */
@@ -900,7 +909,7 @@ function afterHTML(s, ctx) {
   if (s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx)) return `<p class="tie-note">${esc(tiedIds(ctx).length > 1 ? C.ui.tie : C.ui.noVotes)}</p>`;
   if (s.beat === "reveal" && movesClock(ctx)) {
     const o = optionOf(ctx, roomChoice(ctx));
-    return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML(effectChips(C, o), "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
+    return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
   }
   if (s.beat === "reveal" && ctx.type === "guess") return `<p class="reveal-note balance">${esc(ctx.revealNote || "")}</p>${ctx.revealLine ? `<p class="reveal-line balance">${esc(ctx.revealLine)}</p>` : ""}`;
   return "";
@@ -976,7 +985,7 @@ function updateResults() {
     const box = el.querySelector(".tags");
     if (box.dataset.html !== tags) box.innerHTML = box.dataset.html = tags;
   });
-  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total: live.riders })));
+  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total: Math.max(live.riders, t.n) })));
   const g = root.querySelector("[data-guessed]");
   if (g && s.beat === "reveal") g.innerHTML = guessHTML(stop);
 }
@@ -1236,7 +1245,7 @@ function updateTimers() {
 }
 
 function startVote(slot, seconds) {
-  const d = seconds || cfg("voteSeconds", 30);
+  const d = seconds || cfg("voteSeconds", 60);
   S.vote = { slot, duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
   delete S.closed[slot];
   delete S.final[slot];
@@ -1247,8 +1256,9 @@ function lockVotes(slot) {
   S.vote = { ...S.vote, locked: true, endsAt: null, left: 0, paused: false };
   S.closed[slot] = true;
   // Host mode can't count phones: the room answers by show of hands, so it counts as everyone on board.
-  const ratio = live.on ? (live.riders ? Math.min(1, t.n / live.riders) : 0) : 1;
-  S.final[slot] = { n: t.n, riders: live.on ? live.riders : null, ratio };
+  const total = Math.max(live.riders, t.n); // phones can drop off after voting: never fewer phones than votes
+  const ratio = live.on ? (total ? t.n / total : 0) : 1;
+  S.final[slot] = { n: t.n, riders: live.on ? total : null, ratio };
   sound.lock();
 }
 
@@ -1305,13 +1315,13 @@ function skip() {
   const t = canSkip();
   if (t != null && !busy) go(t);
 }
-/** Lock now (on VOTE), or reopen voting for 15 more seconds (on a closed VOTE or on LOCK). */
+/** Lock now (on VOTE), or reopen voting with a fresh countdown (on a closed VOTE or on LOCK). */
 function toggleVote() {
   const s = scr();
   if (s.beat === "vote" && !S.closed[s.slot]) return next();
   const vi = s.beat === "locked" ? s.i - 1 : s.beat === "vote" ? s.i : -1;
   if (vi < 0) return;
-  startVote(SCREENS[vi].slot, cfg("extendSeconds", 15));
+  startVote(SCREENS[vi].slot);
   S.i = vi;
   commit();
 }
@@ -1325,7 +1335,7 @@ function pauseTimer() {
 function extendTimer(sec = cfg("extendSeconds", 15)) {
   const s = scr();
   if (s.beat !== "vote") return;
-  if (S.closed[s.slot] || S.vote.slot !== s.slot) return toggleVote();
+  if (S.closed[s.slot] || S.vote.slot !== s.slot) return; // "+15 s" only extends an open vote
   const v = S.vote;
   const left = (v.paused ? v.left : Math.max(0, v.endsAt - Date.now())) + sec * 1000;
   S.vote = { ...v, left, endsAt: v.paused ? null : Date.now() + left, duration: Math.max(v.duration, Math.ceil(left / 1000)) };
@@ -1727,7 +1737,7 @@ function desired() {
   // Phones show the room's choice and its effect after the reveal; a tie while locked; and the trip so far (the
   // room's choice at each question revealed up to here), from which they work out the dashboard themselves
   const pick = ["reveal", "takeaway", "handover"].includes(s.beat) && movesClock(ctx) ? roomChoice(ctx) : null;
-  const tie = s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx);
+  const tie = s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx) && tiedIds(ctx).length > 1; // no votes is not a tie
   const choices = Object.fromEntries(trip().choices.map((c) => [c.step, c.option]));
   return { slot: s.slot, phase: phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot)), pick, tie, choices };
 }

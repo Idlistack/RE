@@ -94,7 +94,7 @@ function situationHTML(stop, compact) {
   return `<section class="v-situ ${compact ? "compact" : ""}" data-p="${esc(stop.persona)}">
     ${compact ? "" : `<div class="situ-head"><span class="badge">${icon(personaIcon(C, stop.persona))}</span><div><b class="title-lg">${esc(p.name)}</b><span class="body-md muted">${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>`}
     <ul>${(stop.situation || []).map((f) => `<li class="body-md">${esc(f)}</li>`).join("")}</ul>
-  </section>${!compact && stop.sheet ? sheetHTML(C, stop.sheet, { rows: stop.sheet.mini, mini: true }) : ""}`;
+  </section>${!compact && stop.sheet ? sheetHTML(C, stop.sheet, { rows: stop.sheet.mini, columns: stop.sheet.miniColumns, mini: true }) : ""}`;
 }
 /** The beats during which the header pill opens the persona's (or the team's) situation. */
 const SHEET_BEATS = ["listen", "vote", "locked", "reveal", "takeaway"];

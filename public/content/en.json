@@ -680,7 +680,13 @@
           "D": "Checked by hand"
         },
         "identifiable": "Still identifiable",
-        "stamp": "Shared"
+        "stamp": "Shared",
+        "label": "Names, phones and exact locations",
+        "miniColumns": [
+          "name",
+          "village",
+          "location"
+        ]
       }
     },
     {

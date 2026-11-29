@@ -24,9 +24,11 @@ the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken brid
 Question 4) → Stop 6 Travancore
 Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
 
-A question is one card: on top, who it's about (name, role, "Question n of 4") and up to three fact tiles (Q4: the
-three voices; Q3: Arif's spreadsheet, with the question beside it); then the question large and four answers in a
-2 × 2 grid. LISTEN (the card with the place instead of the question) → VOTE (the question and the answers together;
+A question is one card in two columns: on the left (about 38%) the persona's situation card (avatar, name, role and
+place, then the facts, one short line each; Q3: Arif's spreadsheet under its label; Q4: the team card, one row per
+voice); on the right "Question n of 4", the question, the status row (timer and bar, or "Votes locked") and the four
+answers stacked, each with its live share of the votes. Voting runs a 60 s countdown (`config.voteSeconds`); "+15 s"
+is only the dock's manual extend. LISTEN (the card with the place instead of the question) → VOTE (the question and the answers together;
 voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0 it reads
 "Time's up. Locking soon.") → LOCK (the leading answer marked, or "Tie: the presenter will pick") → REVEAL (the
 choice coloured by its type, effect chips, one outcome line; the answers never move) → TAKEAWAY → HANDOVER (one
