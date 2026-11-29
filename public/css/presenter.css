@@ -867,3 +867,30 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .qcard.has-sheet .q-head { font-size: 27px; line-height: 34px; }
 .qcard.has-sheet .q-status { min-height: 28px; }
 .qcard.has-sheet .opt .t { font-size: 18px; }
+
+/* ================================================================ v5-final · prologue story, rider cards, who pays */
+/* Today's ride: three lines on the prologue card, one per click; earlier lines dim, the newest is bright */
+.prologue [data-line]:empty { display: none; }
+.card.prologue.story { align-items: flex-start; text-align: left; max-width: 1100px; }
+.story-lines { display: flex; flex-direction: column; gap: 14px; }
+.story-lines li { font: 600 36px/46px var(--f-display); color: var(--d-on-surface); visibility: hidden; opacity: 0; transition: opacity .6s ease; }
+.story-lines li.long { font-size: 28px; line-height: 38px; }
+.story-lines li.on { visibility: visible; opacity: .5; }
+.story-lines li.now { opacity: 1; animation: rise 600ms var(--glide-ease) both; }
+/* One header on every rider card; the team's three dots stand in for the avatar */
+.qcard .situ-head .tdots { flex-direction: column; gap: 5px; padding: 0 8px; }
+.qcard .situ-head .tdots i { width: 15px; height: 15px; }
+.qcard .situ.team .situ-who b { font-size: 28px; line-height: 34px; color: var(--d-on-surface); }
+.situ.sheet-col { justify-content: flex-start; }
+/* The situation screen already shows the question (and the answers, quiet), so nothing moves when voting opens */
+.qcard .col-q { align-self: start; }
+[data-beat="listen"] .qcard .opts { display: grid; opacity: .5; }
+[data-beat="listen"] .qcard .q-status, [data-beat="listen"] .qcard .after { display: flex; visibility: hidden; }
+/* Who pays a hidden cost: the rider (their avatar) or the team (three dots) */
+.detour-who { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; border-radius: var(--r-full); background: color-mix(in srgb, var(--pc) 28%, rgb(16 14 11 / .9)); border: 1px solid var(--pc-bright); color: var(--pc-bright); font: 600 19px/26px var(--f-ui); white-space: nowrap; }
+.detour-who .tdots { padding-left: 10px; }
+.detour-who .tdots i { width: 12px; height: 12px; }
+.dw-av { width: 32px; height: 32px; font-size: 17px; }
+/* Unrevealed lines take no room; the card's top stays put as lines arrive (it grows downward, clear of the road) */
+.story-lines li:not(.on) { display: none; }
+#main:has(.card.prologue.story) { align-items: start; padding-top: 64px; }

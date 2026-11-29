@@ -34,8 +34,13 @@ _Presenter note (not on screen): Three cards, face down. Turn one at a time and 
 - Fact 2: _(placeholder, hidden until filled)_
 - Fact 3: _(placeholder, hidden until filled)_
 
-Then: Today: a conservation team protecting cattle from tiger attacks.
-_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Today we're riding to Delhi with a conservation team. Tigers are attacking cattle near forest villages. The team is building an early-warning system: AI looks at years of records to spot the villages at risk, so families can be warned to bring their cattle in before dark._
+_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Then today's ride, one line per click._
+
+Today's ride (same card, one line per click; earlier lines stay, dimmed):
+1. Today, we're riding to Delhi with a conservation team.
+2. Tigers are attacking cattle near forest villages.
+3. The team is exploring an early-warning system
+_Presenter note (not on screen): One line per click. Let each one land before the next._
 
 ## Ignition
 
@@ -61,9 +66,9 @@ _Presenter note (not on screen): Click the website (or press →) to bring it up
 - A. A bird photographer who knows some coding
 - B. A freelance designer using AI
 - C. A small web development team
-- D. A finance professional with no coding background ← the answer
+- D. A finance professional ← the answer
 
-Reveal: **A finance professional, with no coding background, using AI.**
+Reveal: **A finance professional, using AI.**
 _Presenter note (not on screen): A quick guess, not one of the four questions. Lock it, then reveal who built it._
 
 Handover lead-in: **Anyone can build now. Let's go where the problems are.**
@@ -97,11 +102,9 @@ Handover lead-in, for the presenter (the room's choice decides which):
 
 Handover: **Meera joins the convoy.**
 
-Story so far (HUD, from here on): Meera found the risk.
-
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
 
-**Hidden cost** from Forest edge (only if that shortcut was taken): +1 hr, +₹1,500 · “A village missing from the list saw a tiger. Nobody warned them.”
+**Hidden cost** from Forest edge (only if that shortcut was taken; marker on Meera): +1 hr, +₹1,500 · “A village missing from the list saw a tiger. Nobody warned them.”
 _Presenter note (not on screen): A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them._
 
 _Presenter note (not on screen): Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations._
@@ -129,11 +132,9 @@ Handover lead-in, for the presenter (the room's choice decides which):
 
 Handover: **Lakshmi joins the convoy.**
 
-Story so far (HUD, from here on): Meera found the risk. Lakshmi worked to warn the families.
-
 ## Petrol pump · On the road to Nagpur (no question)
 
-**Hidden cost** from Village square (only if that shortcut was taken): +1 hr, +₹1,200 · “Many couldn't read the text. Others got it after the signal dropped.”
+**Hidden cost** from Village square (only if that shortcut was taken; marker on Lakshmi): +1 hr, +₹1,200 · “Many couldn't read the text. Others got it after the signal dropped.”
 
 The dashboard, large (arrival, fuel, hidden costs), with the line on screen:
 - With hidden costs: **Those shortcuts felt free. Here's what they cost.**
@@ -175,11 +176,9 @@ _Presenter note (not on screen): Walk through the ways to share less: Replace na
 
 Handover: **Arif joins the convoy.**
 
-Story so far (HUD, from here on): Meera found the risk. Lakshmi warned the families. Arif protected their data.
-
 ## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
 
-**Hidden cost** from The checkpost (only if that shortcut was taken): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
+**Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
 _Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name._
 
 Voices (the team card):
@@ -202,11 +201,9 @@ Takeaway: **A warning system is only as strong as its weakest link.**
 
 Handover lead-in: **The convoy heads for Delhi.**
 
-Story so far (HUD, from here on): Meera found the risk. Lakshmi warned the families. Arif protected their data. Together, they connected it all.
-
 ## Stop 6 of 6 · Travancore Palace · The gathering
 
-**Hidden cost** from The broken bridge (only if that shortcut was taken): +1 hr, +₹1,500 · “One link broke. New sightings never reached the AI. Warnings used old data.”
+**Hidden cost** from The broken bridge (only if that shortcut was taken; marker on the team: Meera, Lakshmi, Arif): +1 hr, +₹1,500 · “One link broke. New sightings never reached the AI. Warnings used old data.”
 
 **That night** (only the one line per row that matches the room's choices):
 - Cattle: Q1 = A → “A village lost cattle; it wasn't warned.” · Q1 = D or Q2 = B → “Some cattle were left out at dusk.” · otherwise → “All cattle brought in safe.”
@@ -247,5 +244,5 @@ Closing:
 
 Next click: Want to go further? Insight Out · IdliStack. Find us after.
 
-Sign-off: **See you in the Lab.**
+Sign-off: **See you in the next convoy.**
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)._

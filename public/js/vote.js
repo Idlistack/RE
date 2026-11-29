@@ -88,7 +88,7 @@ function dashHTML(T, paid) {
 /** The persona's situation (compact on LISTEN, in full in the sheet); a team stop shows its three voices. */
 function situationHTML(stop, compact) {
   if (stop.team)
-    return `<section class="v-situ team" data-p="crew"><ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
+    return `<section class="v-situ team" data-p="crew">${compact ? "" : `<div class="situ-head"><span class="badge tdots-badge">${stop.team.map((p) => `<i data-p="${esc(p)}"></i>`).join("")}</span><div><b class="title-lg">${esc(stop.teamName || "")}</b><span class="body-md muted">${esc(stop.teamRole || "")} · ${esc(placeOf(C, stop)?.name || stop.spot)}</span></div></div>`}<ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
   const p = C.personas[stop.persona];
   const place = placeOf(C, stop);
   return `<section class="v-situ ${compact ? "compact" : ""}" data-p="${esc(stop.persona)}">
@@ -233,7 +233,7 @@ function render(force) {
     case "detour": {
       // A hidden cost comes due: why, and what it costs
       const b = C.bolts[s.bolt];
-      return (app.innerHTML = `<div class="v-card detour"><span class="badge">${warn()}</span><div class="txt"><span class="mono-md caps">${esc(P("hiddenCost"))}</span><h2 class="headline-lg-m balance">${esc(b.message)}</h2><p class="title-md v-cost">${esc(effectPhrase(C, { minutes: b.minutes, rupees: b.rupees }))}</p></div></div>`);
+      return (app.innerHTML = `<div class="v-card detour"><span class="badge">${warn()}</span><div class="txt"><span class="mono-md caps">${esc(P("hiddenCost"))} · ${esc(boltWho(s.bolt))}</span><h2 class="headline-lg-m balance">${esc(b.message)}</h2><p class="title-md v-cost">${esc(effectPhrase(C, { minutes: b.minutes, rupees: b.rupees }))}</p></div></div>`);
     }
     case "takeaway": {
       const q = [...stop.steps.slice(0, stop.steps.indexOf(step))].reverse().find(isVoteStep);
@@ -246,6 +246,11 @@ function render(force) {
   app.innerHTML = card("visibility", P("lookUp"));
 }
 
+/** Who pays a hidden cost: "Meera's shortcut", or (Q4) "The team's shortcut". */
+function boltWho(id) {
+  const r = (C.bolts[id].riders || [C.bolts[id].persona]).filter((p) => p && p !== "crew");
+  return r.length > 1 ? C.ui.teamShortcut : fmt(C.ui.shortcutOf, { name: C.personas[r[0]]?.name || "" });
+}
 /** After the reveal: the room's choice in a sentence, whether it saved or cost time, and this phone's pick. */
 function revealHTML(step, mem) {
   const pickText = (id) => `${id}. ${step.options.find((x) => x.id === id)?.text || ""}`;
@@ -288,7 +293,7 @@ function fillSheet(s) {
   const step = stepOf(C, s);
   const q = isVoteStep(step) ? step : stop.steps.find(isVoteStep);
   $("#sheetClose").textContent = state?.phase === "open" ? P("backToVoting") : P("close");
-  $("#sheetBody").innerHTML = `${stop.team ? `<p class="title-lg">${esc(stop.team.map((p) => C.personas[p].name).join(" · "))}</p>` : ""}${situationHTML(stop, false)}${q && s.beat !== "listen" ? `<section class="v-sheet-q"><span class="mono-md caps">${esc(questionOf(C, q.id) || P("theQuestion"))}</span><p class="headline-lg-m">${esc(q.question)}</p></section>` : ""}`;
+  $("#sheetBody").innerHTML = `${situationHTML(stop, false)}${q && s.beat !== "listen" ? `<section class="v-sheet-q"><span class="mono-md caps">${esc(questionOf(C, q.id) || P("theQuestion"))}</span><p class="headline-lg-m">${esc(q.question)}</p></section>` : ""}`;
 }
 function openSheet() {
   const s = currentScreen();

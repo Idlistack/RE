@@ -44,8 +44,11 @@ w(`**${C.crew.title}**: ${C.crew.line}`);
 w();
 C.crew.facts.forEach((f, k) => w(`- Fact ${k + 1}: ${ph(f)}`));
 w();
-w(`Then: ${C.crew.closing}`);
 note(C.crew.note);
+w();
+w("Today's ride (same card, one line per click; earlier lines stay, dimmed):");
+(C.prologue?.lines || []).forEach((l, k) => w(`${k + 1}. ${l}`));
+note(C.prologue?.note);
 w();
 w("## Ignition");
 w();
@@ -67,7 +70,8 @@ for (const st of C.stops) {
   else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.team ? ` · ${st.team.map((p) => persona(p).name).join(", ").replace(/, ([^,]*)$/, " & $1")}` : st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
   w();
   for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) {
-    w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken): ${effectPhrase(C, b)} · “${b.message}”${b.sheet ? " · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp" : ""}`);
+    const riders = (b.riders || [b.persona]).filter((p) => p !== "crew");
+    w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken; marker on ${riders.length > 1 ? "the team: " : ""}${riders.map((p) => persona(p).name).join(", ")}): ${effectPhrase(C, b)} · “${b.message}”${b.sheet ? " · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp" : ""}`);
     note(b.note);
     w();
   }
@@ -181,7 +185,6 @@ for (const st of C.stops) {
   }
   if (st.leadIn) w(`Handover lead-in: **${st.leadIn}**\n`);
   if (st.handover) w(`Handover: **${st.handover}**\n`);
-  if (st.storySoFar) w(`Story so far (HUD, from here on): ${st.storySoFar.map((p) => p.text).join(" ")}\n`);
 }
 writeFileSync(new URL("../SCRIPT.md", import.meta.url), out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
 console.log("SCRIPT.md written");

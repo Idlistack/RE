@@ -202,3 +202,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-ledger .warn-ic { font-size: 23px; }
 .xsheet.mini th, .xsheet.mini td { padding: 2px 6px; }
 .xsheet.mini td[data-c="location"] { font-family: var(--f-ui); }
+/* The team's header in the situation sheet: the three dots in place of an avatar */
+.tdots-badge { width: 48px; height: 48px; border-radius: 50%; background: var(--l-surface-high); display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; }
+.tdots-badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
+.situ-head .badge.tdots-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: var(--l-surface-high); }

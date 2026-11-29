@@ -4,7 +4,7 @@
  * Everything is saved in localStorage, so a reload resumes exactly.
  * Live is the default: the Worker relays votes from phones. If it is silent for 5 s, Host mode takes over.
  */
-import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, placeholdersOf, filled, fmt, esc, km, isVoteStep, stopNumber, storyAt, nightLines } from "./route.js";
+import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, placeholdersOf, filled, fmt, esc, km, isVoteStep, stopNumber, nightLines } from "./route.js";
 import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, longText, idealMinutes, sameEnd } from "./engine.js";
 import { PAL, lightOf, groundOf, vergeSVG } from "./scenes.js";
 import { icon } from "./icons.js";
@@ -375,12 +375,6 @@ function chapterText(s, stop) {
 }
 /** Bengaluru's website screens (listen, look, the guess): the HUD stays quiet so the website card has the room. */
 const isSiteScreen = (s, stop) => !!stop?.steps.some((x) => x.sites) && ["listen", "look", "vote", "locked", "reveal"].includes(s.beat);
-/** "Meera found the risk. Lakshmi worked to warn the families.": from the first handover on, until the palace. */
-function storyStrip(s, stop) {
-  if (s.beat === "lobby" || PROLOGUE.includes(s.beat) || stop?.arrival || isSiteScreen(s, stop)) return "";
-  const parts = storyAt(C, SCREENS, S.i);
-  return parts.length ? `<span class="story-strip">${parts.map((p) => `<span data-p="${esc(p.persona)}">${esc(p.text)}</span>`).join(" ")}</span>` : "";
-}
 const hostChip = () => `<span class="chip host"><i class="dot"></i><span class="label-lg">${esc(U("hostMode"))}</span></span>`;
 const playersChip = () => `<span class="chip"><i class="dot"></i><span class="label-lg muted">${esc(U("onBoard"))}</span><b class="mono-md" id="playersN">0</b></span>`;
 function joinChip() {
@@ -391,7 +385,7 @@ function renderHud(s, stop) {
   const right = s.beat === "lobby" && live.on
     ? `<span class="chip big"><i class="dot"></i><span class="label-lg muted">${esc(U("playersOnBoard"))}</span><b class="mono-lg" id="playersN">0</b></span>`
     : `${live.on ? playersChip() : hostChip()}${live.on && s.beat !== "lobby" ? joinChip() : ""}`;
-  const left = s.beat === "lobby" ? `<div class="hud-l row">${pill(C, "crew", U("brand"))}</div>` : `<div class="hud-l"><span class="mono-md caps chapter">${esc(chapterText(s, stop))}</span>${storyStrip(s, stop)}</div>`;
+  const left = s.beat === "lobby" ? `<div class="hud-l row">${pill(C, "crew", U("brand"))}</div>` : `<div class="hud-l"><span class="mono-md caps chapter">${esc(chapterText(s, stop))}</span></div>`;
   const html = `${left}<div class="hud-r">${right}</div>`;
   if (html === hudHTML) return;
   hudHTML = html;
@@ -583,6 +577,7 @@ function prologueHTML() {
   return `<div class="card prologue">
     <h1 class="display-lg balance" data-title></h1>
     <p class="headline-md pretty" data-line></p>
+    <ul class="story-lines hidden">${(C.prologue?.lines || []).map((l, k) => `<li data-k="${k}" class="${k > 1 ? "long" : ""}">${esc(l)}</li>`).join("")}</ul>
     <ul class="facts">${C.crew.facts.map((f, k) => (filled(f) ? `<li class="tile fact" data-k="${k}">${icon("check_circle", "pcb")}<span class="body-md">${esc(f)}</span></li>` : "")).join("")}</ul>
     <span class="meter rev"><i data-rev></i></span>
   </div>`;
@@ -592,7 +587,15 @@ function patchPrologue(root, s) {
   let title = "", line = "";
   if (s.beat === "title") [title, line] = [CO.title, `${CO.from} → ${CO.to}`];
   if (["crew", "fact"].includes(s.beat)) [title, line] = [C.crew.title, C.crew.line];
-  if (s.beat === "crewClose") line = C.crew.closing;
+  // Today's ride: the story, one line per click; earlier lines stay, dimmed, the newest at full brightness
+  const story = s.beat === "crewClose";
+  root.querySelector(".card")?.classList.toggle("story", story);
+  root.querySelector(".story-lines")?.classList.toggle("hidden", !story);
+  root.querySelectorAll(".story-lines li").forEach((li) => {
+    const k = Number(li.dataset.k);
+    li.classList.toggle("on", story && k <= s.line);
+    li.classList.toggle("now", story && k === s.line);
+  });
   if (s.beat === "ignite" || s.beat === "fired") line = C.ignition.prompt;
   root.querySelector("[data-title]").textContent = title;
   const l = root.querySelector("[data-line]");
@@ -637,12 +640,18 @@ function rideCounter(root) {
   requestAnimationFrame(step);
 }
 /** A hidden cost comes due: where it came from, what happened, and what it costs. */
+/** Who pays: the rider (their avatar) or the team (the three dots). */
+function detourWho(id) {
+  const r = boltRiders(id);
+  const mark = r.length > 1 ? teamDots(r) : avatar(C, r[0], "dw-av");
+  return `<span class="detour-who" data-p="${esc(r.length > 1 ? "crew" : r[0])}">${mark}${esc(boltWho(id))}</span>`;
+}
 function detourHTML(s) {
   const b = C.bolts[s.bolt];
   // The leaked spreadsheet comes back with the hidden cost it caused (Location pulsing, "Still identifiable", "Shared")
   const sh = b.sheet ? boltHome(s.bolt)?.sheet : null;
   return `<div class="card detour${sh ? " with-sheet" : ""}" data-p="${esc(b.persona)}">
-    <div class="detour-top"><h1 class="display-md">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</h1>${chipsHTML(boltChips(s.bolt), "big")}</div>
+    <div class="detour-top"><h1 class="display-md">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</h1>${detourWho(s.bolt)}${chipsHTML(boltChips(s.bolt), "big")}</div>
     <p class="msg balance">${esc(b.message)}</p>
     ${sh ? `<div class="detour-sheet">${sheetHTML(C, sh, { mode: b.sheet })}</div>` : ""}
   </div>`;
@@ -805,20 +814,25 @@ function closingHTML(s) {
 function situationHTML(stop) {
   if (stop.team) return teamHTML(stop);
   const pid = stop.persona;
-  const p = C.personas[pid];
-  const place = placeOf(C, stop);
-  if (stop.sheet)
-    return `<aside class="situ sheet-col" data-p="${esc(pid)}"><div class="sheet-label">${avatar(C, pid, "sl-av")}<b>${esc(p.name)}</b><span>${esc(stop.sheet.label)}</span></div>${sheetHTML(C, stop.sheet)}</aside>`;
+  if (stop.sheet) return `<aside class="situ sheet-col" data-p="${esc(pid)}">${cardHead(stop)}${sheetHTML(C, stop.sheet)}</aside>`;
   return `<aside class="situ" data-p="${esc(pid)}">
-    <div class="situ-head">${avatar(C, pid, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>
+    ${cardHead(stop)}
     <ul class="situ-facts">${(stop.situation || []).slice(0, 3).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
   </aside>`;
 }
-/** A three-voice stop: one row per persona (avatar, name, their line). */
-function teamHTML(stop) {
+/** The one header every rider card uses: avatar · Name (large) · Role · Place, Stop. A team: the three dots,
+ *  "Meera, Lakshmi & Arif", "Conservation team · Jhansi". */
+function cardHead(stop) {
   const place = placeOf(C, stop);
+  if (stop.team)
+    return `<div class="situ-head">${teamDots(stop.team)}<div class="situ-who"><b>${esc(stop.teamName || stop.team.map((p) => C.personas[p].name).join(", "))}</b><span>${esc(stop.teamRole || "")}${stop.teamRole ? " · " : ""}${esc(place?.name || stop.spot)}</span></div></div>`;
+  const p = C.personas[stop.persona];
+  return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>`;
+}
+/** A three-voice stop: the header, then one row per persona (avatar, name, their line). */
+function teamHTML(stop) {
   return `<aside class="situ team" data-p="crew">
-    <span class="situ-place">${esc(place ? `${place.name} · ${stop.spot}` : stop.spot)}</span>
+    ${cardHead(stop)}
     <ul class="team-rows">${stop.voices.map((v, k) => `<li data-p="${esc(v.persona)}" style="--k:${k}">${avatar(C, v.persona, "tm-av")}<div><b>${esc(C.personas[v.persona].name)}</b><p>“${esc(v.line)}”</p></div></li>`).join("")}</ul>
   </aside>`;
 }
@@ -859,13 +873,12 @@ function patchStop(root, s, stop) {
     story.textContent = st ? st.text : "";
   }
   const qn = root.querySelector("[data-qn]");
-  if (qn) qn.textContent = ctx?.type === "question" && s.beat !== "listen" ? questionOf(C, ctx.id) : "";
+  if (qn) qn.textContent = ctx?.type === "question" ? questionOf(C, ctx.id) : "";
   // A team stop's LISTEN: the voices are in the team card; the right side names the place
   const head = root.querySelector("[data-head]");
   // LISTEN names the place; from VOTE on, the question
   const place = placeOf(C, stop);
-  if (head) head.textContent = s.beat === "listen" ? (ctx?.type === "guess" ? "" : place ? `${place.name} · ${stop.spot}` : stop.spot) : ctx ? ctx.question : "";
-  head?.classList.toggle("place-head", s.beat === "listen");
+  if (head) head.textContent = s.beat === "listen" && ctx?.type === "guess" ? "" : ctx ? ctx.question : "";
   // Arif's spreadsheet follows the room's choice at the reveal (column by column)
   const sheet = root.querySelector(".qcard .xsheet");
   if (sheet) sheet.dataset.mode = s.beat === "reveal" && movesClock(ctx) && roomChoice(ctx) ? roomChoice(ctx) : "full";
@@ -1078,6 +1091,13 @@ function updateDash(T, { animate = false, delay = 0 } = {}) {
 
 /** Hidden costs as amber "!" badges, labelled, on the bikes of the people whose stop left them. One that comes
  *  due falls off. */
+/** The riders a hidden cost belongs to (Q4's: all three). Never the Tech4Good crew. */
+const boltRiders = (id) => (C.bolts[id].riders || [C.bolts[id].persona]).filter((p) => p && p !== "crew");
+/** "Meera's shortcut" / "The team's shortcut", for the card that names who pays. */
+const boltWho = (id) => {
+  const r = boltRiders(id);
+  return r.length > 1 ? C.ui.teamShortcut : fmt(C.ui.shortcutOf, { name: C.personas[r[0]]?.name || "" });
+};
 function renderBolts(s, T, forward) {
   const convoy = $("#convoy");
   const want = new Set(T.loose);
@@ -1090,13 +1110,12 @@ function renderBolts(s, T, forward) {
       }, 1100);
     } else b.remove();
   });
-  for (const id of T.loose) {
-    if (convoy.querySelector(`.boltb[data-b="${id}"]`)) continue;
-    const pid = C.bolts[id].persona;
-    const host = convoy.querySelector(`.rider[data-p="${pid}"] .bolts`) || convoy.querySelector(".rider.lead .bolts");
-    if (!host) continue;
-    host.insertAdjacentHTML("beforeend", `<span class="boltb${forward && s.beat === "reveal" ? " new" : ""}" data-b="${esc(id)}">${warn()}<span class="bl">${esc(C.ui.hiddenCost)}</span></span>`);
-  }
+  for (const id of T.loose)
+    for (const pid of boltRiders(id)) {
+      const host = convoy.querySelector(`.rider[data-p="${pid}"]:not(.lead) .bolts`);
+      if (!host || host.querySelector(`.boltb[data-b="${id}"]`)) continue;
+      host.insertAdjacentHTML("beforeend", `<span class="boltb${forward && s.beat === "reveal" ? " new" : ""}" data-b="${esc(id)}">${warn()}<span class="bl">${esc(C.ui.hiddenCost)}</span></span>`);
+    }
 }
 
 function renderRoad(s, stop, forward, T) {
@@ -1455,7 +1474,8 @@ function notesOf(s, stop, step) {
   const out = [];
   const add = (t) => t && !out.includes(t) && out.push(t);
   if (["cold", "title"].includes(s.beat)) add(C.coldOpen.note);
-  if (["crew", "fact", "crewClose"].includes(s.beat)) add(C.crew.note);
+  if (["crew", "fact"].includes(s.beat)) add(C.crew.note);
+  if (s.beat === "crewClose") add(C.prologue?.note);
   if (s.beat === "ignite") add(C.ignition.note);
   if (s.beat === "rules") add(C.rules.note);
   if (s.beat === "detour") add(C.bolts[s.bolt]?.note);

@@ -123,7 +123,9 @@
     },
     "timesUp": "Time's up. Locking soon.",
     "thisRoom": "This room",
-    "sampleData": "Sample data"
+    "sampleData": "Sample data",
+    "shortcutOf": "{name}'s shortcut",
+    "teamShortcut": "The team's shortcut"
   },
   "lobby": {
     "title": "Join the ride",
@@ -164,8 +166,15 @@
       "PLACEHOLDER: second fact about Tech4Good Community",
       "PLACEHOLDER: third fact about Tech4Good Community"
     ],
-    "closing": "Today: a conservation team protecting cattle from tiger attacks.",
-    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Today we're riding to Delhi with a conservation team. Tigers are attacking cattle near forest villages. The team is building an early-warning system: AI looks at years of records to spot the villages at risk, so families can be warned to bring their cattle in before dark."
+    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Then today's ride, one line per click."
+  },
+  "prologue": {
+    "lines": [
+      "Today, we're riding to Delhi with a conservation team.",
+      "Tigers are attacking cattle near forest villages.",
+      "The team is exploring an early-warning system"
+    ],
+    "note": "One line per click. Let each one land before the next."
   },
   "ignition": {
     "prompt": "Ready to ride?",
@@ -251,7 +260,10 @@
       "minutes": 60,
       "rupees": 1500,
       "message": "A village missing from the list saw a tiger. Nobody warned them.",
-      "note": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them."
+      "note": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them.",
+      "riders": [
+        "meera"
+      ]
     },
     "bolt2": {
       "label": "Families couldn't read the text",
@@ -259,7 +271,10 @@
       "breaksAt": "pump",
       "minutes": 60,
       "rupees": 1200,
-      "message": "Many couldn't read the text. Others got it after the signal dropped."
+      "message": "Many couldn't read the text. Others got it after the signal dropped.",
+      "riders": [
+        "lakshmi"
+      ]
     },
     "bolt3": {
       "label": "The locations were shared",
@@ -269,7 +284,10 @@
       "rupees": 1500,
       "message": "The locations were shared. They map the tiger's movements, which poachers want.",
       "sheet": "leak",
-      "note": "Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name."
+      "note": "Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name.",
+      "riders": [
+        "arif"
+      ]
     },
     "bolt4": {
       "label": "One link broke",
@@ -277,7 +295,12 @@
       "breaksAt": "palace",
       "minutes": 60,
       "rupees": 1500,
-      "message": "One link broke. New sightings never reached the AI. Warnings used old data."
+      "message": "One link broke. New sightings never reached the AI. Warnings used old data.",
+      "riders": [
+        "meera",
+        "lakshmi",
+        "arif"
+      ]
     }
   },
   "stops": [
@@ -330,11 +353,11 @@
             },
             {
               "id": "D",
-              "text": "A finance professional with no coding background"
+              "text": "A finance professional"
             }
           ],
           "answer": "D",
-          "revealNote": "A finance professional, with no coding background, using AI.",
+          "revealNote": "A finance professional, using AI.",
           "note": "A quick guess, not one of the four questions. Lock it, then reveal who built it."
         }
       ],
@@ -782,7 +805,9 @@
           "text": "Together, they connected it all."
         }
       ],
-      "summary": "Reports, the AI and the warnings, linked."
+      "summary": "Reports, the AI and the warnings, linked.",
+      "teamName": "Meera, Lakshmi & Arif",
+      "teamRole": "Conservation team"
     },
     {
       "id": "palace",
@@ -961,7 +986,7 @@
             "Build with the people who know the problem. Nobody gets there alone."
           ],
           "more": "Want to go further? Insight Out · IdliStack. Find us after.",
-          "signoff": "See you in the Lab.",
+          "signoff": "See you in the next convoy.",
           "note": "One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)."
         }
       ]
