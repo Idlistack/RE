@@ -11,7 +11,7 @@
 
 // The beat on screen (public/js/route.js → phaseOf): idle = lobby, open / closed = voting, and the story beats
 // phones show a status line for (cold open, arrive, listen, reveal, handover, ride, …).
-const PHASES = ["idle", "cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "lead", "closing", "signoff"];
+const PHASES = ["idle", "cold", "title", "crew", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "lead", "closing", "signoff"];
 const SLOT_RE = /^[A-Za-z0-9_-]{1,24}$/; // slots are step ids
 const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const MAX_CHOICES = 12;

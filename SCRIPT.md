@@ -30,11 +30,7 @@ _Presenter note (not on screen): Three cards, face down. Turn one at a time and 
 
 **Tech4Good Community**: We help organisations build, use and run technology.
 
-- Fact 1: _(placeholder, hidden until filled)_
-- Fact 2: _(placeholder, hidden until filled)_
-- Fact 3: _(placeholder, hidden until filled)_
-
-_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Then today's ride, one line per click._
+_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. Then today's ride, one line per click._
 
 Today's ride (same card, one line per click; earlier lines stay, dimmed):
 1. Today, we're riding to Delhi with a conservation team.
@@ -59,7 +55,7 @@ _Presenter note (not on screen): One screen, short. Point at the dashboard on th
 
 Crew line on screen: “Someone shared this website with us. It made us look twice.”
 
-Website: **Hakki** (Bird photography website, https://hakki.photos/). Built by: _(placeholder, hidden until filled)_ · Took: _(placeholder, hidden until filled)_ · Cost: _(placeholder, hidden until filled)_
+Website: **Hakki** (Bird photography website, https://hakki.photos/).
 _Presenter note (not on screen): Click the website (or press →) to bring it up full screen. Scroll with the mouse wheel or ↓ ↑. Then ask who built it._
 
 **Guess: Who do you think built it?**
@@ -172,7 +168,7 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 
 Card: **Removing names isn't enough. Share only what's needed.**
 
-Next click: **This is the question our Insight Out programme works on.** (Insight Out link: _(placeholder, hidden until filled)_)
+Next click: **This is the question our Insight Out programme works on.**
 _Presenter note (not on screen): Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence._
 
 Handover: **Arif joins the convoy.**

@@ -87,7 +87,7 @@ presenter-only message (ties, low turnout, server news) shows inside the dock, n
 main button names the next action: **Begin**, **Turn the first card**, **Fire it up**, **Meet Meera**,
 **Show the question**, **Open voting**, **Lock votes**, **Reveal**, **Meera joins**, **Ride to Nagpur**,
 **Hidden cost**, **That night**. Beside it: Back, the vote timer (pause, add 15 s, reopen), Skip the
-pump, Live/Host, sound, **Notes**, **Placeholders** (amber, with a count) and reset. In Host mode, click
+pump, Live/Host, sound, **Notes** and reset. In Host mode, click
 the room's answer on the screen. A clicker or the keyboard works without the dock.
 
 | Key on the projector | Action |
@@ -117,14 +117,8 @@ line on the next click), `dash`, `night` (rows of cases matched against the room
 `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
-**Placeholders.** Any text starting with `PLACEHOLDER` is never shown to the audience; the dock's amber
-Placeholders button lists them with the screen each appears on. Still to fill:
-
-- Who's riding: the three facts (`crew.facts`). Each fact gets its own screen once filled.
-- Stop 1: who built each website, how long it took and what it cost (`sites[].builtBy`, `took`, `cost`).
-- Insight Out: the link (`link` on the checkpost's `tokens` card); its QR code appears beside the Insight Out
-  line once filled, and phones get an "Open the link" button.
-- `config.publicUrl`: the public HTTPS address for the QR code (otherwise the address the projector was opened from).
+`config.publicUrl` (optional): the public HTTPS address for the QR code (otherwise the address the projector was
+opened from).
 
 The scripts in `tests/` were written for the previous flow and have not been updated for this one.
 

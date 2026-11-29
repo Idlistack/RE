@@ -111,11 +111,6 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .qr-card.hands > .ic { font-size: 96px; color: var(--crew); }
 
 /* ---------------------------------------------------------------- prologue (cold open, title, who's riding, ignition) */
-.tile { padding: var(--g-sm); border-radius: var(--r-lg); background: var(--d-surface-container); border: 1px solid var(--pc); display: flex; align-items: center; gap: var(--g-sm); transition: opacity var(--enter), transform var(--enter), box-shadow var(--enter); }
-.tile .ic { font-size: 16px; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-sm); }
-.fact { --pc: var(--crew); --pc-bright: var(--crew-bright); opacity: .25; }
-.fact.on { opacity: 1; }
 @keyframes rev { 50% { filter: brightness(1.6); transform: scaleY(1.3); } }
 /* One line at a time: the prologue and the story beats sit in a compact card, centred over the scene */
 .card.prologue { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--g-md); max-width: 1040px; justify-self: center; }
@@ -123,7 +118,6 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .prologue [data-line] { font: 600 36px/46px var(--f-display); color: var(--d-on-surface); }
 .prologue [data-title]:not(:empty) + [data-line] { font: 600 26px/34px var(--f-ui); color: var(--d-on-surface-variant); }
 .prologue [data-line].long { font: 600 28px/40px var(--f-display); text-align: left; }
-.prologue .facts { width: 100%; text-align: left; }
 .meter.rev { display: none; width: 360px; height: 12px; }
 .meter.rev i { background: var(--crew-bright); transform: none; width: 100%; }
 [data-beat="ignite"] .meter.rev, [data-beat="fired"] .meter.rev { display: block; }

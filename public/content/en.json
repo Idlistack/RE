@@ -36,9 +36,6 @@
     "playersOnBoard": "Players on board",
     "hostMode": "Host mode",
     "votesLocked": "Votes locked",
-    "builtBy": "Built by",
-    "took": "Took",
-    "cost": "Cost",
     "roomGuessed": "The room guessed",
     "answer": "Answer",
     "onTheRoad": "On the road",
@@ -59,7 +56,6 @@
       "guessAnswer": "The answer: {answer}",
       "joins": "{name} joins the convoy.",
       "riding": "On the road to {place}.",
-      "openLink": "Open the link",
       "brand": "The Ride · Tech4Good",
       "progress": "{km} km of {total} km",
       "yourPick": "Your pick: {answer}",
@@ -161,12 +157,7 @@
   "crew": {
     "title": "Tech4Good Community",
     "line": "We help organisations build, use and run technology.",
-    "facts": [
-      "PLACEHOLDER: first fact about Tech4Good Community",
-      "PLACEHOLDER: second fact about Tech4Good Community",
-      "PLACEHOLDER: third fact about Tech4Good Community"
-    ],
-    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Then today's ride, one line per click."
+    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. Then today's ride, one line per click."
   },
   "prologue": {
     "lines": [
@@ -324,9 +315,6 @@
               "url": "https://hakki.photos/",
               "image": "img/showcase-hakki.png",
               "page": "img/showcase-hakki-full.jpg",
-              "builtBy": "PLACEHOLDER: who built Hakki",
-              "took": "PLACEHOLDER: how long Hakki took",
-              "cost": "PLACEHOLDER: what Hakki cost",
               "caption": "Bird photography website",
               "icon": "photo_camera",
               "tone": "crew"
@@ -623,7 +611,6 @@
           "title": "Removing names isn't enough. Share only what's needed.",
           "insight": "This is the question our Insight Out programme works on.",
           "highlight": "Insight Out",
-          "link": "PLACEHOLDER: Insight Out link",
           "button": "Takeaway",
           "note": "Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence."
         }

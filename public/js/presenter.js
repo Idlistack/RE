@@ -4,7 +4,7 @@
  * Everything is saved in localStorage, so a reload resumes exactly.
  * Live is the default: the Worker relays votes from phones. If it is silent for 5 s, Host mode takes over.
  */
-import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, placeholdersOf, filled, fmt, esc, km, isVoteStep, stopNumber, nightLines } from "./route.js";
+import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, filled, fmt, esc, km, isVoteStep, stopNumber, nightLines } from "./route.js";
 import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, longText, idealMinutes, sameEnd } from "./engine.js";
 import { PAL, lightOf, groundOf, vergeSVG } from "./scenes.js";
 import { icon } from "./icons.js";
@@ -245,7 +245,7 @@ function roomTop(step) {
 }
 
 // ------------------------------------------------------------------ render (Stitch projector: HUD, stage card, road)
-const PROLOGUE = ["cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules"];
+const PROLOGUE = ["cold", "title", "crew", "crewClose", "ignite", "fired", "rules"];
 let cardKey = "";
 let bgKey = "";
 let hudHTML = "";
@@ -579,7 +579,6 @@ function prologueHTML() {
     <h1 class="display-lg balance" data-title></h1>
     <p class="headline-md pretty" data-line></p>
     <ul class="story-lines hidden">${(C.prologue?.lines || []).map((l, k) => `<li data-k="${k}" class="${k > 1 ? "long" : ""}">${esc(l)}</li>`).join("")}</ul>
-    <ul class="facts">${C.crew.facts.map((f, k) => (filled(f) ? `<li class="tile fact" data-k="${k}">${icon("check_circle", "pcb")}<span class="body-md">${esc(f)}</span></li>` : "")).join("")}</ul>
     <span class="meter rev"><i data-rev></i></span>
   </div>`;
 }
@@ -587,7 +586,7 @@ function patchPrologue(root, s) {
   const CO = C.coldOpen;
   let title = "", line = "";
   if (s.beat === "title") [title, line] = [CO.title, `${CO.from} → ${CO.to}`];
-  if (["crew", "fact"].includes(s.beat)) [title, line] = [C.crew.title, C.crew.line];
+  if (s.beat === "crew") [title, line] = [C.crew.title, C.crew.line];
   // Today's ride: the story, one line per click; earlier lines stay, dimmed, the newest at full brightness
   const story = s.beat === "crewClose";
   root.querySelector(".card")?.classList.toggle("story", story);
@@ -602,9 +601,6 @@ function patchPrologue(root, s) {
   const l = root.querySelector("[data-line]");
   l.textContent = line;
   l.classList.toggle("long", line.length > 140);
-  const crew = ["crew", "fact"].includes(s.beat);
-  root.querySelector(".facts").classList.toggle("hidden", !crew || !root.querySelector(".fact"));
-  root.querySelectorAll(".fact").forEach((f) => f.classList.toggle("on", s.beat === "fact" && Number(f.dataset.k) <= s.fact));
 }
 
 // ------------------------------------------------------------------ the road between stops: ride, arrive, hidden cost, the pump
@@ -710,10 +706,9 @@ function bulletHTML(text) {
   return esc(text).replace(/([A-Z][\w]*) → ([A-Z][\w]*(?: \d+)?)/g, `<span class="tok from">$1</span><span class="tok-arrow">→</span><span class="tok to">$2</span>`);
 }
 /** A stop's card: a title and short bullets (the checkpost's takeaway, the broken bridge), and an optional last
- *  line on the next click (Insight Out, with its QR code once the link is filled in). */
+ *  line on the next click (Insight Out). */
 function cardStepHTML(s, stop) {
   const step = stepOf(C, s);
-  const link = filled(step.link) ? step.link : "";
   const hl = step.highlight ? esc(step.highlight) : "";
   const insight = step.insight ? esc(step.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
   return `<div class="card info" data-p="${stopPersona(stop)}">
@@ -721,7 +716,7 @@ function cardStepHTML(s, stop) {
     <h1 class="info-title balance">${esc(step.title)}</h1>
     ${step.bullets?.length ? `<ul class="info-bullets">${step.bullets.map((b, k) => `<li style="--k:${k}">${bulletHTML(b)}</li>`).join("")}</ul>` : ""}
     ${step.foot ? `<p class="info-foot pretty">${esc(step.foot)}</p>` : ""}
-    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p>${link ? `<div class="qr-box small" data-qr="${esc(link)}"></div>` : ""}</div>` : ""}
+    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p></div>` : ""}
   </div>`;
 }
 
@@ -943,13 +938,12 @@ function sitesCardHTML(s, stop) {
   const sites = stop.steps.find((x) => x.sites).sites;
   const cards = sites
     .map((site) => {
-      const facts = [["builtBy", site.builtBy], ["took", site.took], ["cost", site.cost]].filter(([, v]) => filled(v));
       const host = site.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
       return `<article class="site" data-p="${esc(site.tone || "crew")}"><div class="site-in">
         <div class="face front"><div class="row between"><span class="title-md">${esc(site.title)}</span>${icon(site.icon || "link", "pcb")}</div>
           <div class="shot"><div class="frame"><img src="${esc(site.image)}" alt="${esc(`The ${site.title} website`)}" /></div><div class="row between"><span class="label-sm">${esc(site.caption || "")}</span><span class="mono-md pcb">${esc(host)}</span></div></div></div>
         <div class="face back"><div class="row between"><span class="title-md">${esc(site.title)}</span>${icon(site.icon || "link", "pcb")}</div>
-          <div class="back-in">${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt class="label-sm pcb">${esc(U(k))}</dt><dd class="body-md">${esc(v)}</dd></div>`).join("")}</dl>` : `${icon(site.icon || "link", "big pcb")}<span class="label-sm pcb">${esc(site.caption || "")}</span>`}<span class="mono-md">${esc(host)}</span></div></div>
+          <div class="back-in">${icon(site.icon || "link", "big pcb")}<span class="label-sm pcb">${esc(site.caption || "")}</span><span class="mono-md">${esc(host)}</span></div></div>
       </div></article>`;
     })
     .join("");
@@ -1453,17 +1447,12 @@ async function resetGame() {
 
 // ------------------------------------------------------------------ commands (the dock and the keyboard)
 // ------------------------------------------------------------------ the presenter's dock (on the projector, only near the bottom edge)
-// Everything the presenter needs lives here: next/back, timers, Live/Host, sound, notes, placeholders, reset, and
+// Everything the presenter needs lives here: next/back, timers, Live/Host, sound, notes, reset, and
 // every presenter-only message (ties, low turnout, server news). It shows only while the mouse is in the bottom
 // 120 px of the screen (or a panel is open), so the audience sees the story, not the controls.
 let dockUntil = 0;
 let dockPanel = ""; // "notes" | "todo" | ""
 let dockHTML = "";
-const ALL_PH = () => {
-  const m = new Map();
-  SCREENS.forEach((x) => placeholdersOf(C, x).forEach((p) => !m.has(p.what) && m.set(p.what, x.i)));
-  return [...m].map(([what, i]) => ({ what, i }));
-};
 const DOCK_ZONE = 120;
 function showDock(ms = 1500) {
   dockUntil = Math.max(dockUntil, Date.now() + ms);
@@ -1483,7 +1472,7 @@ function notesOf(s, stop, step) {
   const out = [];
   const add = (t) => t && !out.includes(t) && out.push(t);
   if (["cold", "title"].includes(s.beat)) add(C.coldOpen.note);
-  if (["crew", "fact"].includes(s.beat)) add(C.crew.note);
+  if (s.beat === "crew") add(C.crew.note);
   if (s.beat === "crewClose") add(C.prologue?.note);
   if (s.beat === "ignite") add(C.ignition.note);
   if (s.beat === "rules") add(C.rules.note);
@@ -1517,15 +1506,11 @@ function renderDock(force) {
   if (s.beat === "reveal" && step?.type === "guess" && step.answer) flags.push(`The answer is ${step.answer}.`);
   const toastOn = lastToast.text && Date.now() - lastToast.at < TOAST_MS;
 
-  const ph = ALL_PH();
-  const here = new Set(placeholdersOf(C, s).map((x) => x.what));
   const note = notesOf(s, stop, step).join("\n\n");
   const panel =
     dockPanel === "notes"
       ? `<div class="d-panel">${note ? note.split("\n\n").map((n) => `<p class="muted">${esc(n)}</p>`).join("") : ""}${step?.revealNote && ["vote", "locked"].includes(s.beat) ? `<p class="muted"><b>Reveal:</b> ${esc(step.revealNote)}</p>` : ""}${stop?.steps.some((x) => x.sites) ? `<p>${stop.steps.find((x) => x.sites).sites.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${icon("open_in_new")} ${esc(x.title)}</a>`).join(" ")}</p>` : ""}${!note ? `<p class="muted">No notes for this screen.</p>` : ""}</div>`
-      : dockPanel === "todo"
-        ? `<div class="d-panel"><b>Placeholders (hidden from the audience)</b><ul>${ph.map((x) => `<li class="${here.has(x.what) ? "here" : ""}"><span>${esc(x.what)}</span><span class="mono">screen ${x.i + 1}</span></li>`).join("")}</ul><p class="muted">Edit public/content/en.json, then reload.</p></div>`
-        : "";
+      : "";
   const msgs = `${toastOn ? `<p class="d-toast">${esc(lastToast.text)}</p>` : ""}${flags.map((f) => `<p class="d-flag">${esc(f)}</p>`).join("")}`;
   const html = `<div class="d-box">${panel}${msgs ? `<div class="d-msgs">${msgs}</div>` : ""}
     <div class="d-bar">
@@ -1536,7 +1521,6 @@ function renderDock(force) {
       ${live.canReturn && !live.on ? b("returnLive", "bolt", "Return to Live", "warn") : `<button type="button" class="d-btn" data-cmd="mode" title="${live.on ? "Switch to Host mode" : "Go live"}"><i class="d-dot ${live.on ? "on" : ""}"></i><span>${live.on ? `Live · ${live.riders}` : U("hostMode")}</span></button>`}
       ${b("mute", sound.muted ? "volume_off" : "volume_up", "", "", sound.muted ? "Sound on" : "Sound off")}
       <button type="button" class="d-btn ${dockPanel === "notes" ? "on" : ""}" data-panel="notes" title="Notes">${icon("menu_book")}</button>
-      ${ph.length ? `<button type="button" class="d-btn amber ${dockPanel === "todo" ? "on" : ""} ${here.size ? "here" : ""}" data-panel="todo" title="Placeholders">${icon("pending")}<span>${ph.length}</span></button>` : ""}
       ${b("reset", "restart_alt", "", "", "Reset the ride")}
     </div></div>`;
   if (html === dockHTML) return;

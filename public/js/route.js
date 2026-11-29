@@ -8,16 +8,15 @@
 //
 // A screen: { i, key, slot, beat, stop, step, enter, transient }
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
-//   beat   lobby | cold | title | crew | fact | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
+//   beat   lobby | cold | title | crew | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
 //          look | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
 //          handover | lead | closing | signoff
 //   bolt   (detour screens) the hidden cost that comes due here
 //   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
 //   transient  plays by itself and moves on (the rides and the ignition)
 
-/** A value still waiting for real content: empty, or text starting with "PLACEHOLDER". */
-export const isPlaceholder = (v) => v == null || (typeof v === "string" && (!v.trim() || /^\s*PLACEHOLDER\b/i.test(v)));
-export const filled = (v) => !isPlaceholder(v);
+/** A value that is set: not missing, not an empty string. */
+export const filled = (v) => v != null && !(typeof v === "string" && !v.trim());
 
 export function fmt(str, vars = {}) {
   return String(str ?? "").replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ""));
@@ -52,7 +51,6 @@ export function buildScreens(C) {
   if (C.coldOpen.line) add({ key: "coldLine", slot: "coldLine", beat: "cold", line: cards.length, enter: "The last line" });
   add({ key: "title", slot: "title", beat: "title", enter: "Show the title" });
   add({ key: "crew", slot: "crew", beat: "crew", enter: "Who's riding" });
-  C.crew.facts.forEach((f, k) => filled(f) && add({ key: `fact${k + 1}`, slot: `fact${k + 1}`, beat: "fact", fact: k, enter: "Next fact" }));
   // Today's ride: the prologue story, one line per click, on the same card (earlier lines stay, dimmed)
   (C.prologue?.lines || []).forEach((_, k) => add({ key: `story${k + 1}`, slot: `story${k + 1}`, beat: "crewClose", line: k, enter: k ? "Next line" : "Today's ride" }));
   add({ key: "ignite", slot: "ignite", beat: "ignite", enter: "Start the engine" });
@@ -201,23 +199,4 @@ export function pumpSkip(C, SCREENS, i) {
   if (firstPump < 0 || after < 0) return null;
   // Offer the skip from the screen just before the pump ride until the pump is done
   return i >= firstPump - 1 && i < after - 1 ? after : null;
-}
-
-/** Text still to be filled in, for the presenter's dock (by screen): [{ what, text }]. */
-export function placeholdersOf(C, scr) {
-  const out = [];
-  const check = (what, v) => isPlaceholder(v) && out.push({ what, text: String(v ?? "(empty)") });
-  if (!scr) return out;
-  if (["crew", "fact", "crewClose"].includes(scr.beat)) C.crew.facts.forEach((f, k) => check(`Fact ${k + 1}`, f));
-  const step = stepOf(C, scr);
-  if (step?.sites || step?.type === "guess") {
-    const sites = step.sites || C.stops[scr.stop].steps.find((x) => x.sites)?.sites || [];
-    for (const site of sites) {
-      check(`${site.title}: built by`, site.builtBy);
-      check(`${site.title}: time taken`, site.took);
-      check(`${site.title}: cost`, site.cost);
-    }
-  }
-  if (step && "link" in step) check("Insight Out link (its QR code appears under the Insight Out line once filled)", step.link);
-  return out;
 }

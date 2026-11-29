@@ -8,7 +8,6 @@ const C = JSON.parse(readFileSync(new URL("../public/content/en.json", import.me
 const out = [];
 const w = (s = "") => out.push(s);
 const note = (n) => n && w(`_Presenter note (not on screen): ${n}_`);
-const ph = (v) => (filled(v) ? v : "_(placeholder, hidden until filled)_");
 const persona = (id) => C.personas[id];
 const typeName = (t) => C.ui.types[t];
 
@@ -41,8 +40,6 @@ w();
 w("## Who's riding");
 w();
 w(`**${C.crew.title}**: ${C.crew.line}`);
-w();
-C.crew.facts.forEach((f, k) => w(`- Fact ${k + 1}: ${ph(f)}`));
 w();
 note(C.crew.note);
 w();
@@ -101,7 +98,7 @@ for (const st of C.stops) {
   }
   for (const step of st.steps) {
     if (step.type === "look") {
-      for (const s of step.sites) w(`Website: **${s.title}** (${s.caption}, ${s.url}). Built by: ${ph(s.builtBy)} · Took: ${ph(s.took)} · Cost: ${ph(s.cost)}`);
+      for (const s of step.sites) w(`Website: **${s.title}** (${s.caption}, ${s.url}).`);
       note(step.note);
       w();
     }
@@ -132,7 +129,7 @@ for (const st of C.stops) {
       w(`Card: **${step.title}**`);
       (step.bullets || []).forEach((b) => w(`- ${b}`));
       if (step.foot) w(`\n${step.foot}`);
-      if (step.insight) w(`\nNext click: **${step.insight}** (Insight Out link: ${ph(step.link)})`);
+      if (step.insight) w(`\nNext click: **${step.insight}**`);
       note(step.note);
       w();
     }

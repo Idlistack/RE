@@ -4,7 +4,7 @@
  * During a persona's stop the header pill opens their situation card (a bottom sheet).
  * Real buttons, a polite live region, large tap targets, safe-area padding.
  */
-import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, filled, fmt, esc, nightLines, peopleOf } from "./route.js";
+import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf } from "./route.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, questionOf, clock, warn, teamPill, sheetHTML } from "./ui.js";
 import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt } from "./engine.js";
@@ -179,7 +179,7 @@ function render(force) {
   const T = tripHere(s);
   switch (s.beat) {
     case "lobby": return (app.innerHTML = card("check", C.lobby.phone, P("anonymous")));
-    case "cold": case "title": case "crew": case "fact": case "crewClose": case "arrive": case "gather":
+    case "cold": case "title": case "crew": case "crewClose": case "arrive": case "gather":
       return (app.innerHTML = card("visibility", P("lookUp")));
     case "handover": {
       // What the room's choice set going, and who joins the convoy
@@ -199,8 +199,7 @@ function render(force) {
       return (app.innerHTML = `${card("record_voice_over", P("listenTo", { name: C.personas[stop.persona].name }))}${situationHTML(stop, true)}`);
     case "look": return (app.innerHTML = card("visibility", P("lookAtScreen")));
     case "card": {
-      const link = s.more && filled(step.link) ? `<a class="v-link label-lg" href="${esc(step.link)}" target="_blank" rel="noopener">${icon("open_in_new")}${esc(P("openLink"))}</a>` : "";
-      return (app.innerHTML = `${card("visibility", s.more && step.insight ? step.insight : step.title, P("lookUp"))}${link}`);
+      return (app.innerHTML = card("visibility", s.more && step.insight ? step.insight : step.title, P("lookUp")));
     }
     case "dash": {
       const line = T.planted.length ? step.line : step.lineNoBolts;
