@@ -24,13 +24,22 @@ the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken brid
 Question 4) → Stop 6 Travancore
 Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
 
-A question: LISTEN (the persona's intro line, or the team card's three voices) → VOTE (the question and the answers
-together; voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0
-it reads "Time's up. Locking soon.") → LOCK (the leading
-answer marked, or "Tie: the presenter will pick") → REVEAL (the choice coloured by its type, effect chips, the
-outcome sentence) → TAKEAWAY → HANDOVER (the lead-in for the room's choice, in the persona's colour). The
-persona's situation card stays on the left from LISTEN to REVEAL. A hidden cost comes due as its own screen
-(HIDDEN COST, with the DETOUR road sign) at the stop named in its `breaksAt`.
+A question is one card: on top, who it's about (name, role, "Question n of 4") and up to three fact tiles (Q4: the
+three voices; Q3: Arif's spreadsheet, with the question beside it); then the question large and four answers in a
+2 × 2 grid. LISTEN (the card with the place instead of the question) → VOTE (the question and the answers together;
+voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0 it reads
+"Time's up. Locking soon.") → LOCK (the leading answer marked, or "Tie: the presenter will pick") → REVEAL (the
+choice coloured by its type, effect chips, one outcome line; the answers never move) → TAKEAWAY → HANDOVER (one
+short line). A hidden cost comes due as its own screen (HIDDEN COST, the message, the chips, the DETOUR road sign)
+at the stop named in its `breaksAt`; hidden cost 3 brings the leaked spreadsheet back.
+
+**Text on screen is short** (questions, answers, outcomes and takeaways up to 12 words, facts up to 8, hidden costs
+up to 15). Everything longer (the personas' intros, the lead-ins, explanations) is in the presenter's **Notes**.
+
+**Arif's spreadsheet** (`stops[].sheet` at the checkpost): invented people, villages, coordinates and "90000 001xx"
+phone numbers, marked "Sample data". At the reveal it follows the room's choice, column by column: A wipes names and
+phones · B swaps in "Family n" and "Area n", phones removed, "Key kept locked" · C frames it "Our own computer ·
+offline" · D greys it out, "Checked by hand". Phones get three rows of it in the situation sheet.
 
 **The engine** (`public/js/engine.js`): the arrival clock starts at 6:00 PM (`trip.idealArrival`), the fuel bill
 at ₹2,000 (`trip.baseFuel`). Each option has a `type` (smart / careful / over-cautious / shortcut, hidden from the
@@ -92,9 +101,10 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 Every word on the projector and phones comes from this file: `lobby`, `coldOpen`, `crew`, `ignition`,
 `rules`, `dashboard`, `places` (the five route dots), `personas`, `bolts` (the hidden costs), `stops` in order and
 `routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
-`voice` (the intro line), `situation` (the facts on the situation card), `steps`, and optionally
-`team` and `voices` (a three-voice stop: the team card replaces the situation card), `handover`,
-`leadIns` (one line per option of the stop's question) or `leadIn` (one line whatever the choice), and `storySoFar` (the HUD strip from that handover on).
+`note` (the persona's intro, for the presenter), `situation` (the fact tiles), `summary` (the phones' one line under
+the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
+`handover` or `leadIn` (the one line on the handover screen), `leadIns` (one line per option, in the presenter's
+notes) and `storySoFar` (the HUD strip from that handover on). Steps and hidden costs can carry a `note` too.
 Step types: `look`, `guess`, `question`, `takeaway`, `card` (title, `bullets`, `foot`, and an optional `insight`
 line on the next click), `dash`, `night` (rows of cases matched against the room's choices), `gather`, `ledger`,
 `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;

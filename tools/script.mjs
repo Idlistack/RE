@@ -31,7 +31,7 @@ w(`${C.coldOpen.cards.length} cards face down (a blank avatar, “???” and the
 w();
 C.coldOpen.cards.forEach((c, k) => w(`${k + 1}. **${c.place}** → **${persona(c.persona).name}**, ${persona(c.persona).role}: **“${c.hook}”**`));
 w();
-w(`Next screen: **${C.coldOpen.line}** then **${C.coldOpen.lineYou}**`);
+w(`Next screen: **${C.coldOpen.line}**`);
 note(C.coldOpen.note);
 w();
 w("## Title");
@@ -66,17 +66,30 @@ for (const st of C.stops) {
   if (st.type === "pump") w(`## Petrol pump · On the road to Nagpur (no question)`);
   else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.team ? ` · ${st.team.map((p) => persona(p).name).join(", ").replace(/, ([^,]*)$/, " & $1")}` : st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
   w();
-  for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken): ${effectPhrase(C, b)} · “${b.message}”\n`);
+  for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) {
+    w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken): ${effectPhrase(C, b)} · “${b.message}”${b.sheet ? " · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp" : ""}`);
+    note(b.note);
+    w();
+  }
   if (st.voices) {
     w("Voices (the team card):");
     st.voices.forEach((v) => w(`- ${persona(v.persona).name}: “${v.line}”`));
     w();
   }
-  if (st.voice) w(`${st.persona === "crew" ? "Crew voice" : "Intro line"}: “${st.voice}”\n`);
+  if (st.voice) w(`Crew line on screen: “${st.voice}”\n`);
+  note(st.note);
   if (st.situation) {
-    w("Situation card:");
+    w(`Facts (on screen; phones: “${st.summary || ""}” under the question):`);
     st.situation.forEach((f) => w(`- ${f}`));
     w();
+  }
+  if (st.sheet) {
+    w(`Spreadsheet (invented sample data, on the listen and vote screens; phones: rows ${st.sheet.mini.map((k) => k + 1).join(", ")} in the situation sheet):`);
+    w();
+    w(`| ${st.sheet.columns.map((c) => c.label).join(" | ")} |`);
+    w(`|${st.sheet.columns.map(() => "---").join("|")}|`);
+    st.sheet.rows.forEach((r) => w(`| ${st.sheet.columns.map((c) => r[c.id]).join(" | ")} |`));
+    w(`\nAt the reveal: A wipes Name and Phone · B labels (${st.sheet.family.replace("{n}", "1")}…, phone removed, ${st.sheet.area.replace("{n}", "1")}…) and “${st.sheet.modes.B}” · C “${st.sheet.modes.C}” · D greyed, “${st.sheet.modes.D}”.\n`);
   }
   for (const step of st.steps) {
     if (step.type === "look") {
@@ -87,13 +100,13 @@ for (const st of C.stops) {
     if (step.type === "guess") {
       w(`**Guess: ${step.question}**`);
       step.options.forEach((o) => w(`- ${o.id}. ${o.text}${o.id === step.answer ? " ← the answer" : ""}`));
-      w(`\nReveal: **${step.revealNote}** then **${step.revealLine}**`);
+      w(`\nReveal: **${step.revealNote}**`);
       note(step.note);
       w();
     }
     if (step.type === "question") {
       const qs = C.stops.flatMap((s) => s.steps).filter((x) => x.type === "question");
-      w(`**Question ${qs.indexOf(step) + 1} of ${qs.length}: ${step.question}**${step.context ? `  \n_${step.context}_` : ""}`);
+      w(`**Question ${qs.indexOf(step) + 1} of ${qs.length}: ${step.question}**`);
       w();
       w("| | Option | Type | Effect | Outcome |");
       w("|---|---|---|---|---|");
@@ -102,10 +115,14 @@ for (const st of C.stops) {
       note(step.note);
       w();
     }
-    if (step.type === "takeaway") w(`Takeaway: **${step.text}**\n`);
+    if (step.type === "takeaway") {
+      w(`Takeaway: **${step.text}**`);
+      note(step.note);
+      w();
+    }
     if (step.type === "card") {
       w(`Card: **${step.title}**`);
-      step.bullets.forEach((b) => w(`- ${b}`));
+      (step.bullets || []).forEach((b) => w(`- ${b}`));
       if (step.foot) w(`\n${step.foot}`);
       if (step.insight) w(`\nNext click: **${step.insight}** (Insight Out link: ${ph(step.link)})`);
       note(step.note);
@@ -121,14 +138,16 @@ for (const st of C.stops) {
     if (step.type === "night") {
       w(`**${step.title}** (only the one line per row that matches the room's choices):`);
       for (const r of step.rows) w(`- ${r.label}: ${r.cases.map((c) => `${c.when ? c.when.map((alt) => Object.entries(alt).map(([q, ids]) => `${q.toUpperCase()} = ${ids.join(" or ")}`).join(" and ")).join(" or ") : "otherwise"} → “${c.text}”`).join(" · ")}`);
-      w(`\nLine: **${step.line}**`);
+      if (step.line) w(`\nLine: **${step.line}**`);
       note(step.note);
       w();
     }
     if (step.type === "gather") {
       w("Gathering:");
       step.cards.forEach((g) => w(`- ${persona(g.persona).name}, ${persona(g.persona).role}: “${g.line}”`));
-      w(`\nLine: **${step.line}**\n`);
+      w(`\nLine: **${step.line}**`);
+      note(step.note);
+      w();
     }
     if (step.type === "ledger") {
       w(`**${step.title} · ${step.subtitle}**: the room's arrival time, fuel bill and hidden costs paid, then one row per choice and per hidden cost.`);
@@ -156,7 +175,7 @@ for (const st of C.stops) {
     }
   }
   if (st.leadIns) {
-    w("Handover lead-in (the room's choice decides which line shows):");
+    w("Handover lead-in, for the presenter (the room's choice decides which):");
     Object.entries(st.leadIns).forEach(([k, v]) => w(`- ${k}: ${v}`));
     w();
   }

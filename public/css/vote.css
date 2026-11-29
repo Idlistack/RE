@@ -164,3 +164,38 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-head:has(.sit-btn) .v-side .label-sm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .v-foot #km { font-family: var(--f-ui); font-weight: 500; letter-spacing: 0; }
 .v-foot { gap: var(--g-sm); }
+
+/* ================================================================ v5-final */
+/* The one-line situation under the question */
+.v-sum { margin-top: calc(var(--g-sm) * -1); color: var(--l-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--pc); padding-left: var(--g-sm); }
+/* Big answers, up to two lines */
+.v-opt { padding: var(--g-md); min-height: 64px; }
+.v-opt .v-t { font-size: 17px; line-height: 23px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v-rules { display: flex; flex-direction: column; gap: var(--g-xs); margin-top: var(--g-sm); }
+.v-cost { font-family: var(--f-mono); color: #92400E; }
+/* Arif's spreadsheet, the 3-row mini version in the situation sheet (scrolls sideways for the last columns) */
+.xsheet.mini { border-radius: var(--r-md); border: 1px solid var(--l-outline-variant); background: #fff; overflow: hidden; }
+.xsheet.mini .xs-bar { display: flex; align-items: center; gap: var(--g-sm); padding: var(--g-xs) var(--g-sm); background: #f1f3f4; border-bottom: 1px solid #dadce0; font: 600 16px/22px var(--f-ui); color: #3c4043; }
+.xsheet.mini .xs-file .ic { color: #188038; }
+.xsheet.mini .xs-file { display: inline-flex; align-items: center; gap: 4px; }
+.xsheet.mini .xs-tag { padding: 0 8px; border-radius: var(--r-full); background: #fde68a; color: #78350f; font-size: 16px; }
+.xsheet.mini .xs-mode, .xsheet.mini .xs-flagc, .xsheet.mini .rm, .xsheet.mini .lab { display: none; }
+.xsheet.mini .xs-scroll { overflow-x: auto; }
+.xsheet.mini table { border-collapse: collapse; font: 500 16px/22px var(--f-ui); }
+.xsheet.mini th, .xsheet.mini td { border: 1px solid #dadce0; padding: 2px 8px; white-space: nowrap; text-align: left; }
+.xsheet.mini .xs-letters th, .xsheet.mini tr > th:first-child { background: #f8f9fa; color: #5f6368; text-align: center; font-weight: 500; }
+.xsheet.mini .xs-head td { font-weight: 700; background: #eef6f1; }
+.xsheet.mini td:is([data-c="phone"], [data-c="location"]) { font-family: var(--f-mono); }
+/* Every phone label at 16 px; headings sized so no line runs past two */
+.voter .label-lg, .voter .v-go { font-size: 16px; line-height: 22px; }
+.voter .headline-lg-m { font-size: 20px; line-height: 26px; }
+.v-card { padding: 20px 16px; }
+.v-card.detour h2 { font-size: 17px; line-height: 23px; }
+/* The trip ledger: one short row per choice and per hidden cost */
+.v-ledger { display: flex; flex-direction: column; gap: var(--g-xs); }
+.v-ledger li { display: flex; align-items: center; gap: var(--g-sm); padding: var(--g-sm) var(--g-md); border-radius: var(--r-md); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); border-left: 4px solid var(--pc); }
+.v-ledger li.broke { border-left-color: #F59E0B; background: #fff8eb; }
+.v-ledger .k { font: 600 16px/22px var(--f-mono); color: var(--pc-ink); flex: none; }
+.v-ledger .w { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-ledger .e { flex: none; font: 500 16px/22px var(--f-mono); color: var(--l-on-surface-variant); }
+.v-ledger .warn-ic { font-size: 23px; }

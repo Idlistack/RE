@@ -131,3 +131,35 @@ export const clock = (ms) => {
 export function avatar(C, pid, cls = "") {
   return `<span class="avatar ${cls}" data-p="${esc(pid)}" aria-hidden="true">${icon(personaIcon(C, pid))}</span>`;
 }
+
+/** Arif's spreadsheet: invented sample records that make the personal data visible. One cell holds every version of
+ *  its value (the original, "removed", the label), stacked; data-mode on the sheet picks which shows, column by
+ *  column: full (as recorded) · A (names and phones wiped) · B (labels, key locked) · C (offline frame) ·
+ *  D (greyed, checked by hand) · leak (A, the locations pulsing, the two-family village flagged, "Shared").
+ *  rows: which rows to show (the phone's mini version shows three). */
+export function sheetHTML(C, sh, { rows, mini = false, mode = "full" } = {}) {
+  const idx = rows || sh.rows.map((_, k) => k);
+  const cols = sh.columns;
+  const smallRows = idx.filter((k) => sh.rows[k].small);
+  const head = `<tr class="xs-letters"><th></th>${cols.map((_, k) => `<th>${"ABCDEFG"[k]}</th>`).join("")}<th class="xs-flagc"></th></tr>
+    <tr class="xs-head"><th>1</th>${cols.map((c, k) => `<td style="--c:${k}">${esc(c.label)}</td>`).join("")}<td class="xs-flagc"></td></tr>`;
+  const body = idx.map((k, r) => {
+    const row = sh.rows[k];
+    const alt = { name: fmt(sh.family, { n: k + 1 }), location: fmt(sh.area, { n: row.area }) };
+    const cells = cols.map((c, ci) => `<td data-c="${esc(c.id)}" style="--c:${ci}"><span class="cv"><span class="sv full">${esc(row[c.id])}</span><span class="sv rm">${esc(sh.removed)}</span>${alt[c.id] ? `<span class="sv lab">${esc(alt[c.id])}</span>` : ""}</span></td>`).join("");
+    const flag = row.small ? (smallRows[0] === k ? `<td class="xs-flagc xs-flag" rowspan="${smallRows.length}"><span>${esc(sh.identifiable)}</span></td>` : "") : `<td class="xs-flagc"></td>`;
+    return `<tr class="${row.small ? "small" : ""}"><th>${r + 2}</th>${cells}${flag}</tr>`;
+  }).join("");
+  const notes = Object.entries(sh.modes || {}).map(([m, t]) => `<span class="xs-mode" data-for="${m}">${m === "B" ? icon("lock") : ""}${esc(t)}</span>`).join("");
+  return `<div class="xsheet${mini ? " mini" : ""}" data-mode="${esc(mode)}">
+    <div class="xs-bar"><span class="xs-file">${icon("table_chart")}${esc(sh.file)}</span><span class="xs-tag">${esc(C.ui.sampleData)}</span>${notes}</div>
+    <div class="xs-scroll"><table>${head}${body}</table></div>
+    ${mini ? "" : `<span class="xs-stamp">${esc(sh.stamp)}</span>`}
+  </div>`;
+}
+
+/** Situation chips: short facts on one line (the projector's question card). */
+export const factChips = (facts) => `<span class="fchips">${(facts || []).map((f) => `<span class="fchip">${esc(f)}</span>`).join("")}</span>`;
+/** A three-voice stop: one chip per persona, their colour, their line. */
+export const voiceChips = (C, voices) =>
+  `<span class="fchips">${voices.map((v) => `<span class="fchip voice" data-p="${esc(v.persona)}"><b>${esc(C.personas[v.persona].name)}</b>“${esc(v.line)}”</span>`).join("")}</span>`;

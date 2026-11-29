@@ -26,7 +26,7 @@
     "baseFuel": 2000
   },
   "dashboard": {
-    "mission": "Mission: Reach Delhi by 6:00 PM",
+    "mission": "Reach Delhi by 6:00 PM",
     "arrival": "Arrival",
     "fuel": "Fuel",
     "hiddenCosts": "Hidden costs",
@@ -66,20 +66,19 @@
       "roomChose": "The room chose {id}: {outcome}",
       "roomChoseId": "The room chose {id}",
       "saved": "That saved {time}.",
-      "savedHidden": "That saved {time}, but it left a hidden cost.",
+      "savedHidden": "That saved {time}, but left a hidden cost.",
       "cost": "That cost {time}.",
       "costFuel": "That cost {time} and {rupees}.",
       "hiddenCost": "Hidden cost",
-      "hiddenCostFrom": "From {spot}: {effects}",
-      "rules": "Mission: reach Delhi by {time}. Every choice changes your arrival time and fuel bill.",
-      "seeSituation": "{name} · see the situation",
+      "seeSituation": "{name} · situation",
       "backToVoting": "Back to voting",
       "theQuestion": "The question",
       "seconds": "{n} s left",
       "timesUp": "Time's up. Locking soon.",
       "close": "Close",
       "theTeam": "The team",
-      "listenTeam": "Listen to the team."
+      "listenTeam": "Listen to the team.",
+      "savedFuel": "That saved {time} and cost {rupees}."
     },
     "chapter": "Stop {n} of {total} · {name}",
     "towards": "On the road to {place} · {km}",
@@ -123,11 +122,12 @@
       "minutes": "{n} minutes"
     },
     "timesUp": "Time's up. Locking soon.",
-    "thisRoom": "This room"
+    "thisRoom": "This room",
+    "sampleData": "Sample data"
   },
   "lobby": {
     "title": "Join the ride",
-    "line": "Scan to join. You'll make the decisions from your phone.",
+    "line": "Scan to join. You'll vote from your phone.",
     "button": "Begin",
     "phone": "You're on board. Look up.",
     "hostLine": "Answer with a show of hands at every stop."
@@ -137,12 +137,12 @@
       {
         "persona": "meera",
         "place": "The forest edge",
-        "hook": "Ten years of data. One question: where will the tiger strike next?"
+        "hook": "Ten years of data. Where will the tiger strike next?"
       },
       {
         "persona": "lakshmi",
         "place": "The village square",
-        "hook": "300 families. One warning. Before dark."
+        "hook": "300 families to warn, before dark."
       },
       {
         "persona": "arif",
@@ -150,8 +150,7 @@
         "hook": "Records that could protect families, or expose them."
       }
     ],
-    "line": "Three people. One challenge. 2,100 km.",
-    "lineYou": "Your choices decide how we get there.",
+    "line": "Three people. One challenge. 2,100 km. Your choices decide the way.",
     "title": "THE RIDE",
     "from": "Bengaluru",
     "to": "Travancore Palace",
@@ -159,14 +158,14 @@
   },
   "crew": {
     "title": "Tech4Good Community",
-    "line": "Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build.",
+    "line": "We help organisations build, use and run technology.",
     "facts": [
       "PLACEHOLDER: first fact about Tech4Good Community",
       "PLACEHOLDER: second fact about Tech4Good Community",
       "PLACEHOLDER: third fact about Tech4Good Community"
     ],
-    "closing": "Today, we're riding to Delhi with a conservation team. Tigers are attacking cattle near forest villages. The team is building an early-warning system: AI analyses years of records to identify villages at risk, so families can be warned to bring their cattle in before dark.",
-    "note": "About 60 seconds. Who Tech4Good is, the facts once they're filled in, then the mission: riding to Delhi with a conservation team."
+    "closing": "Today: a conservation team protecting cattle from tiger attacks.",
+    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. (The three facts, once filled in.) Today we're riding to Delhi with a conservation team. Tigers are attacking cattle near forest villages. The team is building an early-warning system: AI looks at years of records to spot the villages at risk, so families can be warned to bring their cattle in before dark."
   },
   "ignition": {
     "prompt": "Ready to ride?",
@@ -174,11 +173,11 @@
     "note": "Ask the room if they're ready, then fire it up."
   },
   "rules": {
-    "title": "Mission: reach Delhi by 6:00 PM",
+    "title": "Reach Delhi by 6:00 PM.",
     "lines": [
-      "Every choice changes your arrival time and fuel bill.",
+      "Every choice changes your time and fuel.",
       "Play too safe, and you lose time now.",
-      "Take a shortcut, and you save time now, but there's a hidden cost."
+      "Take a shortcut, and there's a hidden cost later."
     ],
     "note": "One screen, short. Point at the dashboard on the lead motorcycle: arrival, fuel and hidden costs stay on screen all the way."
   },
@@ -246,28 +245,31 @@
   },
   "bolts": {
     "bolt1": {
-      "label": "A village with fresh attacks wasn't warned",
+      "label": "A village wasn't warned",
       "persona": "meera",
       "breaksAt": "adilabadB",
       "minutes": 60,
       "rupees": 1500,
-      "message": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them."
+      "message": "A village missing from the list saw a tiger. Nobody warned them.",
+      "note": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them."
     },
     "bolt2": {
-      "label": "Many families couldn't read the text",
+      "label": "Families couldn't read the text",
       "persona": "lakshmi",
       "breaksAt": "pump",
       "minutes": 60,
       "rupees": 1200,
-      "message": "Many families couldn't read the text. Others received it after the signal dropped."
+      "message": "Many couldn't read the text. Others got it after the signal dropped."
     },
     "bolt3": {
-      "label": "The attack locations got shared",
+      "label": "The locations were shared",
       "persona": "arif",
       "breaksAt": "jhansi",
       "minutes": 60,
       "rupees": 1500,
-      "message": "Names were removed, but the file showed exactly where each attack happened. It got shared. Those spots map the tiger's movements, which is exactly what poachers look for."
+      "message": "The locations were shared. They map the tiger's movements, which poachers want.",
+      "sheet": "leak",
+      "note": "Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name."
     },
     "bolt4": {
       "label": "One link broke",
@@ -275,7 +277,7 @@
       "breaksAt": "palace",
       "minutes": 60,
       "rupees": 1500,
-      "message": "One link broke. New sightings never reached the AI. Warnings went out on old data."
+      "message": "One link broke. New sightings never reached the AI. Warnings used old data."
     }
   },
   "stops": [
@@ -287,7 +289,7 @@
       "chapter": "Bengaluru",
       "scene": "workbench",
       "persona": "crew",
-      "voice": "Before we set off, someone shared a website with us. It made us stop and look twice.",
+      "voice": "Someone shared this website with us. It made us look twice.",
       "steps": [
         {
           "id": "look",
@@ -312,7 +314,7 @@
         {
           "id": "guess",
           "type": "guess",
-          "question": "Who built it?",
+          "question": "Who do you think built it?",
           "options": [
             {
               "id": "A",
@@ -324,7 +326,7 @@
             },
             {
               "id": "C",
-              "text": "A small web team"
+              "text": "A small web development team"
             },
             {
               "id": "D",
@@ -333,8 +335,7 @@
           ],
           "answer": "D",
           "revealNote": "A finance professional, with no coding background, using AI.",
-          "revealLine": "Anyone can build now. The question is what's worth building.",
-          "note": "A quick guess, not one of the three questions. Lock it, then reveal who built it."
+          "note": "A quick guess, not one of the four questions. Lock it, then reveal who built it."
         }
       ],
       "leadIn": "Anyone can build now. Let's go where the problems are."
@@ -347,58 +348,57 @@
       "chapter": "Forest edge",
       "scene": "forest",
       "persona": "meera",
-      "voice": "Meera has spent 10 years studying tiger movements and cattle attacks.",
       "situation": [
-        "The team has 10 years of tiger and cattle-attack records.",
-        "AI flags three villages at risk tonight, one of them Lakshmi's.",
-        "Most historical records come from the old patrol routes."
+        "10 years of tiger and cattle-attack data",
+        "AI flags three villages at risk tonight",
+        "Most old records come from old patrol routes"
       ],
       "steps": [
         {
           "id": "q1",
           "type": "question",
-          "context": "The AI has identified a pattern. But has it seen the whole picture?",
-          "question": "What should Meera do?",
+          "question": "AI flags three villages. What should Meera do?",
           "options": [
             {
               "id": "A",
-              "text": "Alert the three villages now.",
+              "text": "Alert the three villages right away",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt1",
-              "outcome": "Alerts out in minutes."
+              "outcome": "Alerts are out in minutes."
             },
             {
               "id": "B",
-              "text": "Ask the forest guards about recent attacks, then alert.",
+              "text": "Ask the forest guards about recent attacks first",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "The guards identify a village with fresh attacks. It's added to the list."
+              "outcome": "The guards add a village the data missed."
             },
             {
               "id": "C",
-              "text": "Check every village on the map against the records.",
+              "text": "Check every village on the map against the records",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "The map is checked against the records. The list is more thorough, but some gaps remain."
+              "outcome": "A thorough list, but it takes longer."
             },
             {
               "id": "D",
-              "text": "Wait for an expert to confirm the AI.",
+              "text": "Wait for an expert to confirm the AI",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "The expert is still checking. Dusk is coming."
+              "outcome": "Still being checked, and dusk is coming."
             }
-          ]
+          ],
+          "note": "The AI has identified a pattern. But has it seen the whole picture?"
         },
         {
           "id": "t1",
           "type": "takeaway",
-          "text": "AI only sees what was recorded. Old records can miss new danger."
+          "text": "AI only sees what was recorded. Old records miss new danger."
         }
       ],
       "handover": "Meera joins the convoy.",
@@ -413,7 +413,9 @@
           "persona": "meera",
           "text": "Meera found the risk."
         }
-      ]
+      ],
+      "note": "Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's.",
+      "summary": "AI flags three villages at risk tonight."
     },
     {
       "id": "adilabadB",
@@ -424,21 +426,20 @@
       "scene": "village",
       "persona": "lakshmi",
       "sameCity": true,
-      "voice": "Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations.",
       "situation": [
-        "300 families need to be warned before dark.",
-        "Most have basic phones; many can't read.",
-        "Signal drops after 6 PM."
+        "300 families to warn before dark",
+        "Most have basic phones; many can't read",
+        "Signal drops after 6 PM"
       ],
       "steps": [
         {
           "id": "q2",
           "type": "question",
-          "question": "How should Lakshmi warn them?",
+          "question": "How should Lakshmi warn the families in time?",
           "options": [
             {
               "id": "A",
-              "text": "An automated voice call in the local language.",
+              "text": "An automated voice call in the local language",
               "type": "smart",
               "minutes": -15,
               "rupees": 150,
@@ -446,7 +447,7 @@
             },
             {
               "id": "B",
-              "text": "A text message to all 300 numbers.",
+              "text": "A text message to all 300 numbers",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
@@ -455,26 +456,26 @@
             },
             {
               "id": "C",
-              "text": "Ask the village heads to spread the word.",
+              "text": "Ask the village heads to spread the word",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "Trusted voices spread the warning. Some hear it late."
+              "outcome": "Trusted voices, but some families hear late."
             },
             {
               "id": "D",
-              "text": "Send volunteers to every home.",
+              "text": "Send volunteers to every home",
               "type": "over-cautious",
               "minutes": 90,
               "rupees": 600,
-              "outcome": "Every home visited. The last warning arrives after dark."
+              "outcome": "Every home visited, the last ones after dark."
             }
           ]
         },
         {
           "id": "t2",
           "type": "takeaway",
-          "text": "A warning only counts if people can hear it and understand it."
+          "text": "A warning only counts if people can hear and understand it."
         }
       ],
       "leadIns": {
@@ -492,7 +493,10 @@
           "persona": "lakshmi",
           "text": "Lakshmi worked to warn the families."
         }
-      ]
+      ],
+      "note": "Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations.",
+      "summary": "300 families, basic phones, before dark.",
+      "handover": "Lakshmi joins the convoy."
     },
     {
       "id": "pump",
@@ -507,8 +511,8 @@
         {
           "id": "dash",
           "type": "dash",
-          "line": "Those shortcuts felt free. This is what they cost.",
-          "lineNoBolts": "No surprises so far. But look at the time and fuel we've spent.",
+          "line": "Those shortcuts felt free. Here's what they cost.",
+          "lineNoBolts": "No surprises so far. Look at what we've spent.",
           "note": "A pause, no vote. Read the line on screen, then the arrival time, the fuel bill and the hidden costs."
         }
       ]
@@ -521,49 +525,48 @@
       "chapter": "The checkpost",
       "scene": "records",
       "persona": "arif",
-      "voice": "Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers.",
       "situation": [
-        "The records contain names, phone numbers and exact locations.",
-        "Some villages have only a few families."
+        "Records hold names, phones and exact locations",
+        "Some villages have only a few families"
       ],
       "steps": [
         {
           "id": "q3",
           "type": "question",
-          "question": "What should AI be allowed to see?",
+          "question": "AI could find deeper patterns. What should it be allowed to see?",
           "options": [
             {
               "id": "A",
-              "text": "All the records, with names and phone numbers removed.",
+              "text": "All the records, with names and phone numbers removed",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt3",
-              "outcome": "Names and phone numbers removed. Analysis running."
+              "outcome": "Names and phones removed. Analysis running."
             },
             {
               "id": "B",
-              "text": "Only the details needed, with names replaced by \"Family 1, 2, 3…\".",
+              "text": "Only the details needed, with names replaced by labels",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "Only the required details are shared. Direct identifiers are separated. Patterns found."
+              "outcome": "Patterns found, and nobody can be traced."
             },
             {
               "id": "C",
-              "text": "Everything, but only on our own computer, never online.",
+              "text": "Everything, but only on our own computer, never online",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "Patterns found. Data stays on the office computer."
+              "outcome": "Patterns found, and the data never leaves."
             },
             {
               "id": "D",
-              "text": "Nothing. We go through the records by hand.",
+              "text": "Nothing. We go through the records by hand",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "Nothing exposed. Nothing found in time."
+              "outcome": "Nothing exposed, but nothing found in time."
             }
           ]
         },
@@ -571,18 +574,11 @@
           "id": "tokens",
           "type": "card",
           "title": "Removing names isn't enough. Share only what's needed.",
-          "bullets": [
-            "Replace names with labels: Lakshmi → Family 1.",
-            "Generalise locations where exact locations aren't necessary: Adilabad → Area 1.",
-            "Keep the list that links identities back to labels locked away.",
-            "Or keep the data on your own computer, so it never goes online."
-          ],
-          "foot": "These approaches reduce risk, but none removes it entirely.",
           "insight": "This is the question our Insight Out programme works on.",
           "highlight": "Insight Out",
           "link": "PLACEHOLDER: Insight Out link",
           "button": "Takeaway",
-          "note": "Walk through the four ways to share less. Then the Insight Out line, one sentence."
+          "note": "Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence."
         }
       ],
       "handover": "Arif joins the convoy.",
@@ -597,9 +593,95 @@
         },
         {
           "persona": "arif",
-          "text": "Arif is helping the team use their data responsibly."
+          "text": "Arif protected their data."
         }
-      ]
+      ],
+      "note": "Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers. The spreadsheet on screen is invented sample data.",
+      "summary": "Names, phones and exact locations.",
+      "sheet": {
+        "file": "attack-records.xlsx",
+        "columns": [
+          {
+            "id": "name",
+            "label": "Name"
+          },
+          {
+            "id": "phone",
+            "label": "Phone"
+          },
+          {
+            "id": "village",
+            "label": "Village"
+          },
+          {
+            "id": "location",
+            "label": "Location"
+          },
+          {
+            "id": "cattle",
+            "label": "Cattle lost"
+          }
+        ],
+        "rows": [
+          {
+            "name": "Kamala Devi",
+            "phone": "90000 00101",
+            "village": "Tendupali",
+            "location": "19.61, 78.53",
+            "cattle": "3",
+            "area": 1
+          },
+          {
+            "name": "Ramesh Gonda",
+            "phone": "90000 00102",
+            "village": "Tendupali",
+            "location": "19.62, 78.54",
+            "cattle": "1",
+            "area": 1
+          },
+          {
+            "name": "Sunita Bai",
+            "phone": "90000 00103",
+            "village": "Mahulgaon",
+            "location": "19.58, 78.49",
+            "cattle": "2",
+            "area": 2
+          },
+          {
+            "name": "Bhima Rao",
+            "phone": "90000 00104",
+            "village": "Sagwanpet",
+            "location": "19.55, 78.61",
+            "cattle": "4",
+            "area": 3,
+            "small": true
+          },
+          {
+            "name": "Lalita Kova",
+            "phone": "90000 00105",
+            "village": "Sagwanpet",
+            "location": "19.55, 78.62",
+            "cattle": "2",
+            "area": 3,
+            "small": true
+          }
+        ],
+        "mini": [
+          0,
+          3,
+          4
+        ],
+        "family": "Family {n}",
+        "area": "Area {n}",
+        "removed": "removed",
+        "modes": {
+          "B": "Key kept locked",
+          "C": "Our own computer · offline",
+          "D": "Checked by hand"
+        },
+        "identifiable": "Still identifiable",
+        "stamp": "Shared"
+      }
     },
     {
       "id": "jhansi",
@@ -620,7 +702,7 @@
         },
         {
           "persona": "lakshmi",
-          "line": "My team sees them every day. We need an easy way to report."
+          "line": "My team needs an easy way to report."
         },
         {
           "persona": "arif",
@@ -631,11 +713,11 @@
         {
           "id": "q4",
           "type": "question",
-          "question": "How do we connect it all?",
+          "question": "How do we connect reports, the AI and the warnings?",
           "options": [
             {
               "id": "A",
-              "text": "Join the tools we already use",
+              "text": "Join up the tools we already use",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
@@ -644,15 +726,15 @@
             },
             {
               "id": "B",
-              "text": "One simple system for everyone",
+              "text": "One simple system everyone shares",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "Report, update, warn. All in one place."
+              "outcome": "Report, update, warn, all in one place."
             },
             {
               "id": "C",
-              "text": "Separate systems, checked at each step",
+              "text": "Separate systems, checked at every step",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
@@ -660,14 +742,14 @@
             },
             {
               "id": "D",
-              "text": "A custom system for every case",
+              "text": "A custom system that covers every possible case",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "Covers everything. Months away."
+              "outcome": "It covers everything, but it's months away."
             }
           ],
-          "note": "After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep.”"
+          "note": "After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”"
         },
         {
           "id": "t4",
@@ -693,7 +775,8 @@
           "persona": "crew",
           "text": "Together, they connected it all."
         }
-      ]
+      ],
+      "summary": "Reports, the AI and the warnings, linked."
     },
     {
       "id": "palace",
@@ -721,7 +804,7 @@
                       ]
                     }
                   ],
-                  "text": "One village lost cattle because it wasn't warned.",
+                  "text": "A village lost cattle; it wasn't warned.",
                   "tone": "bad"
                 },
                 {
@@ -741,7 +824,7 @@
                   "tone": "mixed"
                 },
                 {
-                  "text": "All brought in safe.",
+                  "text": "All cattle brought in safe.",
                   "tone": "good"
                 }
               ]
@@ -781,7 +864,7 @@
                       ]
                     }
                   ],
-                  "text": "Some heard the warning after dark.",
+                  "text": "Some heard the warning too late.",
                   "tone": "mixed"
                 }
               ]
@@ -802,7 +885,7 @@
                   "tone": "bad"
                 },
                 {
-                  "text": "Its movements remained protected.",
+                  "text": "Its movements stayed protected.",
                   "tone": "good"
                 }
               ]
@@ -819,7 +902,7 @@
                       ]
                     }
                   ],
-                  "text": "Warnings went out on old data.",
+                  "text": "Warnings ran on old data.",
                   "tone": "bad"
                 },
                 {
@@ -829,8 +912,7 @@
               ]
             }
           ],
-          "line": "The outcome reflects the decisions made along the way.",
-          "note": "Read the three lines slowly. They follow from the room's own choices."
+          "note": "Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way."
         },
         {
           "id": "gather",
@@ -846,10 +928,11 @@
             },
             {
               "persona": "arif",
-              "line": "I protect their data and keep it running."
+              "line": "I protect the data and keep it running."
             }
           ],
-          "line": "Meera found the risk. Lakshmi warned the families. Arif helped protect their data and make the system sustainable. None of them could have done it alone."
+          "line": "None of them could have done it alone.",
+          "note": "Meera found the risk. Lakshmi warned the families. Arif helped protect their data and make the system sustainable."
         },
         {
           "id": "ledger",
@@ -871,9 +954,9 @@
             "Move fast where you can. Pause where it matters.",
             "Build with the people who know the problem. Nobody gets there alone."
           ],
-          "more": "Want to go further? Insight Out: AI and data · IdliStack: hosting and upkeep. Find us after.",
+          "more": "Want to go further? Insight Out · IdliStack. Find us after.",
           "signoff": "See you in the Lab.",
-          "note": "One line at a time. Then point people to Insight Out and IdliStack."
+          "note": "One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)."
         }
       ]
     }

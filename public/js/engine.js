@@ -157,7 +157,7 @@ export function effectPhrase(C, o) {
 export function effectWords(C, o) {
   const P = C.ui.phone;
   const time = longText(C, o.minutes || 0);
-  if ((o.minutes || 0) < 0) return fmt(o.bolt ? P.savedHidden : P.saved, { time });
+  if ((o.minutes || 0) < 0) return fmt(o.bolt ? P.savedHidden : o.rupees ? P.savedFuel || P.saved : P.saved, { time, rupees: rupeeText(o.rupees || 0) });
   return o.rupees ? fmt(P.costFuel, { time, rupees: rupeeText(o.rupees) }) : fmt(P.cost, { time });
 }
 export const typeLabel = (C, t) => C.ui.types?.[t] || t || "";
