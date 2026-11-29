@@ -809,25 +809,25 @@ function closingHTML(s) {
 }
 
 // ------------------------------------------------------------------ a question: the situation on the left, the question on the right
-/** The persona's situation card: who they are and where, then the facts, one short line each. Arif's stop: the
- *  spreadsheet under a label. A three-voice stop: the team card. */
+/** The rider's card, a quick-reference panel: the header, then label/value rows (Q1, Q2), the spreadsheet (Q3) or
+ *  the team's voices (Q4). Labels and values, never sentences. */
 function situationHTML(stop) {
   if (stop.team) return teamHTML(stop);
   const pid = stop.persona;
   if (stop.sheet) return `<aside class="situ sheet-col" data-p="${esc(pid)}">${cardHead(stop)}${sheetHTML(C, stop.sheet)}</aside>`;
   return `<aside class="situ" data-p="${esc(pid)}">
     ${cardHead(stop)}
-    <ul class="situ-facts">${(stop.situation || []).slice(0, 3).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+    <dl class="meta">${(stop.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join("")}</dl>
   </aside>`;
 }
-/** The one header every rider card uses: avatar · Name (large) · Role · Place, Stop. A team: the three dots,
- *  "Meera, Lakshmi & Arif", "Conservation team · Jhansi". */
+/** The one header every rider card uses: avatar · Name, and one line under it: Role · Spot (the town is on the km
+ *  badge). A team: its name and the town, no avatar. */
 function cardHead(stop) {
   const place = placeOf(C, stop);
   if (stop.team)
-    return `<div class="situ-head">${teamDots(stop.team)}<div class="situ-who"><b>${esc(stop.teamName || stop.team.map((p) => C.personas[p].name).join(", "))}</b><span>${esc(stop.teamRole || "")}${stop.teamRole ? " · " : ""}${esc(place?.name || stop.spot)}</span></div></div>`;
+    return `<div class="situ-head"><div class="situ-who"><b>${esc(stop.teamName)}</b><span>${esc(place?.name || stop.spot)}</span></div></div>`;
   const p = C.personas[stop.persona];
-  return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>`;
+  return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(stop.spot)}</span></div></div>`;
 }
 /** A three-voice stop: the header, then one row per persona (avatar, name, their line). */
 function teamHTML(stop) {
@@ -845,8 +845,8 @@ function stopCardHTML(s, stop) {
       <h1 class="q-head balance" data-head></h1>
       <div class="q-status"><span class="status" data-status></span><span class="meter q-meter"><i data-meter></i></span></div>
       ${ctx ? `<div class="opts n${ctx.options.length}">${ctx.options.map((o, k) => optionCard(C, ctx, o, k)).join("")}</div>` : ""}
-      <div class="after" data-after></div>
     </div>
+    <div class="after q-after" data-after></div>
   </div>`;
 }
 /** The question column: number and status, the lead-in line, the question, the timer bar, the answers, the outcome. */
@@ -1480,6 +1480,8 @@ function notesOf(s, stop, step) {
   if (s.beat === "rules") add(C.rules.note);
   if (s.beat === "detour") add(C.bolts[s.bolt]?.note);
   if (stop && ["arrive", "listen"].includes(s.beat)) add(stop.note);
+  // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
+  if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);
   if (s.beat === "handover" && stop) add(stop.leadIns?.[roomChoice(ctxOf(s, stop))]);
   return out;

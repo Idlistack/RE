@@ -371,11 +371,6 @@
       "chapter": "Forest edge",
       "scene": "forest",
       "persona": "meera",
-      "situation": [
-        "10 years of tiger and cattle-attack data",
-        "AI flags three villages at risk tonight",
-        "Most old records come from old patrol routes"
-      ],
       "steps": [
         {
           "id": "q1",
@@ -438,7 +433,26 @@
         }
       ],
       "note": "Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's.",
-      "summary": "AI flags three villages at risk tonight."
+      "summary": "AI flags three villages at risk tonight.",
+      "factsNote": [
+        "10 years of tiger and cattle-attack data",
+        "AI flags three villages at risk tonight",
+        "Most old records come from old patrol routes"
+      ],
+      "meta": [
+        {
+          "label": "Data",
+          "value": "10 years of attacks"
+        },
+        {
+          "label": "AI flags",
+          "value": "3 villages, tonight"
+        },
+        {
+          "label": "Source",
+          "value": "Old patrol routes"
+        }
+      ]
     },
     {
       "id": "adilabadB",
@@ -449,11 +463,6 @@
       "scene": "village",
       "persona": "lakshmi",
       "sameCity": true,
-      "situation": [
-        "300 families to warn before dark",
-        "Most have basic phones; many can't read",
-        "Signal drops after 6 PM"
-      ],
       "steps": [
         {
           "id": "q2",
@@ -519,7 +528,26 @@
       ],
       "note": "Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations.",
       "summary": "300 families, basic phones, before dark.",
-      "handover": "Lakshmi joins the convoy."
+      "handover": "Lakshmi joins the convoy.",
+      "factsNote": [
+        "300 families to warn before dark",
+        "Most have basic phones; many can't read",
+        "Signal drops after 6 PM"
+      ],
+      "meta": [
+        {
+          "label": "Families",
+          "value": "300, before dark"
+        },
+        {
+          "label": "Phones",
+          "value": "Basic; many can't read"
+        },
+        {
+          "label": "Signal",
+          "value": "Drops after 6 PM"
+        }
+      ]
     },
     {
       "id": "pump",
@@ -548,10 +576,6 @@
       "chapter": "The checkpost",
       "scene": "records",
       "persona": "arif",
-      "situation": [
-        "Records hold names, phones and exact locations",
-        "Some villages have only a few families"
-      ],
       "steps": [
         {
           "id": "q3",
@@ -710,7 +734,11 @@
           "village",
           "location"
         ]
-      }
+      },
+      "factsNote": [
+        "Records hold names, phones and exact locations",
+        "Some villages have only a few families"
+      ]
     },
     {
       "id": "jhansi",
@@ -806,8 +834,7 @@
         }
       ],
       "summary": "Reports, the AI and the warnings, linked.",
-      "teamName": "Meera, Lakshmi & Arif",
-      "teamRole": "Conservation team"
+      "teamName": "Conservation team"
     },
     {
       "id": "palace",
@@ -981,11 +1008,10 @@
           "id": "closing",
           "type": "closing",
           "lines": [
-            "Build what you need, not just what you can.",
             "Move fast where you can. Pause where it matters.",
             "Build with the people who know the problem. Nobody gets there alone."
           ],
-          "more": "Want to go further? Insight Out · IdliStack. Find us after.",
+          "more": "Want to go further? Insight Out · IdliStack.",
           "signoff": "See you in the next convoy.",
           "note": "One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)."
         }

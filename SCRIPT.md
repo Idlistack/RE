@@ -76,11 +76,12 @@ Handover lead-in: **Anyone can build now. Let's go where the problems are.**
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
 
 _Presenter note (not on screen): Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's._
-Facts (on screen; phones: “AI flags three villages at risk tonight.” under the question):
-- 10 years of tiger and cattle-attack data
-- AI flags three villages at risk tonight
-- Most old records come from old patrol routes
+Card (label · value; phones: “AI flags three villages at risk tonight.” under the question):
+- DATA · 10 years of attacks
+- AI FLAGS · 3 villages, tonight
+- SOURCE · Old patrol routes
 
+_Presenter note (not on screen): The facts, to say aloud: 10 years of tiger and cattle-attack data. AI flags three villages at risk tonight. Most old records come from old patrol routes._
 **Question 1 of 4: AI flags three villages. What should Meera do?**
 
 | | Option | Type | Effect | Outcome |
@@ -108,11 +109,12 @@ Handover: **Meera joins the convoy.**
 _Presenter note (not on screen): A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them._
 
 _Presenter note (not on screen): Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations._
-Facts (on screen; phones: “300 families, basic phones, before dark.” under the question):
-- 300 families to warn before dark
-- Most have basic phones; many can't read
-- Signal drops after 6 PM
+Card (label · value; phones: “300 families, basic phones, before dark.” under the question):
+- FAMILIES · 300, before dark
+- PHONES · Basic; many can't read
+- SIGNAL · Drops after 6 PM
 
+_Presenter note (not on screen): The facts, to say aloud: 300 families to warn before dark. Most have basic phones; many can't read. Signal drops after 6 PM._
 **Question 2 of 4: How should Lakshmi warn the families in time?**
 
 | | Option | Type | Effect | Outcome |
@@ -144,10 +146,7 @@ _Presenter note (not on screen): A pause, no vote. Read the line on screen, then
 ## Stop 4 of 6 · Nagpur · The checkpost · Arif, Tech lead
 
 _Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers. The spreadsheet on screen is invented sample data._
-Facts (on screen; phones: “Names, phones and exact locations.” under the question):
-- Records hold names, phones and exact locations
-- Some villages have only a few families
-
+_Presenter note (not on screen): The facts, to say aloud: Records hold names, phones and exact locations. Some villages have only a few families._
 Spreadsheet (invented sample data, on the listen and vote screens; phones: rows 1, 4, 5 in the situation sheet):
 
 | Name | Phone | Village | Location | Cattle lost |
@@ -180,6 +179,8 @@ Handover: **Arif joins the convoy.**
 
 **Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
 _Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name._
+
+Card heading: **Conservation team** · Jhansi
 
 Voices (the team card):
 - Meera: “New sightings make the warnings better.”
@@ -238,11 +239,10 @@ The route that ends at the same time with the same fuel bill as the room is mark
 _Presenter note (not on screen): The room's own route is the bright line. The routes are worked out from the options, never typed in._
 
 Closing:
-- **Build what you need, not just what you can.**
 - **Move fast where you can. Pause where it matters.**
 - **Build with the people who know the problem. Nobody gets there alone.**
 
-Next click: Want to go further? Insight Out · IdliStack. Find us after.
+Next click: Want to go further? Insight Out · IdliStack.
 
 Sign-off: **See you in the next convoy.**
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)._

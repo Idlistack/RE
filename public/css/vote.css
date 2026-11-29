@@ -206,3 +206,20 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .tdots-badge { width: 48px; height: 48px; border-radius: 50%; background: var(--l-surface-high); display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; }
 .tdots-badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
 .situ-head .badge.tdots-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: var(--l-surface-high); }
+/* The rider's card on the phone: label on its own line, value under it (nothing truncates at 360 px) */
+.v-meta { display: flex; flex-direction: column; gap: var(--g-md); }
+.v-meta dt { font: 500 16px/20px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--l-on-surface-variant); }
+.v-meta dd { font: 500 17px/24px var(--f-ui); color: var(--l-on-surface); }
+.v-situ { gap: var(--g-md); }
+.v-situ.with-sheet { padding: var(--g-md); }
+.v-situ .situ-head b { display: block; }
+.v-situ .situ-head span { display: block; white-space: nowrap; }
+/* Q3 on a 360 px phone: the mini sheet fits without scrolling (no row numbers, tighter card padding) */
+.v-situ.with-sheet { padding: 12px 8px 12px 10px; }
+.v-situ.with-sheet .situ-head { padding: 0 4px; }
+.xsheet.mini tr > th:first-child { display: none; }
+.xsheet.mini .xs-file { white-space: nowrap; }
+.xsheet.mini .xs-tag { white-space: nowrap; padding: 0 6px; }
+.v-situ.with-sheet { padding: 12px 6px 12px 8px; }
+.xsheet.mini th, .xsheet.mini td { padding: 2px 4px; }
+.xsheet.mini .xs-bar { gap: 6px; padding: 4px 6px; }

@@ -85,22 +85,22 @@ function dashHTML(T, paid) {
     <div class="${T.planted.length ? "owed" : ""}"><span class="label-sm caps">${esc(D.hiddenCosts)}</span><b>${paid ? esc(fmt(C.ui.paidN, { n: T.broken.length })) : T.planted.length}</b></div>
   </div>`;
 }
-/** The persona's situation (compact on LISTEN, in full in the sheet); a team stop shows its three voices. */
+/** The rider's card (compact on LISTEN, with its header in the sheet): label/value rows (Q1, Q2), each label on its
+ *  own line above its value; the mini spreadsheet (Q3); the team's voices (Q4). */
 function situationHTML(stop, compact) {
-  if (stop.team)
-    return `<section class="v-situ team" data-p="crew">${compact ? "" : `<div class="situ-head"><span class="badge tdots-badge">${stop.team.map((p) => `<i data-p="${esc(p)}"></i>`).join("")}</span><div><b class="title-lg">${esc(stop.teamName || "")}</b><span class="body-md muted">${esc(stop.teamRole || "")} · ${esc(placeOf(C, stop)?.name || stop.spot)}</span></div></div>`}<ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
-  const p = C.personas[stop.persona];
   const place = placeOf(C, stop);
-  return `<section class="v-situ ${compact ? "compact" : ""}" data-p="${esc(stop.persona)}">
-    ${compact ? "" : `<div class="situ-head"><span class="badge">${icon(personaIcon(C, stop.persona))}</span><div><b class="title-lg">${esc(p.name)}</b><span class="body-md muted">${esc(p.role)} · ${esc(place ? `${place.name}, ${stop.spot}` : stop.spot)}</span></div></div>`}
-    <ul>${(stop.situation || []).map((f) => `<li class="body-md">${esc(f)}</li>`).join("")}</ul>
-  </section>${!compact && stop.sheet ? sheetHTML(C, stop.sheet, { rows: stop.sheet.mini, columns: stop.sheet.miniColumns, mini: true }) : ""}`;
+  if (stop.team)
+    return `<section class="v-situ team" data-p="crew">${compact ? "" : `<div class="situ-head"><div><b class="title-lg">${esc(stop.teamName || "")}</b><span class="body-md muted">${esc(place?.name || stop.spot)}</span></div></div>`}<ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
+  const p = C.personas[stop.persona];
+  const head = compact ? "" : `<div class="situ-head"><span class="badge">${icon(personaIcon(C, stop.persona))}</span><div><b class="title-lg">${esc(p.name)}</b><span class="body-md muted">${esc(p.role)} · ${esc(stop.spot)}</span></div></div>`;
+  if (stop.sheet) return `<section class="v-situ with-sheet" data-p="${esc(stop.persona)}">${head}${sheetHTML(C, stop.sheet, { rows: stop.sheet.mini, columns: stop.sheet.miniColumns, mini: true })}</section>`;
+  return `<section class="v-situ ${compact ? "compact" : ""}" data-p="${esc(stop.persona)}">${head}<dl class="v-meta">${(stop.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join("")}</dl></section>`;
 }
 /** The beats during which the header pill opens the persona's (or the team's) situation. */
 const SHEET_BEATS = ["listen", "vote", "locked", "reveal", "takeaway"];
 const sheetStop = (s) => {
   const stop = stopOf(C, s);
-  return s && (stop?.situation || stop?.voices) && peopleOf(stop).length && SHEET_BEATS.includes(s.beat) ? stop : null;
+  return s && (stop?.meta || stop?.sheet || stop?.voices) && peopleOf(stop).length && SHEET_BEATS.includes(s.beat) ? stop : null;
 };
 
 /** The header (place, or the persona's situation button), the clock or connection state, and the km in the footer. */

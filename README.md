@@ -24,9 +24,9 @@ the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken brid
 Question 4) → Stop 6 Travancore
 Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
 
-A question is one card in two columns: on the left (about 38%) the persona's situation card (avatar, name, role and
-place, then the facts, one short line each; Q3: Arif's spreadsheet under its label; Q4: the team card, one row per
-voice); on the right "Question n of 4", the question, the status row (timer and bar, or "Votes locked") and the four
+A question is one card in two columns: on the left (about 38%) the rider's card, a quick-reference panel (avatar, name, "Role · Spot",
+then label/value rows; Q3: Arif's spreadsheet under its label; Q4: "Conservation team · Jhansi" and the three
+voices); on the right "Question n of 4", the question, the status row (timer and bar, or "Votes locked") and the four
 answers stacked, each with its live share of the votes. Voting runs a 60 s countdown (`config.voteSeconds`); "+15 s"
 is only the dock's manual extend. LISTEN (the card with the place instead of the question) → VOTE (the question and the answers together;
 voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0 it reads
@@ -104,7 +104,8 @@ Every word on the projector and phones comes from this file: `lobby`, `coldOpen`
 ride, one line per click on the prologue card), `ignition`,
 `rules`, `dashboard`, `places` (the five route dots), `personas`, `bolts` (the hidden costs), `stops` in order and
 `routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
-`note` (the persona's intro, for the presenter), `situation` (the fact tiles), `summary` (the phones' one line under
+`note` (the persona's intro, for the presenter), `meta` (the card's label/value rows, Q1 and Q2), `factsNote` (the
+same facts as sentences, in the presenter's notes), `summary` (the phones' one line under
 the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
 `handover` or `leadIn` (the one line on the handover screen), `leadIns` (one line per option, in the presenter's
 notes), and for a team stop `teamName` and `teamRole` (the card's header). Steps and hidden costs can carry a `note`

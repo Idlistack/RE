@@ -75,6 +75,7 @@ for (const st of C.stops) {
     note(b.note);
     w();
   }
+  if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}\n`);
   if (st.voices) {
     w("Voices (the team card):");
     st.voices.forEach((v) => w(`- ${persona(v.persona).name}: “${v.line}”`));
@@ -82,11 +83,13 @@ for (const st of C.stops) {
   }
   if (st.voice) w(`Crew line on screen: “${st.voice}”\n`);
   note(st.note);
-  if (st.situation) {
-    w(`Facts (on screen; phones: “${st.summary || ""}” under the question):`);
-    st.situation.forEach((f) => w(`- ${f}`));
+  if (st.meta) {
+    w(`Card (label · value; phones: “${st.summary || ""}” under the question):`);
+    st.meta.forEach((m) => w(`- ${m.label.toUpperCase()} · ${m.value}`));
     w();
   }
+  if (st.factsNote) note(`The facts, to say aloud: ${st.factsNote.join(". ").replace(/\.\./g, ".")}.`);
+
   if (st.sheet) {
     w(`Spreadsheet (invented sample data, on the listen and vote screens; phones: rows ${st.sheet.mini.map((k) => k + 1).join(", ")} in the situation sheet):`);
     w();
