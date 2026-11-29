@@ -93,7 +93,8 @@ export function buildScreens(C) {
         case "card":
           add({ ...base, key: step.id, beat: "card", enter: step.button || "Show the card" });
           // A last line under the same card (the Insight Out line)
-          if (step.insight) add({ ...base, key: `${step.id}-more`, beat: "card", more: true, enter: "Insight Out" });
+          // Its own slot, so the phones know the Insight Out line is up (the same card on the projector)
+          if (step.insight) add({ ...base, key: `${step.id}-more`, slot: `${step.id}-more`, beat: "card", more: true, enter: "Insight Out" });
           break;
         case "dash":
           add({ ...base, key: step.id, beat: "dash", enter: "Show the dashboard" });
@@ -112,7 +113,7 @@ export function buildScreens(C) {
           break;
         case "closing":
           add({ ...base, key: step.id, beat: "closing", enter: "Close the ride" });
-          if (step.more) add({ ...base, key: `${step.id}-more`, beat: "closing", more: true, enter: "Want to go further?" });
+          if (step.more) add({ ...base, key: `${step.id}-more`, slot: `${step.id}-more`, beat: "closing", more: true, enter: "Want to go further?" });
           if (step.signoff) add({ ...base, key: `${step.id}-signoff`, beat: "signoff", enter: "Sign off" });
           break;
       }

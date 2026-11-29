@@ -168,7 +168,7 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 
 Card: **Removing names isn't enough. Share only what's needed.**
 
-Next click: **This is the question our Insight Out programme works on.**
+Next click: **This is the question our Insight Out programme works on.** (optional QR: config.insightOut.qrUrl, empty, so none)
 _Presenter note (not on screen): Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence._
 
 Handover: **Arif joins the convoy.**

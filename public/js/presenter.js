@@ -701,6 +701,15 @@ function leadHTML(stop) {
     <p class="lead-in pcb balance">${esc(stop.leadInBefore)}</p>
   </div>`;
 }
+/** The optional Insight Out QR (config.insightOut.qrUrl; nothing at all when it's empty), drawn like the
+ *  "Join the ride" card: the code, then "Insight Out" over "Fill the form". */
+const insightUrl = () => String(cfg("insightOut", {})?.qrUrl || "").trim();
+function insightQR() {
+  const url = insightUrl();
+  if (!url) return "";
+  const [name, action] = String(cfg("insightOut", {}).label || "Insight Out").split(" · ");
+  return `<div class="io-qr"><div class="io-code" data-qr="${esc(url)}"></div><span class="jb-t"><b>${esc(name)}</b>${action ? `<span>${esc(action)}</span>` : ""}</span></div>`;
+}
 /** "Lakshmi → Family 1": the swap drawn as two tokens. */
 function bulletHTML(text) {
   return esc(text).replace(/([A-Z][\w]*) → ([A-Z][\w]*(?: \d+)?)/g, `<span class="tok from">$1</span><span class="tok-arrow">→</span><span class="tok to">$2</span>`);
@@ -716,7 +725,7 @@ function cardStepHTML(s, stop) {
     <h1 class="info-title balance">${esc(step.title)}</h1>
     ${step.bullets?.length ? `<ul class="info-bullets">${step.bullets.map((b, k) => `<li style="--k:${k}">${bulletHTML(b)}</li>`).join("")}</ul>` : ""}
     ${step.foot ? `<p class="info-foot pretty">${esc(step.foot)}</p>` : ""}
-    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p></div>` : ""}
+    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p>${insightQR()}</div>` : ""}
   </div>`;
 }
 
@@ -808,7 +817,7 @@ function routesHTML(s) {
 }
 function closingHTML(s) {
   const step = stepOf(C, s);
-  if (s.beat === "signoff") return `<div class="card prologue signoff" data-p="crew"><h1 class="display-lg balance">${esc(step.signoff)}</h1></div>`;
+  if (s.beat === "signoff") return `<div class="card prologue signoff${insightUrl() ? " with-qr" : ""}" data-p="crew"><h1 class="display-lg balance">${esc(step.signoff)}</h1>${insightQR()}</div>`;
   return `<div class="card prologue closing" data-p="crew"><ul class="closing-lines">${step.lines.map((l, k) => `<li style="--k:${k}" class="balance">${esc(l)}</li>`).join("")}</ul>${step.more ? `<p class="closing-more">${step.more.split(/(?<=[?.])\s+/).map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}</div>`;
 }
 

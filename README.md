@@ -120,6 +120,10 @@ don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 `config.publicUrl` (optional): the public HTTPS address for the QR code (otherwise the address the projector was
 opened from).
 
+`config.insightOut.qrUrl` (optional, empty by default): when set, a small QR card ("Insight Out · Fill the form", the
+"Join the ride" card's style) appears beside the Insight Out line after Question 3 and beside the sign-off, and the
+phones get a tappable link at the same two moments. Empty: nothing shows.
+
 The scripts in `tests/` were written for the previous flow and have not been updated for this one.
 
 ## Project layout

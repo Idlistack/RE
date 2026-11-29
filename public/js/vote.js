@@ -199,7 +199,7 @@ function render(force) {
       return (app.innerHTML = `${card("record_voice_over", P("listenTo", { name: C.personas[stop.persona].name }))}${situationHTML(stop, true)}`);
     case "look": return (app.innerHTML = card("visibility", P("lookAtScreen")));
     case "card": {
-      return (app.innerHTML = card("visibility", s.more && step.insight ? step.insight : step.title, P("lookUp")));
+      return (app.innerHTML = `${card("visibility", s.more && step.insight ? step.insight : step.title, P("lookUp"))}${s.more ? insightLink() : ""}`);
     }
     case "dash": {
       const line = T.planted.length ? step.line : step.lineNoBolts;
@@ -229,7 +229,7 @@ function render(force) {
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
       return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul>${s.more && step.more ? `<p class="body-md muted">${esc(step.more)}</p>` : ""}</div>`);
-    case "signoff": return (app.innerHTML = card("flag", step.signoff));
+    case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
     case "rules": return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("route")}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(C.rules.title)}</h2><ul class="v-rules">${C.rules.lines.map((l) => `<li class="body-md">${esc(l)}</li>`).join("")}</ul></div></div>`);
     case "detour": {
       // A hidden cost comes due: why, and what it costs
@@ -251,6 +251,12 @@ function render(force) {
 function boltWho(id) {
   const r = (C.bolts[id].riders || [C.bolts[id].persona]).filter((p) => p && p !== "crew");
   return r.length > 1 ? C.ui.teamShortcut : fmt(C.ui.shortcutOf, { name: C.personas[r[0]]?.name || "" });
+}
+/** The optional Insight Out form (config.insightOut.qrUrl) as a tappable link; nothing when it's empty. */
+function insightLink() {
+  const io = C.config?.insightOut || {};
+  const url = String(io.qrUrl || "").trim();
+  return url ? `<a class="v-link label-lg" href="${esc(url)}" target="_blank" rel="noopener">${icon("open_in_new")}${esc(io.label || "Insight Out")}</a>` : "";
 }
 /** After the reveal: the room's choice in a sentence, whether it saved or cost time, and this phone's pick. */
 function revealHTML(step, mem) {

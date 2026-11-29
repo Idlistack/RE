@@ -129,7 +129,7 @@ for (const st of C.stops) {
       w(`Card: **${step.title}**`);
       (step.bullets || []).forEach((b) => w(`- ${b}`));
       if (step.foot) w(`\n${step.foot}`);
-      if (step.insight) w(`\nNext click: **${step.insight}**`);
+      if (step.insight) w(`\nNext click: **${step.insight}**${C.config.insightOut?.qrUrl ? ` (with the “${C.config.insightOut.label}” QR)` : " (optional QR: config.insightOut.qrUrl, empty, so none)"}`);
       note(step.note);
       w();
     }

@@ -919,3 +919,10 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .q-status { flex-wrap: nowrap; white-space: nowrap; }
 .q-status .q-meter { min-width: 40px; }
 .qcard.has-sheet { row-gap: 8px; }
+
+/* The optional Insight Out QR: the "Join the ride" card's style, smaller; beside the Insight Out line and the sign-off */
+.io-qr { flex: none; display: flex; align-items: center; gap: var(--g-md); padding: var(--g-sm) var(--g-md) var(--g-sm) var(--g-sm); border-radius: var(--r-lg); background: var(--l-surface-lowest); color: var(--l-on-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .4); text-align: left; }
+.io-code { width: 96px; height: 96px; }
+.io-code svg { width: 100%; height: 100%; display: block; }
+.io-qr .jb-t span { font-family: var(--f-ui); font-weight: 500; }
+.card.signoff.with-qr { flex-direction: row; justify-content: center; gap: var(--section); max-width: 1100px; }

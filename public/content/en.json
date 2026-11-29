@@ -2,6 +2,10 @@
   "title": "The Ride",
   "config": {
     "publicUrl": "",
+    "insightOut": {
+      "qrUrl": "",
+      "label": "Insight Out · Fill the form"
+    },
     "voteSeconds": 60,
     "extendSeconds": 15,
     "rideMs": 3000,
