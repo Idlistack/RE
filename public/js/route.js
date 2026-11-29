@@ -1,16 +1,17 @@
-// The Ride: the route as one ordered list of screens, shared by the projector, phones and moderator view.
+// The Ride: the route as one ordered list of screens, shared by the projector and the phones.
 // Each screen is one beat of the story:
-//   ARRIVE → (DETOUR, if a loose bolt breaks here) → LISTEN → THINK → VOTE → LOCK → REVEAL → TAKEAWAY → HANDOVER → RIDE.
-// The moderator's main button always moves to the next screen, so every step is reached in order. A DETOUR screen
-// is in the list for every bolt that can break at a stop; the projector passes over it when that bolt isn't loose.
+//   RIDE → ARRIVE → (DETOUR, if a hidden cost comes due here) → LISTEN → THINK → VOTE → LOCK → REVEAL → TAKEAWAY → HANDOVER.
+// The presenter's main button always moves to the next screen, so every step is reached in order. A DETOUR screen
+// is in the list for every hidden cost that can come due at a stop; the projector passes over it when it isn't owed.
+// (In the code a hidden cost is still called a "bolt": planted by a shortcut, it "breaks" later.)
 //
 // A screen: { i, key, slot, beat, stop, step, enter, transient }
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
 //   beat   lobby | cold | title | crew | fact | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
-//          gather | look | think | vote | locked | reveal | takeaway | card | dash | ledger | routes | handover |
-//          closing | signoff
-//   bolt   (detour screens) the bolt that breaks here
-//   enter  the moderator's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
+//          look | think | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
+//          handover | closing | signoff
+//   bolt   (detour screens) the hidden cost that comes due here
+//   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
 //   transient  plays by itself and moves on (the rides and the ignition)
 
 /** A value still waiting for real content: empty, or text starting with "PLACEHOLDER". */
@@ -24,9 +25,9 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const LETTERS = "ABCDEFGHI";
 export const km = (n) => `${Number(n).toLocaleString("en-IN")} km`;
 
-/** Steps people vote on: the guess, the questions (they move the clock) and the pulses (they don't). */
-export const isVoteStep = (st) => !!st && ["guess", "question", "pulse"].includes(st.type);
-/** The bolts that break at a stop (in the order they're listed). */
+/** Steps people vote on: the guess (no effect on the trip) and the questions (they move the clock). */
+export const isVoteStep = (st) => !!st && ["guess", "question"].includes(st.type);
+/** The hidden costs ("bolts") that come due at a stop (in the order they're listed). */
 export const boltsAt = (C, stopId) => Object.keys(C.bolts || {}).filter((id) => C.bolts[id].breaksAt === stopId);
 export const placeOf = (C, stop) => C.places.find((p) => p.id === stop?.place) || null;
 export const placeIndex = (C, stop) => C.places.findIndex((p) => p.id === stop?.place);
@@ -42,8 +43,8 @@ export function buildScreens(C) {
   const out = [];
   const add = (o) => out.push({ stop: -1, step: null, ...o, i: out.length });
   add({ key: "lobby", slot: "lobby", beat: "lobby" });
-  // The cold open: one scene, four cards face down; each click turns one over (who they are and their story);
-  // all four stay side by side, then the last line appears under them
+  // The cold open: one scene, the cards face down; each click turns one over (who they are and their story);
+  // they all stay side by side, then the last line appears under them
   const cards = C.coldOpen.cards || [];
   add({ key: "cold0", slot: "cold0", beat: "cold", line: -1, enter: C.lobby.button });
   cards.forEach((_, k) => add({ key: `cold${k + 1}`, slot: `cold${k + 1}`, beat: "cold", line: k, enter: k ? "Turn the next card" : "Turn the first card" }));
@@ -51,7 +52,7 @@ export function buildScreens(C) {
   add({ key: "title", slot: "title", beat: "title", enter: "Show the title" });
   add({ key: "crew", slot: "crew", beat: "crew", enter: "Who's riding" });
   C.crew.facts.forEach((f, k) => filled(f) && add({ key: `fact${k + 1}`, slot: `fact${k + 1}`, beat: "fact", fact: k, enter: "Next fact" }));
-  add({ key: "crewClose", slot: "crewClose", beat: "crewClose", enter: "Closing line" });
+  if (C.crew.closing) add({ key: "crewClose", slot: "crewClose", beat: "crewClose", enter: "Today's ride" });
   add({ key: "ignite", slot: "ignite", beat: "ignite", enter: "Start the engine" });
   add({ key: "fired", slot: "fired", beat: "fired", enter: "Fire it up", transient: true });
   if (C.rules) add({ key: "rules", slot: "rules", beat: "rules", enter: "The rules of the road" });
@@ -61,13 +62,12 @@ export function buildScreens(C) {
     const place = placeOf(C, st);
     if (si > 0 && !st.sameCity)
       add({ key: `ride-${st.id}`, slot: `ride-${st.id}`, beat: "ride", stop: si, transient: true, enter: st.type === "pump" ? "Pull in to refuel" : `Ride to ${place?.name || st.spot}` });
-    // A bolt due at the destination breaks on the road in, before the convoy arrives; elsewhere, on arrival
-    const detours = () => boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Detour", optional: true, onRoad: !!st.arrival }));
+    // A hidden cost due at the destination comes due on the road in, before the convoy arrives; elsewhere, on arrival
+    const detours = () => boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Hidden cost", optional: true, onRoad: !!st.arrival }));
     if (st.arrival) detours();
     if (!st.sameCity) add({ key: `arrive-${st.id}`, slot: st.id, beat: "arrive", stop: si, enter: "Arrive" });
     if (!st.arrival) detours();
     if (persona) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: `Meet ${st.persona === "crew" ? persona.short : persona.name}` });
-    if (st.gathering) add({ key: `gather-${st.id}`, slot: st.id, beat: "gather", stop: si, enter: "Gather the convoy" });
     for (const step of st.steps) {
       const base = { slot: step.id, stop: si, step: step.id };
       switch (step.type) {
@@ -77,10 +77,9 @@ export function buildScreens(C) {
           add({ ...base, key: `${step.id}-open`, beat: "look", focus: true, enter: "Open the website" });
           break;
         case "guess":
-        case "pulse":
-          add({ ...base, key: `${step.id}-vote`, beat: "vote", enter: step.type === "guess" ? "Ask who built them" : "Open the pulse" });
+          add({ ...base, key: `${step.id}-vote`, beat: "vote", enter: "Ask who built it" });
           add({ ...base, key: `${step.id}-locked`, beat: "locked", enter: "Lock votes" });
-          if (step.reveal) add({ ...base, key: `${step.id}-reveal`, beat: "reveal", enter: "Reveal who built them" });
+          add({ ...base, key: `${step.id}-reveal`, beat: "reveal", enter: "Reveal who built it" });
           break;
         case "question":
           add({ ...base, key: `${step.id}-think`, beat: "think", enter: "Show the question" });
@@ -93,9 +92,17 @@ export function buildScreens(C) {
           break;
         case "card":
           add({ ...base, key: step.id, beat: "card", enter: step.button || "Show the card" });
+          // A last line under the same card (the Insight Out line)
+          if (step.insight) add({ ...base, key: `${step.id}-more`, beat: "card", more: true, enter: "Insight Out" });
           break;
         case "dash":
-          add({ ...base, key: step.id, beat: "dash", enter: "Show the fuel bill" });
+          add({ ...base, key: step.id, beat: "dash", enter: "Show the dashboard" });
+          break;
+        case "night":
+          add({ ...base, key: step.id, beat: "night", enter: "That night" });
+          break;
+        case "gather":
+          add({ ...base, key: step.id, beat: "gather", enter: "Gather the convoy" });
           break;
         case "ledger":
           add({ ...base, key: step.id, beat: "ledger", enter: "Open the trip ledger" });
@@ -105,17 +112,42 @@ export function buildScreens(C) {
           break;
         case "closing":
           add({ ...base, key: step.id, beat: "closing", enter: "Close the ride" });
+          if (step.more) add({ ...base, key: `${step.id}-more`, beat: "closing", more: true, enter: "Want to go further?" });
           if (step.signoff) add({ ...base, key: `${step.id}-signoff`, beat: "signoff", enter: "Sign off" });
           break;
       }
     }
-    if (st.handover && persona)
-      add({ key: `handover-${st.id}`, slot: st.id, beat: "handover", stop: si, enter: st.persona === "crew" ? "Point the way" : `${persona.name} joins` });
+    if ((st.handover || st.leadIns) && persona && st.persona !== "crew")
+      add({ key: `handover-${st.id}`, slot: `${st.id}-out`, beat: "handover", stop: si, enter: `${persona.name} joins` });
   });
   return out;
 }
 
-/** The moderator's main button on screen i: names what happens next. skip(t): screens passed over. */
+/** "Stop 2 of 6": stops with a chapter name count; the pump is on the road. */
+export function stopNumber(C, stop) {
+  const list = C.stops.filter((x) => x.chapter);
+  return { n: list.indexOf(stop) + 1, total: list.length };
+}
+
+/** The story so far at screen i: the parts of the last persona handed over ([{ persona, text }]). */
+export function storyAt(C, SCREENS, i) {
+  let parts = null;
+  for (const s of SCREENS) {
+    if (s.i > i) break;
+    if (s.beat === "handover") parts = C.stops[s.stop].storySoFar || parts;
+  }
+  return parts || [];
+}
+
+/** That night: for each row, the one line that matches the room's choices (choiceOf(stepId) → option id). */
+export function nightLines(step, choiceOf) {
+  return (step?.rows || []).map((r) => {
+    const hit = r.cases.find((c) => !c.when || c.when.some((alt) => Object.entries(alt).every(([q, ids]) => ids.includes(choiceOf(q)))));
+    return { ...r, text: hit?.text || "", tone: hit?.tone || "" };
+  });
+}
+
+/** The presenter's main button on screen i: names what happens next. skip(t): screens passed over. */
 export function nextLabel(SCREENS, i, skip = () => false) {
   let t = i + 1;
   while (t < SCREENS.length && skip(t)) t++;
@@ -166,14 +198,14 @@ export function pumpSkip(C, SCREENS, i) {
   return i >= firstPump - 1 && i < after - 1 ? after : null;
 }
 
-/** Text still to be filled in, for the moderator view (by screen): [{ what, text }]. */
+/** Text still to be filled in, for the presenter's dock (by screen): [{ what, text }]. */
 export function placeholdersOf(C, scr) {
   const out = [];
   const check = (what, v) => isPlaceholder(v) && out.push({ what, text: String(v ?? "(empty)") });
   if (!scr) return out;
   if (["crew", "fact", "crewClose"].includes(scr.beat)) C.crew.facts.forEach((f, k) => check(`Fact ${k + 1}`, f));
   const step = stepOf(C, scr);
-  if (step?.sites || step?.revealSites) {
+  if (step?.sites || step?.type === "guess") {
     const sites = step.sites || C.stops[scr.stop].steps.find((x) => x.sites)?.sites || [];
     for (const site of sites) {
       check(`${site.title}: built by`, site.builtBy);
@@ -181,6 +213,6 @@ export function placeholdersOf(C, scr) {
       check(`${site.title}: cost`, site.cost);
     }
   }
-  if (step && "link" in step) check("Insight Out link (its QR code appears once filled)", step.link);
+  if (step && "link" in step) check("Insight Out link (its QR code appears under the Insight Out line once filled)", step.link);
   return out;
 }

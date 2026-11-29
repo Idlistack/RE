@@ -7,10 +7,10 @@ import { esc, fmt, LETTERS } from "./route.js";
 const BADGE = { compass: "explore", binoculars: "visibility", hands: "diversity_3", padlock: "lock", wrench: "build" };
 export const personaIcon = (C, pid) => BADGE[C.personas[pid]?.badge] || "explore";
 
-/** A persona's name with who they are: "Meera – the researcher" (the bikes' name tags use the name alone). */
+/** A persona's name with who they are: "Meera · Field researcher" (the bikes' name tags use the name alone). */
 export const who = (C, pid) => {
   const p = C.personas[pid];
-  return p?.title ? `${p.name} – ${p.title}` : p?.name || "";
+  return pid !== "crew" && p?.role ? `${p.name} · ${p.role}` : p?.name || "";
 };
 
 /** A persona pill: their colour, their object, a label (their name and who they are, by default). */
@@ -21,7 +21,7 @@ export function pill(C, pid, label, cls = "label-lg") {
 /** The persona that colours a stop: its own, or the crew's (the pump and the palace have none). */
 export const stopPersona = (stop) => stop?.persona || "crew";
 
-/** "Question 2 of 7" for the room's questions (not the guess or the pump). */
+/** "Question 2 of 3" for the room's questions (not the guess). */
 export function questionOf(C, stepId) {
   const qs = C.stops.flatMap((s) => s.steps).filter((x) => x.type === "question");
   const k = qs.findIndex((x) => x.id === stepId);
@@ -71,9 +71,9 @@ export function route(C, cur, { lobby = false, personaAt = () => "crew", riding 
     .join(sep);
 }
 
-/** A loose bolt: a hex nut. */
-export function nut(cls = "") {
-  return `<svg class="nut ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.6l9 5.2v10.4l-9 5.2-9-5.2V6.8z" fill="currentColor"/><circle cx="12" cy="12" r="4.2" class="hole"/></svg>`;
+/** A hidden cost: a small amber warning badge with "!". */
+export function warn(cls = "") {
+  return `<span class="warn-ic ${cls}" aria-hidden="true">!</span>`;
 }
 
 /** A small clock face showing `total` minutes after midnight (hands rotate from 12 o'clock; CSS can sweep them). */
@@ -82,10 +82,10 @@ export function clockFace(total, cls = "") {
   return `<svg class="clockface ${cls}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="18" class="face"/><g class="ticks">${ticks}</g><line class="hh" x1="20" y1="20" x2="20" y2="11" style="transform:rotate(${total * 0.5}deg)"/><line class="mh" x1="20" y1="20" x2="20" y2="6" style="transform:rotate(${total * 6}deg)"/><circle cx="20" cy="20" r="2" class="pin"/></svg>`;
 }
 
-/** Effect chips: [{ cls: saved | added | rupees | bolt, text }]. */
+/** Effect chips: [{ cls: saved | added | rupees | bolt, text }] (bolt = a hidden cost left behind). */
 export function chipsHTML(chips, cls = "") {
   if (!chips?.length) return "";
-  return `<span class="chips ${cls}">${chips.map((c) => `<span class="fx ${esc(c.cls)}">${c.cls === "bolt" ? nut() : ""}${esc(c.text)}</span>`).join("")}</span>`;
+  return `<span class="chips ${cls}">${chips.map((c) => `<span class="fx ${esc(c.cls)}">${c.cls === "bolt" ? warn() : ""}${esc(c.text)}</span>`).join("")}</span>`;
 }
 
 /** The DETOUR road sign that swings in beside the road. */
@@ -96,14 +96,9 @@ export function detourSign(text) {
     <path d="M34 49h58m0 0l-9-7m9 7l-9 7" stroke="#1e1b18" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 }
 
-/** One answer with its live result (Stitch option card). badges: a traveller card for Q7. */
-export function optionCard(C, step, o, k, lines = {}) {
-  if (step.format === "badges") {
-    const pid = o.persona;
-    return `<div class="opt trav" data-o="${esc(o.id)}" data-p="${esc(pid)}"><div class="opt-top"><span class="who label-lg">${icon(personaIcon(C, pid))}${esc(C.personas[pid].name)}</span><span class="pct mono-md"></span></div><p class="t body-md">${esc(lines[pid] ? `“${lines[pid]}”` : o.text)}</p><span class="bar"><i></i></span></div>`;
-  }
-  const bar = step.format === "pickn" ? "" : `<span class="bar"><i></i></span>`;
-  return `<div class="opt" data-o="${esc(o.id)}"><div class="opt-top"><span class="key mono-md">${step.format === "pickn" ? k + 1 : LETTERS[k]}</span><p class="t body-md">${esc(o.text)}</p><span class="pct mono-md"></span></div>${bar}</div>`;
+/** One answer with its live result: the share of votes fills the card from the left. */
+export function optionCard(C, step, o, k) {
+  return `<div class="opt" data-o="${esc(o.id)}"><i class="fill"></i><div class="opt-top"><span class="key">${LETTERS[k]}</span><p class="t">${esc(o.text)}</p><span class="tags"></span><span class="pct"></span></div></div>`;
 }
 
 /** A QR code as an SVG (vendor/qrcode.js, bundled). */

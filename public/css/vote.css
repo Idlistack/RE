@@ -41,7 +41,6 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-opt:disabled { opacity: .6; }
 .v-opts.compact { gap: var(--g-sm); }
 .v-opts.compact .v-opt { min-height: 56px; padding: var(--g-md); }
-.v-count { text-align: center; }
 .v-go { width: 100%; min-height: 56px; padding: var(--g-md); border-radius: var(--r-md); background: var(--l-primary); color: var(--l-on-primary); display: inline-flex; align-items: center; justify-content: center; gap: var(--g-sm); transition: opacity var(--state); }
 .v-go .ic { font-size: 20px; }
 .v-go:disabled { opacity: .4; }
@@ -63,7 +62,68 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 
 .v-foot { padding-top: var(--g-sm); border-top: 1px solid var(--l-outline-variant); display: flex; align-items: center; justify-content: space-between; color: var(--l-on-surface-variant); }
 
-/* The trip: a detour, and the room's choice when it planted a bolt */
-.v-card.detour { background: #fff1e6; border-color: #f97316; }
-.v-card.detour .badge, .v-card.bolted .badge { background: #c2410c; color: #fff; }
+/* The trip: a hidden cost coming due, and the room's choice at the reveal (coloured by its type) */
+.warn-ic { display: inline-grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: #F59E0B; color: #1E1B18; font: 800 .72em/1 var(--f-ui); flex: none; }
+.v-card .badge .warn-ic { width: 32px; height: 32px; font-size: 24px; background: none; color: inherit; }
+.v-card.detour { background: #fff4e0; border-color: #F59E0B; text-align: left; align-items: flex-start; }
+.v-card.detour .txt .mono-md { color: #92400E; }
+.v-card.detour .badge { background: #F59E0B; color: #1E1B18; }
+.v-card.outcome { text-align: left; align-items: flex-start; border-width: 2px; }
+.v-card.outcome .effect { color: var(--l-on-surface-variant); }
+.v-card.outcome[data-t="smart"] { border-color: #15803D; } .v-card.outcome[data-t="smart"] .badge { background: #15803D; color: #fff; }
+.v-card.outcome[data-t="careful"] { border-color: #0F766E; } .v-card.outcome[data-t="careful"] .badge { background: #0F766E; color: #fff; }
+.v-card.outcome[data-t="over-cautious"] { border-color: #4338CA; } .v-card.outcome[data-t="over-cautious"] .badge { background: #4338CA; color: #fff; }
+.v-card.outcome[data-t="shortcut"] { border-color: #C2410C; } .v-card.outcome[data-t="shortcut"] .badge { background: #F59E0B; color: #1E1B18; }
 .v-yours { text-align: center; }
+
+/* Answers carry their letter, as on the big screen */
+.v-opt .key { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--l-surface-high); color: var(--l-on-surface-variant); flex: none; }
+
+/* A real countdown: seconds left and a draining bar */
+.v-count { display: flex; flex-direction: column; gap: var(--g-xs); }
+.v-count .mono-md { color: var(--pc-ink); align-self: flex-end; }
+.v-bar { display: block; height: 8px; border-radius: var(--r-full); background: var(--l-surface-highest); overflow: hidden; }
+.v-bar i { display: block; height: 100%; border-radius: inherit; background: var(--pc); transform-origin: left; transition: transform 250ms linear; }
+.v-count.low .mono-md { color: var(--l-error); }
+.v-count.low .v-bar i { background: var(--l-error); }
+
+/* The header pill becomes a button during a persona's stop: it opens their situation */
+.sit-btn { min-height: 40px; padding: var(--g-xs) var(--g-sm) var(--g-xs) var(--g-md); gap: var(--g-xs); }
+.sit-btn .ic { font-size: 18px; }
+.v-head .sit-btn .ic { font-size: 18px; }
+
+/* The situation, compact above the question while thinking; in full in the sheet */
+.v-situ { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md); border-radius: var(--r-lg); background: var(--l-surface-low); border: 1px solid var(--l-outline-variant); border-left: 4px solid var(--pc); }
+.v-situ .intro { color: var(--l-on-surface); font-weight: 500; }
+.v-situ ul { display: flex; flex-direction: column; gap: var(--g-xs); }
+.v-situ li { position: relative; padding-left: 18px; }
+.v-situ li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--pc); }
+.situ-head { display: flex; align-items: center; gap: var(--g-md); }
+.situ-head > div { display: flex; flex-direction: column; }
+.situ-head .badge { width: 48px; height: 48px; border-radius: 50%; background: var(--pc); color: var(--pc-on); display: grid; place-items: center; font-size: 24px; flex: none; }
+.sheet { position: fixed; inset: 0; z-index: 10; background: rgb(30 27 24 / 0); display: flex; align-items: flex-end; justify-content: center; transition: background 250ms ease; }
+.sheet.on { background: rgb(30 27 24 / .45); }
+.sheet-box { width: 100%; max-width: 448px; max-height: 88dvh; overflow: auto; padding: var(--g-lg) var(--g-md) max(var(--g-lg), env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--l-surface); display: flex; flex-direction: column; gap: var(--g-md); transform: translateY(100%); transition: transform 250ms var(--glide-ease); }
+.sheet.on .sheet-box { transform: none; }
+#sheetBody { display: flex; flex-direction: column; gap: var(--g-md); }
+.v-sheet-q { display: flex; flex-direction: column; gap: var(--g-xs); }
+.v-sheet-q .mono-md { color: var(--pc-ink); }
+.sheet .v-go { min-height: 56px; }
+
+/* The trip dashboard on the phone (pump, ledger, routes) */
+.v-kicker { color: var(--pc-ink); text-align: center; }
+.v-line { text-align: center; }
+.v-dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g-sm); }
+.v-dash > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--g-md) var(--g-xs); border-radius: var(--r-lg); background: var(--l-surface-low); border: 1px solid var(--l-outline-variant); text-align: center; }
+.v-dash b { font: 700 20px/26px var(--f-mono); color: var(--l-on-surface); }
+.v-dash .ok b { color: var(--success); }
+.v-dash .late b { color: var(--l-secondary); }
+.v-dash .owed b { color: #B45309; }
+.v-dash .label-sm { color: var(--l-on-surface-variant); }
+/* That night: one line per row, in the persona's colour */
+.v-night { display: flex; flex-direction: column; gap: var(--g-sm); }
+.v-night li { display: flex; align-items: center; gap: var(--g-md); padding: var(--g-md); border-radius: var(--r-lg); background: var(--l-surface-low); border: 1px solid var(--l-outline-variant); border-left: 4px solid var(--pc); }
+.v-night .badge { width: 40px; height: 40px; border-radius: 50%; background: var(--pc); color: var(--pc-on); display: grid; place-items: center; font-size: 20px; flex: none; }
+.v-night .label-sm { color: var(--pc-ink); }
+.v-night [data-tone="bad"] .title-md { color: var(--l-error); }
+.v-closing { display: flex; flex-direction: column; gap: var(--g-sm); }

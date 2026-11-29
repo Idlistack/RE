@@ -1,0 +1,159 @@
+// Writes SCRIPT.md (the scene-by-scene script) from public/content/en.json, so the two never drift apart.
+// Usage: node tools/script.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+import { routes, clockText, rupeeText, longText, effectPhrase } from "../public/js/engine.js";
+import { buildScreens, filled } from "../public/js/route.js";
+
+const C = JSON.parse(readFileSync(new URL("../public/content/en.json", import.meta.url), "utf8"));
+const out = [];
+const w = (s = "") => out.push(s);
+const note = (n) => n && w(`_Presenter note (not on screen): ${n}_`);
+const ph = (v) => (filled(v) ? v : "_(placeholder, hidden until filled)_");
+const persona = (id) => C.personas[id];
+const typeName = (t) => C.ui.types[t];
+
+w("# The Ride: the full script");
+w();
+w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen order. Text marked _(not on screen)_ is for the presenter only.");
+w();
+w(`**Dashboard** (on the lead motorcycle from the rules on): ${C.dashboard.arrival} · ${C.dashboard.fuel} · ${C.dashboard.hiddenCosts}. ${C.dashboard.mission}. Start: ${clockText(C, 0)} · ${rupeeText(C.trip.baseFuel)} · ${C.dashboard.hiddenCosts}: 0.`);
+w();
+w("## Lobby");
+w();
+w(`- **Title:** ${C.lobby.title}`);
+w(`- **Line:** ${C.lobby.line}`);
+w(`- **Host mode line:** ${C.lobby.hostLine}`);
+w(`- **Phones:** ${C.lobby.phone}`);
+w();
+w("## Cold open");
+w();
+w(`${C.coldOpen.cards.length} cards face down (a blank avatar, “???” and the place). Each click turns one over: the person, their role (highlighted) and their hook.`);
+w();
+C.coldOpen.cards.forEach((c, k) => w(`${k + 1}. **${c.place}** → **${persona(c.persona).name}**, ${persona(c.persona).role}: **“${c.hook}”**`));
+w();
+w(`Next screen: **${C.coldOpen.line}** then **${C.coldOpen.lineYou}**`);
+note(C.coldOpen.note);
+w();
+w("## Title");
+w();
+w(`**${C.coldOpen.title}** / ${C.coldOpen.from} → ${C.coldOpen.to}`);
+w();
+w("## Who's riding");
+w();
+w(`**${C.crew.title}**: ${C.crew.line}`);
+w();
+C.crew.facts.forEach((f, k) => w(`- Fact ${k + 1}: ${ph(f)}`));
+w();
+w(`Then: ${C.crew.closing}`);
+note(C.crew.note);
+w();
+w("## Ignition");
+w();
+w(`**${C.ignition.prompt}** · Phones: ${C.ignition.phone}`);
+note(C.ignition.note);
+w();
+w("## Rules of the road");
+w();
+w(`**${C.rules.title}**`);
+C.rules.lines.forEach((l) => w(`- ${l}`));
+note(C.rules.note);
+
+let stopN = 0;
+const stops = C.stops.filter((s) => s.chapter).length;
+for (const st of C.stops) {
+  const place = C.places.find((p) => p.id === st.place);
+  w();
+  if (st.type === "pump") w(`## Petrol pump · On the road to Nagpur (no question)`);
+  else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
+  w();
+  for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) w(`**Hidden cost** from ${C.stops.find((x) => x.steps.some((q) => q.options?.some((o) => o.bolt === id)))?.spot} (only if that shortcut was taken): ${effectPhrase(C, b)} · “${b.message}”\n`);
+  if (st.voice) w(`${st.persona === "crew" ? "Crew voice" : "Intro line"}: “${st.voice}”\n`);
+  if (st.situation) {
+    w("Situation card:");
+    st.situation.forEach((f) => w(`- ${f}`));
+    w();
+  }
+  for (const step of st.steps) {
+    if (step.type === "look") {
+      for (const s of step.sites) w(`Website: **${s.title}** (${s.caption}, ${s.url}). Built by: ${ph(s.builtBy)} · Took: ${ph(s.took)} · Cost: ${ph(s.cost)}`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "guess") {
+      w(`**Guess: ${step.question}**`);
+      step.options.forEach((o) => w(`- ${o.id}. ${o.text}${o.id === step.answer ? " ← the answer" : ""}`));
+      w(`\nReveal: **${step.revealNote}** then **${step.revealLine}**`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "question") {
+      const qs = C.stops.flatMap((s) => s.steps).filter((x) => x.type === "question");
+      w(`**Question ${qs.indexOf(step) + 1} of ${qs.length}: ${step.question}**${step.context ? `  \n_${step.context}_` : ""}`);
+      w();
+      w("| | Option | Type | Effect | Outcome |");
+      w("|---|---|---|---|---|");
+      step.options.forEach((o) => w(`| ${o.id} | ${o.text} | ${typeName(o.type)} | ${effectPhrase(C, o)} | ${o.outcome} |`));
+      w();
+    }
+    if (step.type === "takeaway") w(`Takeaway: **${step.text}**\n`);
+    if (step.type === "card") {
+      w(`Card: **${step.title}**`);
+      step.bullets.forEach((b) => w(`- ${b}`));
+      if (step.foot) w(`\n${step.foot}`);
+      if (step.insight) w(`\nNext click: **${step.insight}** (Insight Out link: ${ph(step.link)})`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "dash") {
+      w(`The dashboard, large (arrival, fuel, hidden costs), with the line on screen:`);
+      w(`- With hidden costs: **${step.line}**`);
+      w(`- Without: **${step.lineNoBolts}**`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "night") {
+      w(`**${step.title}** (only the one line per row that matches the room's choices):`);
+      for (const r of step.rows) w(`- ${r.label}: ${r.cases.map((c) => `${c.when ? c.when.map((alt) => Object.entries(alt).map(([q, ids]) => `${q.toUpperCase()} = ${ids.join(" or ")}`).join(" and ")).join(" or ") : "otherwise"} → “${c.text}”`).join(" · ")}`);
+      w(`\nLine: **${step.line}**`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "gather") {
+      w("Gathering:");
+      step.cards.forEach((g) => w(`- ${persona(g.persona).name}, ${persona(g.persona).role}: “${g.line}”`));
+      w(`\nLine: **${step.line}**\n`);
+    }
+    if (step.type === "ledger") {
+      w(`**${step.title} · ${step.subtitle}**: the room's arrival time, fuel bill and hidden costs paid, then one row per choice and per hidden cost.`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "routes") {
+      w(`**${C.routes.title}** (worked out by the engine):`);
+      w();
+      w("| Route | Picks | Arrival | Fuel | Hidden costs | Line |");
+      w("|---|---|---|---|---|---|");
+      for (const r of routes(C, buildScreens(C)))
+        w(`| ${r.name} | ${Object.values(r.picks).join(", ")} | ${clockText(C, r.trip.minutes)} | ${rupeeText(r.trip.rupees)} | ${r.trip.planted.length} | ${filled(r.line) ? r.line.replace("{saved}", longText(C, r.saved)).replace("{cost}", longText(C, r.cost)).replace("{rupees}", rupeeText(r.costRupees)) : ""} |`);
+      w(`\nThe route that ends at the same time with the same fuel bill as the room is marked “${C.routes.room}”.`);
+      note(step.note);
+      w();
+    }
+    if (step.type === "closing") {
+      w("Closing:");
+      step.lines.forEach((l) => w(`- **${l}**`));
+      w(`\nNext click: ${step.more}`);
+      w(`\nSign-off: **${step.signoff}**`);
+      note(step.note);
+    }
+  }
+  if (st.leadIns) {
+    w("Handover lead-in (the room's choice decides which line shows):");
+    Object.entries(st.leadIns).forEach(([k, v]) => w(`- ${k}: ${v}`));
+    w();
+  }
+  if (st.handover) w(`Handover: **${st.handover}**\n`);
+  if (st.storySoFar) w(`Story so far (HUD, from here on): ${st.storySoFar.map((p) => p.text).join(" ")}\n`);
+}
+writeFileSync(new URL("../SCRIPT.md", import.meta.url), out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
+console.log("SCRIPT.md written");

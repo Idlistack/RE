@@ -1,8 +1,9 @@
 # The Ride: Bengaluru to Travancore Palace
 
 A live audience game for a talk by Tech4Good Community. Tech4Good rides 2,100 km from Bengaluru to
-Travancore Palace. At each stop it meets someone with a real problem (Meera, Lakshmi, Arif, Ravi); each
-one joins the convoy and raises the issue that opens the next stop. The room's answers steer the ride.
+Travancore Palace with a conservation team building a tiger early-warning system. At each stop it meets
+someone on that team (Meera, field researcher; Lakshmi, community worker; Arif, tech lead); each one joins
+the convoy. The room's answers to three questions steer the ride.
 
 | Screen | URL | Who sees it |
 |---|---|---|
@@ -14,22 +15,28 @@ the projector switches to **Host mode** by itself (a small "Host mode" badge; th
 room's pick on the screen) and keeps its place. When the Worker answers again, the dock offers
 **Return to Live**.
 
-## The route
+## The route (v5)
 
-Lobby → cold open → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the website full screen, guess, reveal, Q1) →
-Adilabad: forest edge (Q2) and village square (Q3) → petrol pump (fuel bill, pulse) → Nagpur (Q4, tokens,
-Insight Out) → Jhansi (Q5) → Travancore Palace (four travellers, trip ledger, three routes, final habit vote,
-closing, sign-off).
+Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
+the guess "Who built it?") → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
+(Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3,
+the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken bridge (no vote) → Stop 6 Travancore
+Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
 
-Every stop: ARRIVE → (DETOUR, if a loose bolt breaks here) → LISTEN → THINK (15 s, options hidden) → VOTE →
-LOCK → REVEAL (effect chips + outcome line) → TAKEAWAY → HANDOVER → RIDE.
+A question: LISTEN (the persona's intro line) → THINK (15 s, options hidden) → VOTE (60 s) → LOCK (the leading
+answer marked, or "Tie: the presenter will pick") → REVEAL (the choice coloured by its type, effect chips, the
+outcome sentence) → TAKEAWAY → HANDOVER (the lead-in for the room's choice, in the persona's colour). The
+persona's situation card stays on the left from LISTEN to REVEAL. A hidden cost comes due as its own screen
+(HIDDEN COST, with the DETOUR road sign) at the stop named in its `breaksAt`.
 
 **The engine** (`public/js/engine.js`): the arrival clock starts at 6:00 PM (`trip.idealArrival`), the fuel bill
 at ₹2,000 (`trip.baseFuel`). Each option has a `type` (smart / careful / over-cautious / shortcut, hidden from the
-audience until the reveal), `minutes`, `rupees`, an optional `bolt` and an `outcome`. Bolts (`bolts` in en.json)
-break at the start of the stop named in `breaksAt`. The room's choice is the most-voted option; on a tie (or in
-Host mode) the presenter clicks the room's answer on the projector (or presses A–D); the reveal waits for it. The three routes on the ledger are worked out
-from the options, never typed in.
+audience until the reveal), `minutes`, `rupees`, an optional hidden cost (`bolt`, an id in `bolts`) and an
+`outcome` sentence. The room's choice is the most-voted option; on a tie (or in Host mode) the presenter clicks
+the room's answer on the projector (or presses A–D); the reveal waits for it. The four routes (Best, Careful,
+All shortcuts, Too safe) are worked out from the options, never typed in; a route is marked "This room" when it
+ends at the same time with the same fuel bill. ("Bolt" is only the code's name for a hidden cost; the screens
+never show it.)
 
 **Backdrops** follow one world (`public/js/scenes.js`): one horizon, ground that meets the road, a verge strip
 per region, one light per scene (rim and shadow on the riders), time of day from dawn to evening lights, one
@@ -60,39 +67,42 @@ address, the dock warns that phones can't reach it.
 
 ## 2. Running the session
 
-Everything runs from the projector. Move the mouse and a small dock appears at the bottom right; it hides
-itself (and the cursor) after a few seconds, so the audience sees only the story. Its main button names the
-next action: **Begin**, **Next line**, **Fire it up**, **Meet Meera**, **Show the question**, **Open voting**,
-**Lock votes**, **Reveal**, **Meera joins**, **Ride to Nagpur**. Beside it: Back, the Think/Vote timers
-(pause, add 15 s, reopen), Skip the refuel stop, Live/Host, sound, **Notes** (core issue, note, the
-reveal to come, the Stop 1 sites), **Placeholders** (amber, with a count) and reset. In Host mode, click
+Everything runs from the projector. Move the mouse to the **bottom 120 px** of the screen and the dock
+appears at the bottom right; move it away and it hides, so the audience sees only the story. Every
+presenter-only message (ties, low turnout, server news) shows inside the dock, never over the stage. The
+main button names the next action: **Begin**, **Turn the first card**, **Fire it up**, **Meet Meera**,
+**Show the question**, **Open voting**, **Lock votes**, **Reveal**, **Meera joins**, **Ride to Nagpur**,
+**Hidden cost**, **That night**. Beside it: Back, the Think/Vote timers (pause, add 15 s, reopen), Skip the
+pump, Live/Host, sound, **Notes**, **Placeholders** (amber, with a count) and reset. In Host mode, click
 the room's answer on the screen. A clicker or the keyboard works without the dock.
-
-Browsers only play sound after a click: click or press a key once on the projector window before the
-cold open. The engine idles under the cold open and roars on "Fire it up".
 
 | Key on the projector | Action |
 |---|---|
 | **→ / Space / Enter / PageDown** | The dock's main button (clickers work) |
 | **← / PageUp** | Back |
 | **V** · **P** · **+** | Lock now or reopen voting · pause the Think or Vote timer · add 15 seconds |
-| **A–D**, **1–9**, **0** | The room's pick by hand (pick three: toggle up to three), 0 clears |
-| **S** · **M** · **L** · **F** | Skip the refuel stop · sound · Host/Live · fullscreen |
+| **A–D**, **1–9**, **0** | The room's pick by hand, 0 clears |
+| **S** · **M** · **L** · **F** | Skip the pump · sound · Host/Live · fullscreen |
 
 ## 3. Editing the content: `public/content/en.json`
 
-Every word on the projector and phones comes from this file: `coldOpen`, `crew`,
-`ignition`, `places` (the five route dots), `personas`, and `stops` in order. Each stop has its `place`,
-`spot`, `scene` (illustration), `persona`, `voice`, `steps` and `handover`; `sign` is the signboard on the
-ride into it. Questions carry `revealNote` and `core` (the presenter's note, in the dock). Votes are stored by step
-id and option id, never by text, so wording can change freely; don't rename ids during a session.
+Every word on the projector and phones comes from this file: `lobby`, `coldOpen`, `crew`, `ignition`,
+`rules`, `dashboard`, `places` (the five route dots), `personas`, `bolts` (the hidden costs), `stops` in order and
+`routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
+`voice` (the intro line), `situation` (the facts on the situation card), `steps`, and optionally `handover`,
+`leadIns` (one line per option of the stop's question) and `storySoFar` (the HUD strip from that handover on).
+Step types: `look`, `guess`, `question`, `takeaway`, `card` (title, `bullets`, `foot`, and an optional `insight`
+line on the next click), `dash`, `night` (rows of cases matched against the room's choices), `gather`, `ledger`,
+`routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
+don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
 **Placeholders.** Any text starting with `PLACEHOLDER` is never shown to the audience; the dock's amber
 Placeholders button lists them with the screen each appears on. Still to fill:
 
 - Who's riding: the three facts (`crew.facts`). Each fact gets its own screen once filled.
 - Stop 1: who built each website, how long it took and what it cost (`sites[].builtBy`, `took`, `cost`).
-- Insight Out: the link (`link` on the `insight` step); its QR code appears on the projector once filled.
+- Insight Out: the link (`link` on the checkpost's `tokens` card); its QR code appears beside the Insight Out
+  line once filled, and phones get an "Open the link" button.
 - `config.publicUrl`: the public HTTPS address for the QR code (otherwise the address the projector was opened from).
 
 The scripts in `tests/` were written for the previous flow and have not been updated for this one.
@@ -108,7 +118,6 @@ public/
   js/vote.js            phones
   js/ui.js              shared components: persona pill, bike, route bar, fuel, milestone, answers, QR
   js/icons.js           Material Symbols icons as inline SVG (no icon font, no CDN)
-  js/profanity.js       word-cloud filter (phones and Worker)
   css/base.css          design tokens from the Stitch export (colours, type, spacing, radii, motion)
   css/  fonts/  img/  vendor/qrcode.js
   img/scenes/           stop backdrops (see "Backdrops" below)

@@ -1,13 +1,13 @@
 // The Ride: the choices-and-consequences engine. Pure functions over the content and the screen list, shared by
-// the projector, the phones and the moderator view.
+// the projector and the phones.
 //
-//   ARRIVAL CLOCK  starts at config trip.idealArrival (6:00 PM); every chosen option adds or subtracts minutes.
-//   FUEL BILL      starts at trip.baseFuel (₹2,000); over-cautious options and broken bolts add rupees.
-//   LOOSE BOLTS    an option can plant a bolt (C.bolts[id]); it breaks at the start of the stop named in its
-//                  breaksAt, on that stop's DETOUR screen, adding its minutes and rupees.
+//   ARRIVAL CLOCK  starts at trip.idealArrival (6:00 PM); every chosen option adds or subtracts minutes.
+//   FUEL BILL      starts at trip.baseFuel (₹2,000); most options and every hidden cost add rupees.
+//   HIDDEN COSTS   a shortcut leaves a hidden cost (in the code, a "bolt": C.bolts[id]). It comes due at the stop
+//                  named in its breaksAt, on that stop's DETOUR screen, adding its minutes and rupees.
 //
 // Nothing is stored: the trip at screen i is folded from the room's choice at every REVEAL up to i (and every
-// DETOUR whose bolt is loose by then). So going back and forward always agrees with itself.
+// DETOUR whose hidden cost is owed by then). So going back and forward always agrees with itself.
 import { stepOf, fmt } from "./route.js";
 
 export const TYPES = ["smart", "careful", "over-cautious", "shortcut"];
@@ -77,6 +77,7 @@ function routePick(C, step, route) {
     return step.options[0];
   };
   if (route === "shortcut") return first("shortcut", "smart", "careful");
+  if (route === "careful") return first("careful", "smart", "over-cautious");
   if (route === "over-cautious") return first("over-cautious", "careful", "smart");
   // optimal: the fewest minutes by the end, then the fewest rupees, then no bolt
   return [...step.options].sort((a, b) => {
@@ -89,7 +90,7 @@ export function routePicks(C, route) {
   for (const st of C.stops) for (const step of st.steps) if (movesClock(step)) picks[step.id] = routePick(C, step, route).id;
   return picks;
 }
-/** Each route's full trip, with what its shortcuts saved and what its bolts cost later. */
+/** Each route's full trip, with what its shortcuts saved and what its hidden costs took later. */
 export function routes(C, SCREENS) {
   return (C.routes?.list || []).map((r) => {
     const picks = routePicks(C, r.id);
@@ -97,15 +98,17 @@ export function routes(C, SCREENS) {
     return { ...r, picks, trip, ...savedAndCost(C, trip) };
   });
 }
-/** Minutes the trip's shortcuts saved when taken, and minutes its bolts cost when they broke. */
+/** Minutes the trip's shortcuts saved when taken; minutes and rupees its hidden costs took when they came due. */
 export function savedAndCost(C, trip) {
   let saved = 0;
   for (const ch of trip.choices) {
     const o = optionOf(C.stops[ch.stop].steps.find((x) => x.id === ch.step), ch.option);
     if (o?.type === "shortcut" && o.minutes < 0) saved -= o.minutes;
   }
-  return { saved, cost: trip.broken.reduce((a, b) => a + b.minutes, 0) };
+  return { saved, cost: trip.broken.reduce((a, b) => a + b.minutes, 0), costRupees: trip.broken.reduce((a, b) => a + b.rupees, 0) };
 }
+/** Two trips end the same way: the same arrival time and the same fuel bill. */
+export const sameEnd = (a, b) => a.minutes === b.minutes && a.rupees === b.rupees;
 
 // ------------------------------------------------------------------ wording
 const MINUS = "−";
@@ -138,17 +141,23 @@ export function vsIdeal(C, delta) {
   return fmt(delta > 0 ? C.ui.late : C.ui.early, { d: durText(C, delta) });
 }
 
-/** An option's (or a bolt's) effect as chips: { cls: saved | added | rupees | bolt, text }. */
+/** An option's (or a hidden cost's) effect as chips: { cls: saved | added | rupees | bolt, text }. */
 export function effectChips(C, o) {
   const out = [];
   if (o.minutes) out.push({ cls: o.minutes < 0 ? "saved" : "added", text: deltaText(C, o.minutes) });
   if (o.rupees) out.push({ cls: "rupees", text: `+${rupeeText(o.rupees)}` });
-  if (o.bolt) out.push({ cls: "bolt", text: C.ui.boltPlanted });
+  if (o.bolt) out.push({ cls: "bolt", text: C.ui.hiddenCost });
   return out;
 }
-/** The same, as one phrase for the phones: "−30 min, bolt planted". */
+/** The same, as one phrase for the phones: "+1 hr, +₹1,500". */
 export function effectPhrase(C, o) {
-  const chips = effectChips(C, o).map((c, k) => (c.cls === "bolt" && k ? c.text.toLowerCase() : c.text));
-  return chips.join(", ") || C.ui.onTime;
+  return effectChips(C, o).map((c) => c.text).join(", ") || C.ui.onTime;
+}
+/** In plain words, for the phones: "That saved 30 minutes, but it left a hidden cost." */
+export function effectWords(C, o) {
+  const P = C.ui.phone;
+  const time = longText(C, o.minutes || 0);
+  if ((o.minutes || 0) < 0) return fmt(o.bolt ? P.savedHidden : P.saved, { time });
+  return o.rupees ? fmt(P.costFuel, { time, rupees: rupeeText(o.rupees) }) : fmt(P.cost, { time });
 }
 export const typeLabel = (C, t) => C.ui.types?.[t] || t || "";

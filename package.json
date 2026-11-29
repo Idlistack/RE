@@ -13,7 +13,8 @@
     "test:live": "node tests/run.mjs",
     "test:fallback": "node tests/fallback.mjs",
     "backdrops": "node tools/backdrops.mjs",
-    "lan": "node tools/lan.mjs"
+    "lan": "node tools/lan.mjs",
+    "script": "node tools/script.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1",

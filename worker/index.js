@@ -3,20 +3,18 @@
 // The Durable Object holds only:
 //   - the current slot (the step id on screen, e.g. "q3") and phase
 //   - vote tallies per step, by option id
-//   - word-cloud answers (pending / approved / rejected by the moderator), each tied to its step
-//   - the discussion timer, the voting countdown and a random round id
-//   - the room's choice on the question on screen (an option id), so phones can show its effect after the reveal
+//   - the think and voting countdowns and a random round id
+//   - the room's choice on the question on screen (an option id), whether the vote ended in a tie, and the room's
+//     choice at each question so far (option ids), so phones can show the outcome and the trip dashboard
 //   - anonymous random voter ids, to allow one vote per phone per step (wiped on reset)
 // No names, no IP addresses, no personal data.
-import { isProfane } from "../public/js/profanity.js";
 
 // The beat on screen (public/js/route.js → phaseOf): idle = lobby, open / closed = voting, and the story beats
 // phones show a status line for (cold open, arrive, listen, think, reveal, handover, ride, …).
-const PHASES = ["idle", "cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "gather", "look", "think", "open", "closed", "reveal", "takeaway", "card", "dash", "ledger", "routes", "handover", "closing", "signoff"];
+const PHASES = ["idle", "cold", "title", "crew", "fact", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "think", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "closing", "signoff"];
 const SLOT_RE = /^[A-Za-z0-9_-]{1,24}$/; // slots are step ids
 const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
-const MAX_WORDS = 600;
-const WORDS_PER_PHONE = 3;
+const MAX_CHOICES = 12;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -41,21 +39,28 @@ export default {
 };
 
 // ------------------------------------------------------------------ validation
-/** Accepts one option id ("B"), or a list of distinct ids for pick-n (["owner", "fixer", "data"]). */
-function validAnswer(a) {
-  if (typeof a === "string") return ID_RE.test(a);
-  if (Array.isArray(a)) return a.length >= 1 && a.length <= 10 && new Set(a).size === a.length && a.every((x) => typeof x === "string" && ID_RE.test(x));
-  return false;
-}
+/** One option id ("B"). */
+const validAnswer = (a) => typeof a === "string" && ID_RE.test(a);
 
 function addToTally(t, a) {
   t.n += 1;
-  for (const id of Array.isArray(a) ? a : [a]) t.counts[id] = (t.counts[id] || 0) + 1;
+  t.counts[a] = (t.counts[a] || 0) + 1;
+}
+/** The room's choices so far, { q1: "B", … }: step ids to option ids, nothing else. */
+function cleanChoices(c) {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return {};
+  return Object.fromEntries(Object.entries(c).filter(([k, v]) => SLOT_RE.test(k) && typeof v === "string" && ID_RE.test(v)).slice(0, MAX_CHOICES));
+}
+/** A countdown as the projector has it right now (voting, or the think time before it). */
+function countdown(v, slot, max) {
+  const left = Math.max(0, Math.min(900000, Number(v.remainingMs) || 0));
+  const duration = Math.max(1, Math.min(900, Number(v.duration) || max));
+  return { slot, duration, left, paused: !!v.paused, locked: !!v.locked, endsAt: v.paused || v.locked ? null : Date.now() + left };
 }
 
 const emptyTally = () => ({ n: 0, counts: {} });
 const newRound = () => Math.random().toString(36).slice(2, 8);
-const freshState = () => ({ slot: "lobby", phase: "idle", round: newRound(), tallies: {}, words: [], wordSeq: 0, timer: { duration: 60, endsAt: null } });
+const freshState = () => ({ slot: "lobby", phase: "idle", round: newRound(), tallies: {}, choices: {}, tie: false });
 
 // ------------------------------------------------------------------ Durable Object
 export class Game {
@@ -72,34 +77,17 @@ export class Game {
     });
   }
 
-  /** The voting countdown for the step on screen (the projector is the clock; it sends its state with each step). */
-  voteView() {
-    const v = this.state.vote;
+  /** A countdown for the step on screen (the projector is the clock; it sends its state with each step). */
+  view(v) {
     if (!v || v.slot !== this.state.slot) return null;
     const remainingMs = v.locked ? 0 : v.paused || !v.endsAt ? v.left : Math.max(0, v.endsAt - Date.now());
     return { duration: v.duration, remainingMs, paused: !!v.paused, locked: !!v.locked, running: !!v.endsAt && !v.paused && !v.locked };
   }
-
-  timerView() {
-    const t = this.state.timer;
-    if (!t?.endsAt) return { running: false, duration: t?.duration || 60, remainingMs: 0 };
-    return { running: t.endsAt > Date.now(), duration: t.duration, remainingMs: Math.max(0, t.endsAt - Date.now()) };
+  voteView() {
+    return this.view(this.state.vote);
   }
-
-  // Approved answers for the question on screen, merged by text. Two-part clouds (dualcloud) keep each part separate.
-  approvedWords() {
-    const agg = {};
-    for (const w of this.wordsHere()) {
-      if (w.status !== "approved") continue;
-      const k = `${w.part || ""}|${w.key}`;
-      agg[k] = { text: w.text, n: (agg[k]?.n || 0) + 1, ...(w.part ? { part: w.part } : {}) };
-    }
-    return Object.values(agg);
-  }
-
-  /** Word-cloud entries for the step on screen (Q2 and Q7 are both clouds; each keeps its own). */
-  wordsHere() {
-    return this.state.words.filter((w) => w.slot === this.state.slot);
+  thinkView() {
+    return this.view(this.state.think);
   }
 
   publicState(forPresenter) {
@@ -111,16 +99,14 @@ export class Game {
       round: s.round,
       n: tally.n,
       riders: this.ctx.getWebSockets("voter").length, // phones connected right now (the lobby's "riders joined")
-      timer: this.timerView(),
       vote: this.voteView(),
+      think: this.thinkView(),
       pick: s.pick || null,
+      tie: !!s.tie,
+      choices: s.choices || {},
     };
     // Phones get the room's live result too, so after voting they see it fill as the big screen does
     if (forPresenter || ["open", "closed", "reveal"].includes(s.phase)) out.tally = tally;
-    if (forPresenter) {
-      out.words = this.approvedWords();
-      out.pending = this.wordsHere().filter((w) => w.status === "pending").length;
-    }
     return out;
   }
 
@@ -137,7 +123,7 @@ export class Game {
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     if (path === "/api/state" && request.method === "GET") return json(this.publicState(url.searchParams.get("role") === "presenter"));
-    if (request.method === "POST" && ["/api/vote", "/api/word", "/api/admin"].includes(path)) {
+    if (request.method === "POST" && ["/api/vote", "/api/admin"].includes(path)) {
       let body;
       try {
         body = await request.json();
@@ -145,7 +131,6 @@ export class Game {
         return json({ error: "bad json" }, 400);
       }
       if (path === "/api/vote") return json(...(await this.vote(body)));
-      if (path === "/api/word") return json(...(await this.word(body)));
       return json(...(await this.admin(body)));
     }
     return json({ error: "not found" }, 404);
@@ -170,36 +155,6 @@ export class Game {
     this.ctx.storage.put("state", s);
     this.scheduleBroadcast(false);
     return [{ ok: true, answer, state: this.publicState(false) }, 200];
-  }
-
-  // Word cloud: up to 3 short answers per phone, filtered, then queued for the moderator.
-  // Two-part clouds (dualcloud) send { entries: [{ part, text }, …] }: one answer per part per phone,
-  // all sent together, and each queued entry keeps its part so the moderator sees which cloud it is for.
-  async word(body) {
-    const { voter, slot } = body || {};
-    const s = this.state;
-    if (!this.validVoter(voter)) return [{ error: "bad voter" }, 400];
-    const clean = (t) => String(t || "").replace(/\s+/g, " ").trim();
-    const dual = Array.isArray(body?.entries);
-    const entries = dual ? body.entries.map((e) => ({ part: e?.part, text: clean(e?.text) })) : [{ part: null, text: clean(body?.text) }];
-    if (dual && (entries.length < 1 || entries.length > 2 || new Set(entries.map((e) => e.part)).size !== entries.length || !entries.every((e) => typeof e.part === "string" && ID_RE.test(e.part))))
-      return [{ error: "bad entries" }, 400];
-    if (!entries.every((e) => e.text && [...e.text].length <= 40)) return [{ error: "1–40 characters" }, 400];
-    if (slot !== s.slot || s.phase !== "open") return [{ ok: false, reason: "closed" }, 409];
-    const rude = entries.find((e) => isProfane(e.text));
-    if (rude) return [{ ok: false, reason: "rephrase", ...(dual ? { part: rude.part } : {}) }, 200];
-    // Limits and the "answers in" count are per step: a phone that answered Q2 counts again at Q7.
-    const here = this.wordsHere();
-    const mine = here.filter((w) => w.voter === voter).length;
-    if (dual ? entries.some((e) => here.some((w) => w.voter === voter && w.part === e.part)) : mine >= WORDS_PER_PHONE) return [{ ok: false, reason: "limit" }, 200];
-    if (s.words.length + entries.length > MAX_WORDS) return [{ ok: false, reason: "full" }, 200];
-    for (const e of entries)
-      s.words.push({ id: ++s.wordSeq, slot: s.slot, text: e.text, key: e.text.toLowerCase(), status: "pending", voter, ...(e.part ? { part: e.part } : {}) });
-    const t = (s.tallies[s.slot] = s.tallies[s.slot] || emptyTally());
-    if (!mine) t.n += 1;
-    this.ctx.storage.put("state", s);
-    this.scheduleBroadcast(false);
-    return [{ ok: true, count: mine + entries.length }, 200];
   }
 
   async admin(body) {
@@ -228,56 +183,22 @@ export class Game {
         if (!SLOT_RE.test(slot)) return [{ error: "bad slot" }, 400];
         if (!PHASES.includes(body.phase)) return [{ error: "bad phase" }, 400];
         const pick = typeof body.pick === "string" && ID_RE.test(body.pick) ? body.pick : null;
-        const changed = s.slot !== slot || s.phase !== body.phase || (s.pick || null) !== pick;
-        s.pick = pick;
-        // Moving on to another step: entries the moderator never handled are cleared ("expired"),
-        // so they can't turn up in a later word cloud's queue. The discussion timer stops too.
-        if (s.slot !== slot) {
-          for (const w of s.words) if (w.status === "pending" && w.slot !== slot) w.status = "expired";
-          s.timer = { duration: s.timer?.duration || 60, endsAt: null };
-        }
-        s.slot = slot;
-        s.phase = body.phase;
-        // The voting countdown, as the projector has it right now
-        const before = this.voteView();
-        const v = body.vote;
-        if (v && typeof v === "object") {
-          const left = Math.max(0, Math.min(900000, Number(v.remainingMs) || 0));
-          const duration = Math.max(1, Math.min(900, Number(v.duration) || 30));
-          s.vote = { slot, duration, left, paused: !!v.paused, locked: !!v.locked, endsAt: v.paused || v.locked ? null : Date.now() + left };
-        } else if (s.vote?.slot !== slot) s.vote = null;
-        const after = this.voteView();
+        const tie = body.tie === true;
+        const choices = cleanChoices(body.choices);
+        const changed = s.slot !== slot || s.phase !== body.phase || (s.pick || null) !== pick || !!s.tie !== tie || JSON.stringify(s.choices || {}) !== JSON.stringify(choices);
+        Object.assign(s, { pick, tie, choices, slot, phase: body.phase });
+        // The countdowns, as the projector has them right now
+        const before = [this.voteView(), this.thinkView()];
+        if (body.vote && typeof body.vote === "object") s.vote = countdown(body.vote, slot, 60);
+        else if (s.vote?.slot !== slot) s.vote = null;
+        s.think = body.think && typeof body.think === "object" ? countdown(body.think, slot, 15) : null;
+        const after = [this.voteView(), this.thinkView()];
         // Phones hear about a countdown that started, paused, locked or jumped (extended); not about it ticking down
-        const voteChanged = !before !== !after || (!!after && (after.paused !== before.paused || after.locked !== before.locked || Math.abs(after.remainingMs - before.remainingMs) > 1500));
+        const moved = (a, b) => !a !== !b || (!!a && (a.paused !== b.paused || a.locked !== b.locked || Math.abs(a.remainingMs - b.remainingMs) > 1500));
+        const timersChanged = moved(before[0], after[0]) || moved(before[1], after[1]);
         await this.ctx.storage.put("state", s);
-        if (changed || voteChanged) this.scheduleBroadcast(true);
+        if (changed || timersChanged) this.scheduleBroadcast(true);
         return [{ ok: true, state: this.publicState(true) }, 200];
-      }
-      case "timer": {
-        const duration = Math.max(5, Math.min(900, Number(body.duration) || 60));
-        s.timer = body.cmd === "start" ? { duration, endsAt: Date.now() + duration * 1000 } : { duration, endsAt: null };
-        await this.ctx.storage.put("state", s);
-        this.scheduleBroadcast(true);
-        return [{ ok: true, state: this.publicState(true) }, 200];
-      }
-      case "words": // the moderator queue: this question only
-        return [{ ok: true, words: this.wordsHere().map(({ voter, ...w }) => w) }, 200];
-      case "word": {
-        const w = s.words.find((x) => x.id === Number(body.id));
-        if (!w || !["approved", "rejected", "pending"].includes(body.status)) return [{ error: "bad word" }, 400];
-        w.status = body.status;
-        await this.ctx.storage.put("state", s);
-        this.scheduleBroadcast(false);
-        return [{ ok: true }, 200];
-      }
-      case "addWord": {
-        const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 40);
-        if (!text) return [{ error: "empty" }, 400];
-        const part = typeof body.part === "string" && ID_RE.test(body.part) ? body.part : null;
-        s.words.push({ id: ++s.wordSeq, slot: s.slot, text, key: text.toLowerCase(), status: "approved", voter: "presenter", ...(part ? { part } : {}) });
-        await this.ctx.storage.put("state", s);
-        this.scheduleBroadcast(false);
-        return [{ ok: true }, 200];
       }
     }
     return [{ error: "unknown action" }, 400];

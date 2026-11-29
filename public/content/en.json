@@ -2,7 +2,7 @@
   "title": "The Ride",
   "config": {
     "publicUrl": "",
-    "voteSeconds": 30,
+    "voteSeconds": 60,
     "thinkSeconds": 15,
     "extendSeconds": 15,
     "rideMs": 3000,
@@ -24,8 +24,14 @@
   },
   "trip": {
     "idealArrival": "18:00",
-    "baseFuel": 2000,
-    "note": "The arrival clock starts at the ideal time and every answer moves it. The fuel bill starts at the base fuel; every answer burns some fuel (shortcuts burn none now), over-cautious answers burn a lot, and broken bolts cost the most."
+    "baseFuel": 2000
+  },
+  "dashboard": {
+    "mission": "Mission: Reach Delhi by 6:00 PM",
+    "arrival": "Arrival",
+    "fuel": "Fuel",
+    "hiddenCosts": "Hidden costs",
+    "hiddenCostsN": "Hidden costs: {n}"
   },
   "ui": {
     "playersOnBoard": "Players on board",
@@ -36,40 +42,44 @@
     "took": "Took",
     "cost": "Cost",
     "roomGuessed": "The room guessed",
+    "answer": "Answer",
     "onTheRoad": "On the road",
     "phone": {
       "connecting": "Connecting…",
       "reconnecting": "Reconnecting…",
       "connected": "On board",
-      "loadError": "We can't reach the ride right now. Check your Wi-Fi or mobile data, then reload this page.",
       "anonymous": "Anonymous. No names, no sign-up.",
       "lookUp": "Look up.",
       "lookAtScreen": "Look at the screen.",
       "listenTo": "Listen to {name}.",
       "think": "Think it over. Options coming.",
-      "pickHelp": "Pick {n}.",
-      "picked": "{k} of {n} picked",
-      "sendPicks": "Send my three",
-      "sending": "Sending…",
       "sendFailed": "That didn't go through. Check your connection and tap again.",
       "youreIn": "Your answer is in. Look up to see the room.",
       "locked": "Votes locked. Look up.",
+      "lockedNoVote": "Voting closed. Look up to see what the room chose.",
+      "tie": "It's a tie. The presenter will pick.",
       "missedVote": "Voting closed before your answer arrived.",
-      "reveal": "What do you think? Talk to the person next to you.",
-      "joins": "{name} joins the ride.",
+      "guessAnswer": "The answer: {answer}",
+      "joins": "{name} joins the convoy.",
       "riding": "On the road to {place}.",
       "openLink": "Open the link",
       "brand": "The Ride · Tech4Good",
-      "progress": "{km} / {total} km",
+      "progress": "{km} km of {total} km",
       "yourPick": "Your pick: {answer}",
-      "roomChose": "Room chose {id}: {effects}",
-      "detour": "Detour!",
-      "detourCost": "A loose bolt broke: {effects}",
-      "rules": "Ideal arrival: {time}. Every choice moves the clock.",
-      "lookAtLedger": "Look up: the trip ledger.",
-      "lookAtFuel": "Look up: the fuel bill."
+      "roomChose": "The room chose {id}: {outcome}",
+      "saved": "That saved {time}.",
+      "savedHidden": "That saved {time}, but it left a hidden cost.",
+      "cost": "That cost {time}.",
+      "costFuel": "That cost {time} and {rupees}.",
+      "hiddenCost": "Hidden cost",
+      "hiddenCostFrom": "From {spot}: {effects}",
+      "rules": "Mission: reach Delhi by {time}. Every choice changes your arrival time and fuel bill.",
+      "seeSituation": "{name} · see the situation",
+      "backToVoting": "Back to voting",
+      "theQuestion": "The question",
+      "seconds": "{n} s left"
     },
-    "chapter": "Chapter {n} of {total} · {name}",
+    "chapter": "Stop {n} of {total} · {name}",
     "towards": "On the road to {place} · {km}",
     "brand": "Tech4Good",
     "onBoard": "On board",
@@ -85,17 +95,16 @@
       "over-cautious": "Over-cautious",
       "shortcut": "Shortcut"
     },
-    "arrival": "Arrival",
-    "fuelBill": "Fuel bill",
-    "looseBolts": "Loose bolts",
-    "noBolts": "No loose bolts",
-    "boltPlanted": "Bolt planted",
-    "detour": "Detour",
+    "hiddenCost": "Hidden cost",
+    "hiddenCostTitle": "Hidden cost",
+    "hiddenCostFrom": "Hidden cost from {spot}",
+    "paidN": "{n} paid",
     "detourSign": "DETOUR",
-    "plantedAt": "Loose bolt from {spot}",
     "takeaway": "Takeaway",
     "roomChose": "The room chose {id}",
-    "tieTitle": "Tie",
+    "leading": "Leading",
+    "tie": "Tie: the presenter will pick",
+    "noVotes": "No votes yet: the presenter will pick",
     "early": "{d} early",
     "late": "{d} late",
     "onTime": "On time",
@@ -110,14 +119,11 @@
       "hours": "{n} hours",
       "minute": "1 minute",
       "minutes": "{n} minutes"
-    },
-    "baseFuel": "Base fuel {amount}",
-    "plantedBroken": "planted → broken",
-    "tieNote": "The presenter picks."
+    }
   },
   "lobby": {
     "title": "Join the ride",
-    "line": "Scan to hop on. You'll help from your phone.",
+    "line": "Scan to join. You'll make the decisions from your phone.",
     "button": "Begin",
     "phone": "You're on board. Look up.",
     "hostLine": "Answer with a show of hands at every stop."
@@ -127,47 +133,36 @@
       {
         "persona": "meera",
         "place": "The forest edge",
-        "line": "At the edge of a forest, a researcher has ten years of data and one urgent question.",
         "hook": "Ten years of data. One question: where will the tiger strike next?"
       },
       {
         "persona": "lakshmi",
         "place": "The village square",
-        "line": "In a village square, a community worker has 300 families to reach before dark.",
         "hook": "300 families. One warning. Before dark."
       },
       {
         "persona": "arif",
-        "place": "The records room",
-        "line": "In a room full of files, a data lead guards records that could save lives, or expose them.",
-        "hook": "Records that could save mothers, or expose them."
-      },
-      {
-        "persona": "ravi",
-        "place": "The broken bridge",
-        "line": "By a broken bridge, a tech worker is stuck with a tool nobody can fix.",
-        "hook": "A tool farmers rely on. Nobody can fix it."
+        "place": "The checkpost",
+        "hook": "Records that could protect families, or expose them."
       }
     ],
-    "line": "Four people. One road. 2,100 km.",
+    "line": "Three people. One challenge. 2,100 km.",
+    "lineYou": "Your choices decide how we get there.",
     "title": "THE RIDE",
     "from": "Bengaluru",
     "to": "Travancore Palace",
-    "note": "Four cards, face down. Turn one at a time and let each hook land in silence; the fuller lines, to say aloud if you like: At the edge of a forest, a researcher has ten years of data and one urgent question. / In a village square, a community worker has 300 families to reach before dark. / In a room full of files, a data lead guards records that could save lives, or expose them. / By a broken bridge, a tech worker is stuck with a tool nobody can fix. Then the last line under the cards. The engine idles underneath; mute it from Sound if the room is loud.",
-    "lineYou": "Your choices decide how they get there.",
-    "cue": "Help us at every stop"
+    "note": "Three cards, face down. Turn one at a time and let each hook land in silence. Then the last line under the cards."
   },
   "crew": {
-    "label": "Leading the ride",
     "title": "Tech4Good Community",
-    "line": "A community that helps nonprofits and social enterprises build, adopt, and maintain sustainable technology",
+    "line": "Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build.",
     "facts": [
       "PLACEHOLDER: first fact about Tech4Good Community",
       "PLACEHOLDER: second fact about Tech4Good Community",
       "PLACEHOLDER: third fact about Tech4Good Community"
     ],
-    "closing": "But we can't make this ride alone. We'll need you, and the people we meet on the road.",
-    "note": "About 60 seconds. Say who Tech4Good is in one breath, then the three facts, then the closing line."
+    "closing": "Today, we're riding to Delhi with a conservation team. Tigers are attacking cattle near forest villages. The team is building an early-warning system: AI analyses years of records to identify villages at risk, so families can be warned to bring their cattle in before dark.",
+    "note": "About 60 seconds. Who Tech4Good is, the facts once they're filled in, then the mission: riding to Delhi with a conservation team."
   },
   "ignition": {
     "prompt": "Ready to ride?",
@@ -175,46 +170,20 @@
     "note": "Ask the room if they're ready, then fire it up."
   },
   "rules": {
-    "title": "Ideal arrival: {time}.",
+    "title": "Mission: reach Delhi by 6:00 PM",
     "lines": [
-      "Every choice moves the clock.",
-      "Too cautious costs time and fuel now.",
-      "Shortcuts save time now, and leave a loose bolt that breaks later.",
-      "The first step rarely costs you. The choices after it do."
+      "Every choice changes your arrival time and fuel bill.",
+      "Play too safe, and you lose time now.",
+      "Take a shortcut, and you save time now, but there's a hidden cost."
     ],
-    "note": "One screen, short. Point at the clock and fuel bill on the lead motorcycle: they stay on screen all the way."
+    "note": "One screen, short. Point at the dashboard on the lead motorcycle: arrival, fuel and hidden costs stay on screen all the way."
   },
   "places": [
-    {
-      "id": "bengaluru",
-      "name": "Bengaluru",
-      "km": 0,
-      "region": "bengaluru"
-    },
-    {
-      "id": "adilabad",
-      "name": "Adilabad",
-      "km": 870,
-      "region": "adilabad"
-    },
-    {
-      "id": "nagpur",
-      "name": "Nagpur",
-      "km": 1050,
-      "region": "nagpur"
-    },
-    {
-      "id": "jhansi",
-      "name": "Jhansi",
-      "km": 1650,
-      "region": "jhansi"
-    },
-    {
-      "id": "palace",
-      "name": "Travancore Palace",
-      "km": 2100,
-      "region": "delhi"
-    }
+    { "id": "bengaluru", "name": "Bengaluru", "km": 0 },
+    { "id": "adilabad", "name": "Adilabad", "km": 870 },
+    { "id": "nagpur", "name": "Nagpur", "km": 1050 },
+    { "id": "jhansi", "name": "Jhansi", "km": 1650 },
+    { "id": "palace", "name": "Travancore Palace", "km": 2100 }
   ],
   "personas": {
     "crew": {
@@ -232,8 +201,7 @@
       "badge": "binoculars",
       "color": "#15803D",
       "bright": "#4ADE80",
-      "on": "#FFFFFF",
-      "title": "the researcher"
+      "on": "#FFFFFF"
     },
     "lakshmi": {
       "name": "Lakshmi",
@@ -241,81 +209,53 @@
       "badge": "hands",
       "color": "#D97706",
       "bright": "#FBBF24",
-      "on": "#161310",
-      "title": "the community worker"
+      "on": "#161310"
     },
     "arif": {
       "name": "Arif",
-      "role": "Data lead",
+      "role": "Tech lead",
       "badge": "padlock",
       "color": "#4338CA",
       "bright": "#818CF8",
-      "on": "#FFFFFF",
-      "title": "the data lead"
-    },
-    "ravi": {
-      "name": "Ravi",
-      "role": "One-person tech team",
-      "badge": "wrench",
-      "color": "#C2410C",
-      "bright": "#FB923C",
-      "on": "#FFFFFF",
-      "title": "the tech team"
+      "on": "#FFFFFF"
     }
   },
   "bolts": {
     "bolt1": {
-      "label": "Alerted all three villages",
+      "label": "A village with fresh attacks wasn't warned",
       "persona": "meera",
       "breaksAt": "adilabadB",
-      "minutes": 90,
-      "rupees": 800,
-      "message": "The three villages simply had mobile signal. The real hotspot had no reports."
+      "minutes": 60,
+      "rupees": 1500,
+      "message": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them."
     },
     "bolt2": {
-      "label": "Texted all 300 numbers",
+      "label": "Many families couldn't read the text",
       "persona": "lakshmi",
       "breaksAt": "pump",
       "minutes": 60,
-      "rupees": 700,
-      "message": "Many couldn't read the text, and the rest got it after dark."
+      "rupees": 1200,
+      "message": "Many families couldn't read the text. Others received it after the signal dropped."
     },
     "bolt3": {
-      "label": "Shared full records with names removed",
+      "label": "The attack locations got shared",
       "persona": "arif",
       "breaksAt": "jhansi",
-      "minutes": 90,
-      "rupees": 700,
-      "message": "Age, village and pregnancy were enough. One mother was recognised."
-    },
-    "bolt4a": {
-  "label": "Handed hosting to a vendor",
-  "persona": "ravi",
-  "breaksAt": "palace",
-  "minutes": 45,
-  "rupees": 500,
-  "message": "The vendor contract ran out—and nobody else had the keys."
-},
-"bolt4b": {
-  "label": "Used free hosting",
-  "persona": "ravi",
-  "breaksAt": "palace",
-  "minutes": 45,
-  "rupees": 500,
-  "message": "The free tier hit its limit—and nobody else had the keys."
-}
+      "minutes": 60,
+      "rupees": 1500,
+      "message": "Names were removed, but the file showed exactly where each attack happened. It got shared. Those spots map the tiger's movements, which is exactly what poachers look for."
+    }
   },
   "stops": [
     {
       "id": "bengaluru",
       "place": "bengaluru",
-      "spot": "Tech4Good workbench",
+      "spot": "Viewpoint",
+      "short": "Bengaluru",
+      "chapter": "Bengaluru",
       "scene": "workbench",
-      "theme": "Possibility",
       "persona": "crew",
       "voice": "Before we set off, someone shared a website with us. It made us stop and look twice.",
-      "short": "Bengaluru",
-      "chapter": "The workbench",
       "steps": [
         {
           "id": "look",
@@ -326,14 +266,13 @@
               "title": "Hakki",
               "url": "https://hakki.photos/",
               "image": "img/showcase-hakki.png",
+              "page": "img/showcase-hakki-full.jpg",
               "builtBy": "PLACEHOLDER: who built Hakki",
               "took": "PLACEHOLDER: how long Hakki took",
               "cost": "PLACEHOLDER: what Hakki cost",
-              "embed": false,
-              "caption": "Photos → website",
+              "caption": "Bird photography website",
               "icon": "photo_camera",
-              "tone": "crew",
-              "page": "img/showcase-hakki-full.jpg"
+              "tone": "crew"
             }
           ],
           "note": "Click the website (or press →) to bring it up full screen. Scroll with the mouse wheel or ↓ ↑. Then ask who built it."
@@ -341,197 +280,165 @@
         {
           "id": "guess",
           "type": "guess",
-          "question": "Who do you think built Hakki?",
+          "question": "Who built it?",
           "options": [
-            {
-              "id": "A",
-              "text": "A bird photographer who knows some coding"
-            },
-            {
-              "id": "B",
-              "text": "A freelance designer using AI"
-            },
-            {
-              "id": "C",
-              "text": "A small web development team"
-            },
-            {
-              "id": "D",
-              "text": "A finance professional"
-            }
+            { "id": "A", "text": "A bird photographer who knows some coding" },
+            { "id": "B", "text": "A freelance designer using AI" },
+            { "id": "C", "text": "A small web team" },
+            { "id": "D", "text": "A finance professional with no coding background" }
           ],
-          "note": "A quick guess, not a question. Lock it, then reveal who built them.",
-          "reveal": true,
-          "revealSites": true,
-          "revealNote": "It was built by a finance professional — using AI."
-        },
-        {
-          "id": "q1",
-          "type": "question",
-          "question": "If We have an idea and AI to build it. Where do we start?",
-          "options": [
-            {
-              "id": "A",
-              "text": "Build a rough version this weekend",
-              "type": "smart",
-              "minutes": -30,
-              "rupees": 0,
-              "outcome": "Smart · −30 min"
-            },
-            {
-              "id": "B",
-              "text": "Define the one problem it solves",
-              "type": "careful",
-              "minutes": 15,
-              "rupees": 0,
-              "outcome": "Careful · +15 min"
-            },
-            {
-              "id": "C",
-              "text": "Check if a tool already exists",
-              "type": "careful",
-              "minutes": 15,
-              "rupees": 0,
-              "outcome": "Careful · +15 min"
-            },
-            {
-              "id": "D",
-              "text": "Plan every feature first",
-              "type": "over-cautious",
-              "minutes": 60,
-              "rupees": 500,
-              "outcome": "Over-cautious · +1 hr · +₹500"
-            }
-          ]
-        },
-        {
-          "id": "t1",
-          "type": "takeaway",
-          "text": "AI makes trying things cheap. Knowing which problem you're trying to solve keeps it useful."
+          "answer": "D",
+          "revealNote": "A finance professional, with no coding background, using AI.",
+          "revealLine": "Anyone can build now. The question is what's worth building.",
+          "note": "A quick guess, not one of the three questions. Lock it, then reveal who built it."
         }
-      ],
-      "handover": "Let's go where the problems are."
+      ]
     },
     {
       "id": "adilabadA",
       "place": "adilabad",
       "spot": "Forest edge",
       "short": "Forest edge",
+      "chapter": "Forest edge",
       "scene": "forest",
-      "theme": "Discovery",
       "persona": "meera",
-      "sign": "Adilabad 870 km",
-      "voice": "I have ten years of camera-trap photos and notes on cattle lost to tigers. I want to know where the next attack is likely, before it happens.",
+      "voice": "Meera has spent 10 years studying tiger movements and cattle attacks.",
+      "situation": [
+        "The team has 10 years of tiger and cattle-attack records.",
+        "AI flags three villages at risk tonight, one of them Lakshmi's.",
+        "Most historical records come from the old patrol routes."
+      ],
       "steps": [
         {
-          "id": "q2",
+          "id": "q1",
           "type": "question",
-          "context": "AI says three villages are at risk tonight.",
-          "question": "What do I do?",
+          "context": "The AI has identified a pattern. But has it seen the whole picture?",
+          "question": "What should Meera do?",
           "options": [
             {
               "id": "A",
-              "text": "Alert all three now",
+              "text": "Alert the three villages now.",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt1",
-              "outcome": "Shortcut · −30 min · Bolt 1"
+              "outcome": "Alerts out in minutes."
             },
             {
               "id": "B",
-              "text": "Ask rangers which villages the data missed",
+              "text": "Ask the forest guards about recent attacks, then alert.",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "Smart · +15 min · +₹150"
+              "outcome": "The guards identify a village with fresh attacks. It's added to the list."
             },
             {
               "id": "C",
-              "text": "Cross-check with the forest guards' map",
+              "text": "Check every village on the map against the records.",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "Careful · +30 min · +₹200"
+              "outcome": "The map is checked against the records. The list is more thorough, but some gaps remain."
             },
             {
               "id": "D",
-              "text": "Wait for an expert to verify",
+              "text": "Wait for an expert to confirm the AI.",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "Over-cautious · +1 hr · +₹500"
+              "outcome": "The expert is still checking. Dusk is coming."
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "type": "takeaway",
+          "text": "AI only sees what was recorded. Old records can miss new danger."
+        }
+      ],
+      "handover": "Meera joins the convoy.",
+      "leadIns": {
+        "A": "Three villages are warned. Lakshmi receives the list.",
+        "B": "The guards' information adds another village. The updated list reaches Lakshmi.",
+        "C": "The map check gives Lakshmi a more thorough list, though some gaps remain.",
+        "D": "The expert finally confirms the list. Lakshmi receives it with less daylight left."
+      },
+      "storySoFar": [
+        { "persona": "meera", "text": "Meera found the risk." }
+      ]
+    },
+    {
+      "id": "adilabadB",
+      "place": "adilabad",
+      "spot": "Village square",
+      "short": "Village square",
+      "chapter": "Village square",
+      "scene": "village",
+      "persona": "lakshmi",
+      "sameCity": true,
+      "voice": "Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations.",
+      "situation": [
+        "300 families need to be warned before dark.",
+        "Most have basic phones; many can't read.",
+        "Signal drops after 6 PM."
+      ],
+      "steps": [
+        {
+          "id": "q2",
+          "type": "question",
+          "question": "How should Lakshmi warn them?",
+          "options": [
+            {
+              "id": "A",
+              "text": "An automated voice call in the local language.",
+              "type": "smart",
+              "minutes": -15,
+              "rupees": 150,
+              "outcome": "A familiar voice, on any phone. The warning is heard."
+            },
+            {
+              "id": "B",
+              "text": "A text message to all 300 numbers.",
+              "type": "shortcut",
+              "minutes": -30,
+              "rupees": 0,
+              "bolt": "bolt2",
+              "outcome": "Sent to all 300 in seconds."
+            },
+            {
+              "id": "C",
+              "text": "Ask the village heads to spread the word.",
+              "type": "careful",
+              "minutes": 30,
+              "rupees": 200,
+              "outcome": "Trusted voices spread the warning. Some hear it late."
+            },
+            {
+              "id": "D",
+              "text": "Send volunteers to every home.",
+              "type": "over-cautious",
+              "minutes": 90,
+              "rupees": 600,
+              "outcome": "Every home visited. The last warning arrives after dark."
             }
           ]
         },
         {
           "id": "t2",
           "type": "takeaway",
-          "text": "AI only sees the data that reached it. Silence in the data can mean missing signal, not safety. Fast pattern-spotting plus people who know the ground is the winning pair."
+          "text": "A warning only counts if people can hear it and understand it."
         }
       ],
-      "handover": "Even if the warning is right, it's useless if it doesn't reach people. Lakshmi knows how.",
-      "chapter": "The forest edge"
-    },
-    {
-      "id": "adilabadB",
-      "place": "adilabad",
-      "spot": "Village square",
-      "short": "Village",
-      "scene": "village",
-      "theme": "People",
-      "persona": "lakshmi",
-      "sameCity": true,
-      "voice": "When a warning comes, I have to reach 300 families. Half have basic phones, many can't read, and the signal drops after dark.",
-      "steps": [
-        {
-          "id": "q3",
-          "type": "question",
-          "question": "300 families, before dark. Basic phones, many can't read. How do I warn them?",
-          "options": [
-            {
-              "id": "A",
-              "text": "An automated voice call in the local language",
-              "type": "smart",
-              "minutes": -15,
-              "rupees": 150,
-              "outcome": "Smart · −15 min · +₹150"
-            },
-            {
-              "id": "B",
-              "text": "A text to all 300 numbers",
-              "type": "shortcut",
-              "minutes": -30,
-              "rupees": 0,
-              "bolt": "bolt2",
-              "outcome": "Shortcut · −30 min · Bolt 2"
-            },
-            {
-              "id": "C",
-              "text": "Through the village heads",
-              "type": "careful",
-              "minutes": 30,
-              "rupees": 200,
-              "outcome": "Careful · +30 min · +₹200"
-            },
-            {
-              "id": "D",
-              "text": "Volunteers door to door",
-              "type": "over-cautious",
-              "minutes": 90,
-              "rupees": 600,
-              "outcome": "Over-cautious · +1 hr 30 · +₹600"
-            }
-          ]
-        },
-        {
-          "id": "t3",
-          "type": "takeaway",
-          "text": "Accessibility is language, literacy, devices and signal. Technology works best when it bends to people's lives."
-        }
-      ],
-      "handover": "To reach families, I keep names, phone numbers and addresses. Arif deals with that every day.",
-      "chapter": "The village square"
+      "leadIns": {
+        "A": "The voice calls reach the families. Lakshmi joins the convoy.",
+        "B": "The texts are out. Lakshmi joins the convoy, and we head for Nagpur.",
+        "C": "The village heads spread the word. Some families hear it late. Lakshmi joins the convoy.",
+        "D": "Every home is visited, but the last families hear the warning after dark. Lakshmi joins the convoy."
+      },
+      "storySoFar": [
+        { "persona": "meera", "text": "Meera found the risk." },
+        { "persona": "lakshmi", "text": "Lakshmi worked to warn the families." }
+      ]
     },
     {
       "id": "pump",
@@ -541,275 +448,207 @@
       "scene": "pump",
       "sign": "Petrol pump",
       "skippable": true,
+      "arriveLine": "Let's cool down the bikes.",
       "steps": [
         {
           "id": "dash",
           "type": "dash",
-          "title": "On the road to Nagpur",
-          "prompt": "How are we doing? Which choice is costing us the most?",
-          "line": "Look at the fuel bill. The shortcuts felt free when we took them. This is where they start costing.",
-          "lineNoBolts": "Look at the fuel bill. No shortcuts so far, so nothing has come loose.",
-          "note": "A pause to reflect, no vote. Say it: “Look at the fuel bill. The shortcuts felt free when we took them. This is where they start costing.” (or, with no shortcuts: “Look at the fuel bill. No shortcuts so far, so nothing has come loose.”). Then ask which choice is costing the most, and whether any loose bolts were worth it."
+          "line": "Those shortcuts felt free. This is what they cost.",
+          "lineNoBolts": "No surprises so far. But look at the time and fuel we've spent.",
+          "note": "A pause, no vote. Read the line on screen, then the arrival time, the fuel bill and the hidden costs."
         }
-      ],
-      "arriveLine": "Let's cool down the bikes."
+      ]
     },
     {
       "id": "nagpur",
       "place": "nagpur",
-      "spot": "Zero Mile · The records room",
-      "short": "Nagpur",
+      "spot": "The checkpost",
+      "short": "Checkpost",
+      "chapter": "The checkpost",
       "scene": "records",
-      "theme": "Trust",
       "persona": "arif",
-      "sign": "Nagpur 1,050 km",
-      "voice": "We have records for 40 clinics. AI could spot which mothers are at risk before it's too late. But every record has a name, a phone number and a diagnosis.",
+      "voice": "Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers.",
+      "situation": [
+        "The records contain names, phone numbers and exact locations.",
+        "Some villages have only a few families."
+      ],
       "steps": [
         {
-          "id": "q4",
+          "id": "q3",
           "type": "question",
-          "question": "AI could find mothers at risk in 12,000 records. What do I let it see?",
+          "question": "What should AI be allowed to see?",
           "options": [
             {
               "id": "A",
-              "text": "Full records, names and numbers removed",
+              "text": "All the records, with names and phone numbers removed.",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt3",
-              "outcome": "Shortcut · −30 min · Bolt 3"
+              "outcome": "Names and phone numbers removed. Analysis running."
             },
             {
               "id": "B",
-              "text": "Only age group and risk factors, coded",
-              "type": "careful",
-              "minutes": 30,
-              "rupees": 200,
-              "outcome": "Careful · +45 min · +₹200"
+              "text": "Only the details needed, with names replaced by \"Family 1, 2, 3…\".",
+              "type": "smart",
+              "minutes": 15,
+              "rupees": 150,
+              "outcome": "Only the required details are shared. Direct identifiers are separated. Patterns found."
             },
             {
               "id": "C",
-              "text": "Full records, on our own offline machine",
+              "text": "Everything, but only on our own computer, never online.",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "Careful · +30 min · +₹700"
+              "outcome": "Patterns found. Data stays on the office computer."
             },
             {
               "id": "D",
-              "text": "Keep AI out; nurses flag by hand",
+              "text": "Nothing. We go through the records by hand.",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "Over-cautious · +1 hr · +₹500"
+              "outcome": "Nothing exposed. Nothing found in time."
             }
           ]
         },
         {
           "id": "tokens",
           "type": "card",
-          "title": "Swap names for tokens",
-          "rows": [
-            {
-              "from": "Lakshmi",
-              "to": "PERSON_001"
-            },
-            {
-              "from": "Adilabad",
-              "to": "LOCATION_001"
-            },
-            {
-              "from": "ID 1023",
-              "to": "PATIENT_001"
-            }
+          "title": "Removing names isn't enough. Share only what's needed.",
+          "bullets": [
+            "Replace names with labels: Lakshmi → Family 1.",
+            "Generalise locations where exact locations aren't necessary: Adilabad → Area 1.",
+            "Keep the list that links identities back to labels locked away.",
+            "Or keep the data on your own computer, so it never goes online."
           ],
-          "text": "AI works with the tokens. The key that links them back stays with you. It lowers the risk, it doesn't erase it.",
-          "button": "Swap names for tokens",
-          "note": "Tokenised is not the same as anonymous. Whoever holds the key can link it back."
-        },
-        {
-          "id": "t4",
-          "type": "takeaway",
-          "text": "Removing names isn't enough. Share only what the question needs, and guard what can lead back to a person."
-        },
-        {
-          "id": "insight",
-          "type": "card",
-          "title": "Insight Out by Tech4Good",
-          "text": "Through Insight Out, we explore AI’s data privacy, security, and infrastructure questions with social-impact orgs.",
+          "foot": "These approaches reduce risk, but none removes it entirely.",
+          "insight": "This is the question our Insight Out programme works on.",
+          "highlight": "Insight Out",
           "link": "PLACEHOLDER: Insight Out link",
-          "button": "Show Insight Out",
-          "note": "Point people to Insight Out if they want to take these questions further."
+          "button": "Takeaway",
+          "note": "Walk through the four ways to share less. Then the Insight Out line, one sentence."
         }
       ],
-      "handover": "Whatever we set up, someone has to keep it running. Ravi knows what happens when nobody does.",
-      "chapter": "The records room"
+      "handover": "Arif joins the convoy.",
+      "storySoFar": [
+        { "persona": "meera", "text": "Meera found the risk." },
+        { "persona": "lakshmi", "text": "Lakshmi warned the families." },
+        { "persona": "arif", "text": "Arif is helping the team use their data responsibly." }
+      ]
     },
     {
       "id": "jhansi",
       "place": "jhansi",
       "spot": "The broken bridge",
       "short": "Jhansi",
+      "chapter": "The broken bridge",
       "scene": "bridge",
-      "theme": "Sustainability",
-      "persona": "ravi",
-      "sign": "Jhansi 1,650 km",
-      "voice": "Students built our crop-price app, graduated, and left it broken. Now 500 farmers rely on me to fix what was left behind",
       "steps": [
         {
-          "id": "q5",
-          "type": "question",
-          "question": "Say I fix it, where should the app live?",
-          "options": [
-            {
-              "id": "A",
-              "text": "Hand it to a vendor to host and run",
-              "type": "shortcut",
-              "minutes": -30,
-              "rupees": 0,
-              "bolt": "bolt4a",
-              "outcome": "Shortcut · −30 min · Bolt 4a"
-            },
-            {
-              "id": "B",
-              "text": "Free hosting; it costs nothing",
-              "type": "shortcut",
-              "minutes": -30,
-              "rupees": 0,
-              "bolt": "bolt4b",
-              "outcome": "Shortcut · −30 min · Bolt 4b"
-            },
-            {
-              "id": "C",
-              "text": "Managed hosting, under our own account",
-              "type": "smart",
-              "minutes": 15,
-              "rupees": 150,
-              "outcome": "Smart · +15 min · +₹150"
-            },
-            {
-              "id": "D",
-              "text": "Self-hosted on our own server; full control",
-              "type": "careful",
-              "minutes": 30,
-              "rupees": 200,
-              "outcome": "Careful · +30 min · +₹1000"
-            }
-          ]
-        },
-        {
-          "id": "t5",
-          "type": "takeaway",
-          "text": "Building is a moment. Keeping it alive is a habit."
+          "id": "bridge",
+          "type": "card",
+          "title": "The team has made progress:",
+          "bullets": [
+            "The warning system works.",
+            "The person who built it leaves next month.",
+            "More villages want to use it."
+          ],
+          "button": "The team's progress",
+          "note": "About 90 seconds: “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running still needs a home the organisation controls, someone who knows how it works, and time for upkeep. The question isn't just whether we can build something. It's whether the organisation can keep it useful.”"
         }
-      ],
-      "handover": "Let's ride. Everyone's waiting.",
-      "chapter": "The broken bridge"
+      ]
     },
     {
       "id": "palace",
       "place": "palace",
       "spot": "The gathering",
       "short": "Palace",
+      "chapter": "The gathering",
       "scene": "palace",
-      "theme": "Collaboration",
       "arrival": true,
-      "sign": "Travancore Palace 2,100 km",
-      "gathering": [
-        {
-          "persona": "meera",
-          "line": "I read the data."
-        },
-        {
-          "persona": "lakshmi",
-          "line": "I reach the people."
-        },
-        {
-          "persona": "arif",
-          "line": "I protect their trust."
-        },
-        {
-          "persona": "ravi",
-          "line": "I keep the tech running."
-        }
-      ],
       "steps": [
+        {
+          "id": "night",
+          "type": "night",
+          "title": "That night",
+          "rows": [
+            {
+              "persona": "meera",
+              "label": "Cattle",
+              "cases": [
+                { "when": [{ "q1": ["A"] }], "text": "One village lost cattle because it wasn't warned.", "tone": "bad" },
+                { "when": [{ "q1": ["D"] }, { "q2": ["B"] }], "text": "Some cattle were left out at dusk.", "tone": "mixed" },
+                { "text": "All brought in safe.", "tone": "good" }
+              ]
+            },
+            {
+              "persona": "lakshmi",
+              "label": "Families",
+              "cases": [
+                { "when": [{ "q2": ["A"] }], "text": "Every family heard the warning in time.", "tone": "good" },
+                { "when": [{ "q2": ["B"] }], "text": "Many couldn't read the text.", "tone": "bad" },
+                { "when": [{ "q2": ["C", "D"] }], "text": "Some heard the warning after dark.", "tone": "mixed" }
+              ]
+            },
+            {
+              "persona": "arif",
+              "label": "The tiger",
+              "cases": [
+                { "when": [{ "q3": ["A"] }], "text": "Its movements were exposed.", "tone": "bad" },
+                { "text": "Its movements remained protected.", "tone": "good" }
+              ]
+            }
+          ],
+          "line": "The outcome reflects the decisions made along the way.",
+          "note": "Read the three lines slowly. They follow from the room's own choices."
+        },
+        {
+          "id": "gather",
+          "type": "gather",
+          "cards": [
+            { "persona": "meera", "line": "I read the data." },
+            { "persona": "lakshmi", "line": "I reach the people." },
+            { "persona": "arif", "line": "I protect their data and keep it running." }
+          ],
+          "line": "Meera found the risk. Lakshmi warned the families. Arif helped protect their data and make the system sustainable. None of them could have done it alone."
+        },
         {
           "id": "ledger",
           "type": "ledger",
           "title": "Trip ledger",
           "subtitle": "This room's run",
-          "note": "Read out the arrival time and the fuel bill, then the bolts."
+          "note": "Read out the arrival time and the fuel bill, then the hidden costs."
         },
         {
           "id": "routes",
           "type": "routes",
-          "note": "The room's own route is the bright line."
-        },
-        {
-          "id": "habit",
-          "type": "pulse",
-          "question": "Looking at the optimal route, which ONE habit does your team want to bring into its work?",
-          "options": [
-            {
-              "id": "A",
-              "text": "Choosing clear, real problems before building"
-            },
-            {
-              "id": "B",
-              "text": "Checking ground reality and keeping tools accessible"
-            },
-            {
-              "id": "C",
-              "text": "Protecting people's information and earning trust"
-            },
-            {
-              "id": "D",
-              "text": "Keeping tools documented, shared and easy to maintain"
-            }
-          ],
-          "resultLine": "The habit this room is taking home."
+          "note": "The room's own route is the bright line. The routes are worked out from the options, never typed in."
         },
         {
           "id": "closing",
           "type": "closing",
-          "text": "No single formula: move fast where it's simple, pause where it matters, don't play it too safe.",
-          "signoff": "See you on the next convoy.",
-          "note": "Talk it through, one phrase at a time. The full version: We left Bengaluru and arrived at Travancore Palace. The ride shows there's no single formula. Sometimes moving fast and simple wins. Sometimes a short pause to check the ground, protect someone's information or write a few notes saves hours and rupees later. And playing it too safe costs you too. The best route pairs smart tools with human judgement, care and steady upkeep, and we travel it better together. Nobody gets here alone.",
           "lines": [
-            "No single formula.",
-            "Move fast where it's simple. Pause where it matters.",
-            "Smart tools, human judgement, steady upkeep.",
-            "Nobody gets here alone."
-          ]
+            "Build what you need, not just what you can.",
+            "Move fast where you can. Pause where it matters.",
+            "Build with the people who know the problem. Nobody gets there alone."
+          ],
+          "more": "Want to go further? Insight Out: AI and data · IdliStack: hosting and upkeep. Find us after.",
+          "signoff": "See you in the Lab.",
+          "note": "One line at a time. Then point people to Insight Out and IdliStack."
         }
-      ],
-      "chapter": "The gathering"
+      ]
     }
   ],
   "routes": {
-    "title": "Three routes",
+    "title": "Four routes",
     "room": "This room",
     "list": [
-      {
-        "id": "optimal",
-        "name": "Optimal",
-        "rule": "The best option at each stop",
-        "line": ""
-      },
-      {
-        "id": "shortcut",
-        "name": "Shortcut",
-        "rule": "A shortcut where one exists, smart elsewhere",
-        "line": "Shortcuts saved {saved} along the way and cost {cost} later."
-      },
-      {
-        "id": "over-cautious",
-        "name": "Over-cautious",
-        "rule": "Over-cautious where possible, careful elsewhere",
-        "line": "Never at risk, and never on time."
-      }
-    ],
-    "note": "All three routes are worked out from the options in this file, never typed in."
+      { "id": "optimal", "name": "Best route", "line": "" },
+      { "id": "careful", "name": "Careful route", "line": "" },
+      { "id": "shortcut", "name": "All shortcuts", "line": "Saved {saved}. The hidden costs took {cost} and {rupees}." },
+      { "id": "over-cautious", "name": "Too safe", "line": "" }
+    ]
   }
 }
