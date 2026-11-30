@@ -139,7 +139,7 @@
       {
         "persona": "meera",
         "place": "The forest edge",
-        "hook": "Ten years of data. Where will the tiger strike next?"
+        "hook": "Ten years of data. Which village is at risk of the next tiger attack?"
       },
       {
         "persona": "lakshmi",
@@ -149,7 +149,7 @@
       {
         "persona": "arif",
         "place": "The checkpost",
-        "hook": "Records that could protect families, or expose them."
+        "hook": "Protecting family's personal records or risk exposing them."
       }
     ],
     "line": "Three people. One challenge. 2,100 km. Your choices decide the way.",
@@ -160,14 +160,14 @@
   },
   "crew": {
     "title": "Tech4Good Community",
-    "line": "We help organisations build, use and run technology.",
-    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. Then today's ride, one line per click."
+    "line": "We help organisations build, use and adopt technology.",
+    "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click."
   },
   "prologue": {
     "lines": [
       "Today, we're riding to Delhi with a conservation team.",
       "Tigers are attacking cattle near forest villages.",
-      "The team is exploring an early-warning system"
+      "The team is exploring an early-warning system."
     ],
     "note": "One line per click. Let each one land before the next."
   },
@@ -279,7 +279,7 @@
       "rupees": 1500,
       "message": "The locations were shared. They map the tiger's movements, which poachers want.",
       "sheet": "leak",
-      "note": "Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name.",
+      "note": "Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements, which is exactly what poachers look for. In a village with two families, a location is as good as a name.",
       "riders": [
         "arif"
       ]
@@ -337,7 +337,7 @@
             },
             {
               "id": "B",
-              "text": "A freelance designer using AI"
+              "text": "A freelance designer"
             },
             {
               "id": "C",
@@ -345,7 +345,7 @@
             },
             {
               "id": "D",
-              "text": "A finance professional"
+              "text": "A finance professional, using AI"
             }
           ],
           "answer": "D",
@@ -518,7 +518,7 @@
           "text": "Lakshmi worked to warn the families."
         }
       ],
-      "note": "Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations.",
+      "note": "Lakshmi has a register of the 300 families in the area, with their phone numbers and village locations.",
       "summary": "300 families, basic phones, before dark.",
       "handover": "Lakshmi joins the convoy.",
       "factsNote": [
@@ -616,7 +616,7 @@
           "insight": "This is the question our Insight Out programme works on.",
           "highlight": "Insight Out",
           "button": "Takeaway",
-          "note": "Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence."
+          "note": "Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely."
         }
       ],
       "handover": "Arif joins the convoy.",
@@ -634,7 +634,7 @@
           "text": "Arif protected their data."
         }
       ],
-      "note": "Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers. The spreadsheet on screen is invented sample data.",
+      "note": "Meera wants to use AI to find deeper patterns across the records. But the information they've collected isn't just numbers. It holds names, phone numbers and exact locations, and some villages have only a few families. (The spreadsheet shown on screen uses made-up sample data.)",
       "summary": "Names, phones and exact locations.",
       "sheet": {
         "file": "attack-records.xlsx",

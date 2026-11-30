@@ -15,9 +15,9 @@ Generated from `public/content/en.json` by `node tools/script.mjs`, in screen or
 
 3 cards face down (a blank avatar, “???” and the place). Each click turns one over: the person, their role (highlighted) and their hook.
 
-1. **The forest edge** → **Meera**, Field researcher: **“Ten years of data. Where will the tiger strike next?”**
+1. **The forest edge** → **Meera**, Field researcher: **“Ten years of data. Which village is at risk of the next tiger attack?”**
 2. **The village square** → **Lakshmi**, Community worker: **“300 families to warn, before dark.”**
-3. **The checkpost** → **Arif**, Tech lead: **“Records that could protect families, or expose them.”**
+3. **The checkpost** → **Arif**, Tech lead: **“Protecting family's personal records or risk exposing them.”**
 
 Next screen: **Three people. One challenge. 2,100 km. Your choices decide the way.**
 _Presenter note (not on screen): Three cards, face down. Turn one at a time and let each hook land in silence. Then the last line under the cards._
@@ -28,14 +28,14 @@ _Presenter note (not on screen): Three cards, face down. Turn one at a time and 
 
 ## Who's riding
 
-**Tech4Good Community**: We help organisations build, use and run technology.
+**Tech4Good Community**: We help organisations build, use and adopt technology.
 
-_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and run it themselves. AI is changing who can build. Then today's ride, one line per click._
+_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click._
 
 Today's ride (same card, one line per click; earlier lines stay, dimmed):
 1. Today, we're riding to Delhi with a conservation team.
 2. Tigers are attacking cattle near forest villages.
-3. The team is exploring an early-warning system
+3. The team is exploring an early-warning system.
 _Presenter note (not on screen): One line per click. Let each one land before the next._
 
 ## Ignition
@@ -60,9 +60,9 @@ _Presenter note (not on screen): Click the website (or press →) to bring it up
 
 **Guess: Who do you think built it?**
 - A. A bird photographer who knows some coding
-- B. A freelance designer using AI
+- B. A freelance designer
 - C. A small web development team
-- D. A finance professional ← the answer
+- D. A finance professional, using AI ← the answer
 
 Reveal: **A finance professional, using AI.**
 _Presenter note (not on screen): A quick guess, not one of the four questions. Lock it, then reveal who built it._
@@ -104,7 +104,7 @@ Handover: **Meera joins the convoy.**
 **Hidden cost** from Forest edge (only if that shortcut was taken; marker on Meera): +1 hr, +₹1,500 · “A village missing from the list saw a tiger. Nobody warned them.”
 _Presenter note (not on screen): A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them._
 
-_Presenter note (not on screen): Lakshmi has a register of the 300 families in the area, including their phone numbers and village locations._
+_Presenter note (not on screen): Lakshmi has a register of the 300 families in the area, with their phone numbers and village locations._
 Card (label · value; phones: “300 families, basic phones, before dark.” under the question):
 - FAMILIES · 300, before dark
 - PHONES · Basic; many can't read
@@ -143,7 +143,7 @@ _Presenter note (not on screen): A pause, no vote. Read the line on screen, then
 
 Lead-in (its own screen, before the situation; the handover card's style): **Meera and Lakshmi hand their data to Arif to sort.**
 
-_Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they have collected isn't just numbers. The spreadsheet on screen is invented sample data._
+_Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they've collected isn't just numbers. It holds names, phone numbers and exact locations, and some villages have only a few families. (The spreadsheet shown on screen uses made-up sample data.)_
 _Presenter note (not on screen): The facts, to say aloud: Records hold names, phones and exact locations. Some villages have only a few families._
 Spreadsheet (invented sample data, on the listen and vote screens; phones: rows 1, 4, 5 in the situation sheet):
 
@@ -169,14 +169,14 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 Card: **Removing names isn't enough. Share only what's needed.**
 
 Next click: **This is the question our Insight Out programme works on.** (optional QR: config.insightOut.qrUrl, empty, so none)
-_Presenter note (not on screen): Walk through the ways to share less: Replace names with labels: Lakshmi → Family 1. Generalise locations where exact locations aren't necessary: Adilabad → Area 1. Keep the list that links identities back to labels locked away. Or keep the data on your own computer, so it never goes online. These approaches reduce risk, but none removes it entirely. Then the Insight Out line, one sentence._
+_Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
 
 Handover: **Arif joins the convoy.**
 
 ## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
 
 **Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
-_Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements: exactly what poachers look for. In a village with two families, a location is as good as a name._
+_Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements, which is exactly what poachers look for. In a village with two families, a location is as good as a name._
 
 Lead-in (its own screen, before the situation; the handover card's style): **Now Meera, Lakshmi and Arif must work as one team.**
 
