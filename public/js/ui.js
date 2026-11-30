@@ -61,19 +61,27 @@ export function teamPill(C, team, cls = "label-lg", label) {
   return `<span class="pill persona team-pill" data-p="crew">${teamDots(team)}<span class="${cls}">${esc(label ?? team.map((p) => C.personas[p].name).join(" · "))}</span></span>`;
 }
 
-/** The route (bottom HUD): passed stops ticked, the current one a pill in its persona's colour (a team: three dots). */
-export function route(C, cur, { lobby = false, personaAt = () => "crew", teamAt = () => null, riding = false } = {}) {
+/** The build steps beside a place on the route: ✓ done (⚠ for a shortcut), the current one highlighted, the rest muted. */
+function buildTags(steps) {
+  if (!steps?.length) return "";
+  const mark = (b) => (b.state !== "done" ? "" : b.shortcut ? warn("bt-ic") : icon("check", "bt-ic"));
+  return `<ol class="bsteps">${steps.map((b) => `<li class="${b.state}${b.shortcut ? " cut" : ""}">${mark(b)}<span>${esc(b.label)}</span></li>`).join("")}</ol>`;
+}
+/** The route (bottom HUD): passed stops ticked, the current one a pill in its persona's colour (a team: three dots).
+ *  buildAt(place): the build steps decided at that place (from Question 1 on), shown beside its name. */
+export function route(C, cur, { lobby = false, personaAt = () => "crew", teamAt = () => null, riding = false, buildAt = () => null } = {}) {
   const sep = `<span class="sep mono-md" aria-hidden="true">${lobby ? "→" : "──"}</span>`;
   return C.places
     .map((p, k) => {
       const pid = personaAt(p);
       const last = k === C.places.length - 1;
+      const tags = buildTags(buildAt(p));
       if (k === cur && !riding)
         return lobby
           ? `<span class="stopname now" data-p="${pid}"><i class="dot"></i><span class="label-lg">${esc(p.name)}</span></span>`
-          : `<span class="stopname now" data-p="${pid}">${teamAt(p) ? teamDots(teamAt(p)) : icon(last ? "flag" : personaIcon(C, pid))}<span class="label-lg">${esc(p.name)}</span></span>`;
-      if (k < cur || (riding && k === cur)) return `<span class="stopname done">${icon("check_circle")}<span class="label-lg">${esc(p.name)}</span></span>`;
-      return `<span class="stopname label-lg">${esc(p.name)}</span>`;
+          : `<span class="stopname now" data-p="${pid}">${teamAt(p) ? teamDots(teamAt(p)) : icon(last ? "flag" : personaIcon(C, pid))}<span class="label-lg">${esc(p.name)}</span></span>${tags}`;
+      if (k < cur || (riding && k === cur)) return `<span class="stopname done">${icon("check_circle")}<span class="label-lg">${esc(p.name)}</span></span>${tags}`;
+      return `<span class="stopname label-lg">${esc(p.name)}</span>${tags}`;
     })
     .join(sep);
 }
@@ -105,10 +113,7 @@ export function detourSign(text) {
 
 /** One answer with its live result: the share of votes fills the card from the left. */
 export function optionCard(C, step, o, k) {
-  // A question's answers keep a row for the trade-off (type tag, the "why", and the room's chips) from the start, so
-  // nothing moves when it fills at the reveal
-  const why = step.options.some((x) => x.why) ? `<div class="why" data-why></div>` : "";
-  return `<div class="opt${why ? " has-why" : ""}" data-o="${esc(o.id)}"><i class="fill"></i><div class="opt-top"><span class="key">${LETTERS[k]}</span><p class="t">${esc(o.text)}</p><span class="tags"></span><span class="pct"></span></div>${why}</div>`;
+  return `<div class="opt" data-o="${esc(o.id)}"><i class="fill"></i><div class="opt-top"><span class="key">${LETTERS[k]}</span><p class="t">${esc(o.text)}</p><span class="tags"></span><span class="pct"></span></div></div>`;
 }
 
 /** A QR code as an SVG (vendor/qrcode.js, bundled). */

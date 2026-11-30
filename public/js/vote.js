@@ -7,7 +7,7 @@
 import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf, buildAt, nextPeople } from "./route.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, questionOf, clock, warn, teamPill, sheetHTML } from "./ui.js";
-import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt, typeLabel } from "./engine.js";
+import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt } from "./engine.js";
 
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
@@ -211,15 +211,8 @@ function render(force) {
       const rows = nightLines(step, choiceOf);
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p><ul class="v-night">${rows.map((r) => `<li data-p="${esc(r.persona)}" data-tone="${esc(r.tone)}"><span class="badge">${icon(personaIcon(C, r.persona))}</span><div><span class="label-sm caps">${esc(r.label)}</span><p class="title-md">${esc(r.text)}</p></div></li>`).join("")}</ul>${step.line ? `<p class="body-md muted v-line">${esc(step.line)}</p>` : ""}`);
     }
-    case "system": {
-      // Your warning system: the totals, then the room's answer at each build step (its type; ⚠ for a shortcut)
-      const rows = (C.build?.steps || []).map((b) => {
-        const q = stepOf(C, SCREENS.find((x) => x.step === b.step));
-        const o = optionOf(q, choiceOf(b.step));
-        return o ? `<li data-t="${esc(o.type)}"><span class="label-sm caps">${esc(b.label)} · <b>${esc(typeLabel(C, o.type))}</b>${o.type === "shortcut" ? warn() : ""}</span><p class="title-md">${esc(o.text)}</p></li>` : "";
-      }).join("");
-      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p>${dashHTML(T)}<ul class="v-system">${rows}</ul>${C.routes.foot ? `<p class="body-md muted v-line">${esc(C.routes.foot)}</p>` : ""}`);
-    }
+    case "routes":
+      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
       return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul>${s.more && step.more ? `<p class="body-md muted">${esc(step.more)}</p>` : ""}</div>`);
     case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
@@ -256,12 +249,7 @@ function revealHTML(step, mem) {
   }
   const o = state.pick ? optionOf(step, state.pick) : null;
   if (!o) return `${qHead(step)}${card("visibility", P("lookUp"))}${yours}`;
-  // Every answer's trade-off (type and why); the room's choice highlighted, with what it saved or cost
-  const rows = step.options.map((x) => {
-    const mine = x.id === o.id;
-    return `<li data-t="${esc(x.type)}" class="${mine ? "chosen" : ""}"><span class="key mono-md">${esc(x.id)}</span><div>${mine ? `<span class="v-chose">${esc(P("roomChoseId", { id: x.id }))}</span>` : ""}<p class="title-md">${esc(x.text)}</p><p class="v-why"><b>${esc(typeLabel(C, x.type))}</b> · ${esc(x.why || "")}</p>${mine ? `<p class="body-md effect">${esc(effectWords(C, x))}</p>` : ""}</div></li>`;
-  }).join("");
-  return `${qHead(step)}<ul class="v-trade">${rows}</ul>${yours}`;
+  return `${qHead(step)}<div class="v-card outcome" data-t="${esc(o.type)}"><span class="badge">${o.bolt ? warn() : icon("check")}</span><div class="txt"><span class="v-chose">${esc(P("roomChoseId", { id: o.id }))}</span><h2 class="headline-lg-m balance">${esc(o.outcome)}</h2><p class="body-md effect">${esc(effectWords(C, o))}</p></div></div>${yours}`;
 }
 /** Takeaway + Lead, stacked: the takeaway (Q3: the Insight Out line and its link), then what the room's choice set
  *  going and who's next. */

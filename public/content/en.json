@@ -979,10 +979,9 @@
           "note": "Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way."
         },
         {
-          "id": "system",
-          "type": "system",
-          "title": "Your warning system",
-          "note": "Read out the arrival time, the fuel bill and the hidden costs, then the four choices. The room's own route is the bright line on the right; the routes are worked out from the options, never typed in."
+          "id": "routes",
+          "type": "routes",
+          "note": "The room's own route is the bright line. The routes are worked out from the options, never typed in."
         },
         {
           "id": "closing",

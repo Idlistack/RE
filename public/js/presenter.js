@@ -397,7 +397,7 @@ function renderHud(s, stop) {
     ? `<span class="chip big"><i class="dot"></i><span class="label-lg muted">${esc(U("playersOnBoard"))}</span><b class="mono-lg" id="playersN">0</b></span>`
     : `${live.on ? playersChip() : hostChip()}${live.on && s.beat !== "lobby" ? joinChip() : ""}`;
   const left = s.beat === "lobby" ? `<div class="hud-l row">${pill(C, "crew", U("brand"))}</div>` : `<div class="hud-l"><span class="mono-md caps chapter">${esc(chapterText(s, stop))}</span></div>`;
-  const html = `${left}${trackerHTML()}<div class="hud-r">${right}</div>`;
+  const html = `${left}<div class="hud-r">${right}</div>`;
   if (html === hudHTML) return;
   hudHTML = html;
   const h = $("#hud");
@@ -406,13 +406,12 @@ function renderHud(s, stop) {
   h.querySelectorAll("[data-qr]").forEach((q) => (q.innerHTML = qr(q.dataset.qr)));
   setCount($("#playersN"), live.riders, true);
 }
-/** The build tracker, top centre from Question 1 on: "Building an early-warning system", then one step per question.
- *  The current step is highlighted; a done step shows ✓, or ⚠ when the room took the shortcut; the rest are muted. */
-function trackerHTML() {
+/** The build steps (Data · Delivery · Privacy · System) of each place on the route bar, from Question 1 on. */
+function buildByPlace() {
   const B = buildAt(C, SCREENS, S.i, choiceOf, (id, o) => optionOf(STEP[id], o)?.type);
-  if (!B) return "";
-  const mark = (b) => (b.state !== "done" ? "" : b.shortcut ? warn("tk-ic") : icon("check", "tk-ic"));
-  return `<div class="tracker" aria-label="${esc(C.build.title)}"><span class="tk-t">${esc(C.build.title)}</span><ol class="tk-steps">${B.map((b) => `<li class="${b.state}${b.shortcut ? " cut" : ""}">${mark(b)}<span>${esc(b.label)}</span></li>`).join(`<li class="tk-sep" aria-hidden="true">·</li>`)}</ol></div>`;
+  if (!B) return () => null;
+  const placeOfStep = (id) => C.stops.find((st) => st.steps.some((x) => x.id === id))?.place;
+  return (p) => B.filter((b) => placeOfStep(b.step) === p.id);
 }
 function updatePlayers() {
   setCount($("#playersN"), live.riders);
@@ -457,7 +456,7 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "dash", "night", "system", "closing", "signoff", "rules", "bridge"];
+const OWN_CARD = ["arrive", "ride", "detour", "dash", "night", "routes", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
   if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
@@ -514,7 +513,7 @@ function cardHTML(s, stop) {
   if (s.beat === "detour") return detourHTML(s);
   if (s.beat === "dash") return dashHTML(s);
   if (s.beat === "night") return nightHTML(s);
-  if (s.beat === "system") return systemHTML(s);
+  if (s.beat === "routes") return routesHTML();
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
   if (s.beat === "bridge") return bridgeHTML(s, stop);
   if (stop.steps.some((x) => x.sites)) return sitesCardHTML(s, stop);
@@ -723,7 +722,7 @@ function insightQR() {
   const [name, action] = String(cfg("insightOut", {}).label || "Insight Out").split(" · ");
   return `<div class="io-qr"><div class="io-code" data-qr="${esc(url)}"></div><span class="jb-t"><b>${esc(name)}</b>${action ? `<span>${esc(action)}</span>` : ""}</span></div>`;
 }
-// ------------------------------------------------------------------ the palace: that night, your warning system, the close
+// ------------------------------------------------------------------ the palace: that night, the routes, the close
 function nightHTML(s) {
   const step = stepOf(C, s);
   const rows = nightLines(step, choiceOf);
@@ -733,29 +732,12 @@ function nightHTML(s) {
     ${step.line ? `<p class="night-line balance">${esc(step.line)}</p>` : ""}
   </div>`;
 }
-/** Your warning system: the room's plan on the left (arrival, fuel, hidden costs, then the four build steps with the
- *  room's answer and its type), the four routes on the right with the room's line, and one line under both. */
-function systemHTML(s) {
-  const step = stepOf(C, s);
+/** The four routes, worked out from the content, with the room's own line; one line under them. */
+function routesHTML() {
   const T = trip();
-  const D = C.dashboard;
-  const num = (label, value, cls = "", sub = "") => `<div class="sy-num ${cls}"><span class="sy-l">${esc(label)}${sub ? ` · <em>${esc(sub)}</em>` : ""}</span><b>${esc(value)}</b></div>`;
-  const rows = (C.build?.steps || []).map((b, k) => {
-    const o = optionOf(STEP[b.step], choiceOf(b.step));
-    if (!o) return "";
-    const cut = o.type === "shortcut";
-    return `<li data-t="${esc(o.type)}" style="--k:${k}"><span class="sy-l">${esc(b.label)}</span><span class="sy-tag">${esc(typeLabel(C, o.type))}${cut ? warn("sy-warn") : ""}</span><p class="sy-a">${esc(o.text)}</p></li>`;
-  }).join("");
-  return `<div class="card system" data-p="crew">
-    <section class="sy-plan">
-      <span class="sy-l sy-kicker">${esc(step.title)}</span>
-      <div class="sy-nums">${num(D.arrival, clockText(C, T.minutes), T.minutes > 0 ? "late" : "ok", vsIdeal(C, T.minutes))}${num(D.fuel, rupeeText(T.rupees))}${num(D.hiddenCosts, String(T.planted.length), T.planted.length ? "owed" : "")}</div>
-      <ul class="sy-rows">${rows}</ul>
-    </section>
-    <section class="sy-routes">
-      <span class="sy-l sy-kicker">${esc(C.routes.title)}</span>
-      ${routesChart(T)}
-    </section>
+  return `<div class="card routes-only" data-p="crew">
+    <div class="row between"><span class="sy-l sy-kicker">${esc(C.routes.title)}</span><span class="room-key label-lg"><i></i>${esc(C.routes.room)}: ${esc(clockText(C, T.minutes))} · ${esc(rupeeText(T.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: T.planted.length }))}</span></div>
+    ${routesChart(T)}
     ${C.routes.foot ? `<p class="sy-foot balance">${esc(C.routes.foot)}</p>` : ""}
   </div>`;
 }
@@ -768,7 +750,7 @@ function routesChart(T) {
   const pts = (trip) => C.stops.map((_, si) => trip.atStop[si] ?? 0);
   const all = [...R, room].map((r) => pts(r.trip));
   const lo = Math.min(-60, ...all.flat()), hi = Math.max(120, ...all.flat());
-  const W = 560, H = 232, L = 70, Rr = 84, Tp = 12, B = 30;
+  const W = 1200, H = 250, L = 80, Rr = 96, Tp = 12, B = 30;
   const n = C.stops.length;
   const x = (k) => L + (k * (W - L - Rr)) / (n - 1);
   const y = (m) => Tp + ((hi - m) * (H - Tp - B)) / (hi - lo);
@@ -926,10 +908,14 @@ function statusHTML(s, ctx) {
   }
   return ""; // the reveal: the chosen answer, its outcome and its chips say it all
 }
-/** Under the answers: who built the website (the guess's reveal). A question's reveal says it all on the answers
- *  themselves (every answer's type and why; the room's chips on its choice); a tie note goes in the status row. */
+/** Under the answers: the outcome (REVEAL: its type, effect chips, one line), or who built the website (the guess).
+ *  A tie note goes in the status row. */
 function afterHTML(s, ctx) {
   if (!ctx) return "";
+  if (s.beat === "reveal" && movesClock(ctx)) {
+    const o = optionOf(ctx, roomChoice(ctx));
+    return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
+  }
   if (s.beat === "reveal" && ctx.type === "guess") return `<p class="reveal-note balance">${esc(ctx.revealNote || "")}</p>${ctx.revealLine ? `<p class="reveal-line balance">${esc(ctx.revealLine)}</p>` : ""}`;
   return "";
 }
@@ -1006,15 +992,6 @@ function updateResults() {
     const tags = lead === id ? (tagPick ? pickTag : `<span class="tag lead">${esc(C.ui.leading)}</span>`) : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>${pickTag}` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
     const box = el.querySelector(".tags");
     if (box.dataset.html !== tags) box.innerHTML = box.dataset.html = tags;
-    // The trade-off row (its room is kept from the start): at the reveal, every answer's type and why; the room's
-    // choice also carries its time and fuel chips
-    const why = el.querySelector("[data-why]");
-    if (why) {
-      const oo = q && s.beat === "reveal" && choice ? optionOf(step, id) : null;
-      const html = oo ? `<span class="tag" data-t="${esc(oo.type)}">${esc(typeLabel(C, oo.type))}</span><span class="why-t">${esc(oo.why || "")}</span>${choice === id ? chipsHTML(effectChips(C, oo)) : ""}` : "";
-      if (why.dataset.html !== html) why.innerHTML = why.dataset.html = html;
-      el.dataset.wt = oo?.type || "";
-    }
   });
   // "X / Y voted": X from the same tally as the bars; Y never fewer than X (at the lock, the riders then)
   const total = s.beat !== "vote" || S.closed[s.slot] ? Math.max(d?.total || 0, t.n) : Math.max(live.riders, t.n);
@@ -1238,11 +1215,12 @@ function renderRoad(s, stop, forward, T) {
     if (stop && stop.place === p.id) return stopPersona(stop);
     return stopPersona(C.stops.find((x) => x.place === p.id && x.persona)) || "crew";
   };
-  const rk = JSON.stringify([s.beat === "lobby", cur, s.beat === "ride", stop?.id]);
+  const buildOf = buildByPlace();
+  const rk = JSON.stringify([s.beat === "lobby", cur, s.beat === "ride", stop?.id, C.places.map(buildOf)]);
   if (rk !== roadKey) {
     roadKey = rk;
     const teamAt = (p) => C.stops.find((x) => x.place === p.id && x.team)?.team || null;
-    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, teamAt, riding: s.beat === "ride" })}</nav>`;
+    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, teamAt, riding: s.beat === "ride", buildAt: buildOf })}</nav>`;
     $("#foot").classList.toggle("lobby", s.beat === "lobby");
   }
 }
@@ -1540,8 +1518,6 @@ function notesOf(s, stop, step) {
   // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
   if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);
-  // The reveal: the room's outcome in a sentence, to say aloud
-  if (s.beat === "reveal" && movesClock(step) && roomChoice(step)) add(`${roomChoice(step)}: ${optionOf(step, roomChoice(step)).outcome}`);
   if (s.beat === "bridge" && stop) add(stop.bridge?.note);
   return out;
 }

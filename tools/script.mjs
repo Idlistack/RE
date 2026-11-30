@@ -17,7 +17,7 @@ w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen
 w();
 w("**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
 w();
-w(`**Build tracker** (top centre from Question 1 on; phones: one line under the header): “${C.build.title}” · ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted. Fully ticked on the end screens.`);
+w(`**Build steps** (on the route bar, beside their place, from Question 1 on; phones: one line under the header): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
 w();
 w(`**Dashboard** (on the lead motorcycle from the rules on): ${C.dashboard.arrival} · ${C.dashboard.fuel} · ${C.dashboard.hiddenCosts}. ${C.dashboard.mission}. Start: ${clockText(C, 0)} · ${rupeeText(C.trip.baseFuel)} · ${C.dashboard.hiddenCosts}: 0.`);
 w();
@@ -116,11 +116,10 @@ for (const st of C.stops) {
       const qs = C.stops.flatMap((s) => s.steps).filter((x) => x.type === "question");
       w(`**Question ${qs.indexOf(step) + 1} of ${qs.length}: ${step.question}**`);
       w();
-      w("| | Option | Type · why (all four, at the reveal) | Effect | Outcome (presenter's notes) |");
+      w("| | Option | Type | Effect | Outcome |");
       w("|---|---|---|---|---|");
-      step.options.forEach((o) => w(`| ${o.id} | ${o.text} | ${typeName(o.type)} · ${o.why} | ${effectPhrase(C, o)} | ${o.outcome} |`));
+      step.options.forEach((o) => w(`| ${o.id} | ${o.text} | ${typeName(o.type)} | ${effectPhrase(C, o)} | ${o.outcome} |`));
       w();
-      w("At the reveal every answer shows its type and its why; the room's choice stays highlighted with its time and fuel chips.");
       note(step.note);
       w();
     }
@@ -138,13 +137,13 @@ for (const st of C.stops) {
       note(step.note);
       w();
     }
-    if (step.type === "system") {
-      w(`**${step.title}** (one screen). Left, the room's plan: ${C.dashboard.arrival} · ${C.dashboard.fuel} · ${C.dashboard.hiddenCosts} as three big numbers, then one row per build step (${C.build.steps.map((b) => b.label).join(" · ")}) with the room's answer and its type (⚠ for a shortcut). Right, **${C.routes.title}** (worked out by the engine), the room's own line marked “${C.routes.room}”:`);
+    if (step.type === "routes") {
+      w(`**${C.routes.title}** (worked out by the engine), with the room's own line and its arrival, fuel and hidden costs:`);
       w();
       w("| Route | Picks | Arrival | Fuel | Hidden costs |");
       w("|---|---|---|---|---|");
       for (const r of routes(C, buildScreens(C))) w(`| ${r.name} | ${Object.values(r.picks).join(", ")} | ${clockText(C, r.trip.minutes)} | ${rupeeText(r.trip.rupees)} | ${r.trip.planted.length} |`);
-      if (C.routes.foot) w(`\nUnder both: **${C.routes.foot}**`);
+      if (C.routes.foot) w(`\nUnder the routes: **${C.routes.foot}**`);
       w(`\nA route that ends at the same time with the same fuel bill as the room is marked “= ${C.routes.room}” in the key.`);
       note(step.note);
       w();
