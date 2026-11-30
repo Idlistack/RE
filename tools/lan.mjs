@@ -10,7 +10,7 @@
 //   The file is removed when it stops, so nothing else ever picks it up.
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
-import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, rmSync, watch } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -96,4 +96,19 @@ if (SERVER) {
   setInterval(updateLan, 10000);
 }
 start();
-setInterval(health, 5000); // 3 misses in a row (~15 s) restart it
+setInterval(health, 5000);
+// A long-running wrangler dev can stop picking up edits to the Worker (it once kept serving a days-old build):
+// restart the server whenever worker/index.js changes, so the game always runs the code on disk.
+let restartTimer = null;
+try {
+  watch(fileURLToPath(new URL("../worker/index.js", import.meta.url)), () => {
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      if (!child) return;
+      log("worker/index.js changed. Restarting the server.");
+      const c = child;
+      killTree(c, "SIGTERM");
+      setTimeout(() => killTree(c, "SIGKILL"), 5000);
+    }, 1000);
+  });
+} catch {} // 3 misses in a row (~15 s) restart it

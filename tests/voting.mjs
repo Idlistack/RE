@@ -454,6 +454,16 @@ await castAll("q1", majority("A"));
 await until(async () => (await S()).tallies.q1?.n === 8);
 await next(); // to the question screen: same session, same votes, no lock
 const st1 = await S();
+// Real pages, on the question screen: the phone changes A → C and the projector's bars redraw at once
+await phone.click("[data-change]");
+await phone.click('[data-a="C"]');
+const redrawn = await until(async () => {
+  const t = (await S()).tallies.q1;
+  if (t?.n !== 8 || t.counts.C !== 3 || t.counts.A !== 3) return null;
+  const b = await bars();
+  return b.every((x) => x.pct === `${pct(t.counts[x.id] || 0, t.n)}%`) ? b : null;
+}, 3000);
+check("Q1 (phone)", "real phone A → C on the question screen: projector bars redraw (total unchanged)", !!redrawn, JSON.stringify(await bars()));
 check("Q1 (phone)", "situation → question: timer and votes kept, still open", st1.vote.id === sess0 && st1.tallies.q1?.n === 8 && !st1.closed.q1 && (await serverState()).phase === "open");
 await press("l"); // the presenter switches to Host mode (as when the server is lost)
 await until(() => P.evaluate(() => !window.__ride.live.on), 4000);

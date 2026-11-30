@@ -358,7 +358,11 @@ async function send(answer) {
   sending = false;
   changing = false;
   if (state.slot !== slot || state.round !== round) return render(true);
-  if (status === 200 && data.ok) {
+  if (status === 200 && data.ok && data.answer && data.answer !== answer) {
+    // The server kept a different answer (one that ignores changes): say so, never pretend the change went in
+    remember({ v: data.answer });
+    notice = P("sendFailed");
+  } else if (status === 200 && data.ok) {
     remember({ v: data.answer ?? answer });
     announce(P("youreIn"));
     if (navigator.vibrate) navigator.vibrate(40);
