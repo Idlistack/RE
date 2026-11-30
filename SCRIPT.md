@@ -4,7 +4,7 @@ Generated from `public/content/en.json` by `node tools/script.mjs`, in screen or
 
 **Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.
 
-**Build steps** (on the route bar, beside their place, from Question 1 on; phones: one line under the header): Data (Q1, Adilabad) · Delivery (Q2, Adilabad) · Privacy (Q3, Nagpur) · System (Q4, Jhansi). The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.
+**Build steps** (on the route bar, under their place): Data (Q1, Adilabad) · Delivery (Q2, Adilabad) · Privacy (Q3, Nagpur) · System (Q4, Jhansi). The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.
 
 **Dashboard** (on the lead motorcycle from the rules on): Arrival · Fuel · Hidden costs. Reach Delhi by 6:00 PM. Start: 6:00 PM · ₹2,000 · Hidden costs: 0.
 

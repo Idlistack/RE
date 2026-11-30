@@ -155,8 +155,8 @@ const bars = (p = P) => p.evaluate(() => [...document.querySelectorAll(".layer:n
 const domText = (sel, p = P) => p.evaluate((sel) => [...document.querySelectorAll(`.layer:not(.leaving) ${sel}`)].map((e) => e.textContent.trim()).join(" | "), sel);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 /** The build steps on the route bar: "done" / "now" / "todo", with "!" for a shortcut. */
-const trackerNow = (p = P) => p.evaluate(() => [...document.querySelectorAll("#route .bsteps li")].map((li) => (li.classList.contains("done") ? "done" : li.classList.contains("now") ? "now" : "todo") + (li.classList.contains("cut") ? "!" : "")).join(" "));
-const trackerWant = (k, choices) => QS.map((q, j) => (j <= k ? "done" + (opt(q, choices[q.id]).type === "shortcut" ? "!" : "") : j === k + 1 ? "now" : "todo")).join(" ");
+const trackerNow = (p = P) => p.evaluate(() => [...document.querySelectorAll("#route .rs")].map((el) => (el.classList.contains("done") ? "done" : "todo") + (el.querySelector(".bi.cut") ? "!" : "")).join(" "));
+const trackerWant = (k, choices) => QS.map((q, j) => (j <= k ? "done" + (opt(q, choices[q.id]).type === "shortcut" ? "!" : "") : "todo")).join(" ");
 /** Votes so that `win` gets 3, the next letter 2, the next 1, the last 0 (phones 0–5). */
 const majority = (win) => {
   const k = L.indexOf(win);
@@ -412,8 +412,8 @@ for (const [name, choices] of RUNS) {
       const line = await domText(".br-choice");
       const want = step.type === "question" ? st.bridge.byChoice?.[W] || "" : "";
       const tk = await trackerNow();
-      const tkWant = k < 0 ? "" : trackerWant(k, choices);
-      check(name, `${st.id} Takeaway + Lead: takeaway, the line for ${step.type === "question" ? W : "the guess"}, Next; tracker ${tkWant || "hidden"}`, (await domText(".br-text")) === st.bridge.takeaway && line === want && (await domText(".br-next p")).endsWith(st.bridge.next) && tk === tkWant, `"${line}" tracker "${tk}"`);
+      const tkWant = trackerWant(k, choices);
+      check(name, `${st.id} Takeaway + Lead: takeaway, the line for ${step.type === "question" ? W : "the guess"}, Next; steps ${tkWant}`, (await domText(".br-text")) === st.bridge.takeaway && line === want && (await domText(".br-next p")).endsWith(st.bridge.next) && tk === tkWant, `"${line}" tracker "${tk}"`);
     }
   }
   check(name, "every step decided by its majority (source votes)", ok, why);

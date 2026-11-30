@@ -18,10 +18,9 @@ room's pick on the screen) and keeps its place. When the Worker answers again, t
 ## The route (v6)
 
 The ride is the team building an early-warning system; each question is one build decision: **Data** (Q1) ·
-**Delivery** (Q2) · **Privacy** (Q3) · **System** (Q4). From Question 1 on, the route bar at the bottom shows each
-step beside its place (Adilabad: Data, Delivery · Nagpur: Privacy · Jhansi: System; Red Hat Mono): the current step
-highlighted, a done step ✓, or ⚠ when the room took the shortcut, upcoming steps muted. Phones show the same in one
-line under their header.
+**Delivery** (Q2) · **Privacy** (Q3) · **System** (Q4). The route bar at the bottom shows each place as a two-line
+node, the place and under it its steps (Adilabad: Data · Delivery, Nagpur: Privacy, Jhansi: System; Red Hat Mono),
+each with ✓ done or ! shortcut in front; the current place is one filled pill in its rider's colour.
 
 Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
 the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square

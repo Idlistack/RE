@@ -17,7 +17,7 @@ w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen
 w();
 w("**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
 w();
-w(`**Build steps** (on the route bar, beside their place, from Question 1 on; phones: one line under the header): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
+w(`**Build steps** (on the route bar, under their place): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
 w();
 w(`**Dashboard** (on the lead motorcycle from the rules on): ${C.dashboard.arrival} · ${C.dashboard.fuel} · ${C.dashboard.hiddenCosts}. ${C.dashboard.mission}. Start: ${clockText(C, 0)} · ${rupeeText(C.trip.baseFuel)} · ${C.dashboard.hiddenCosts}: 0.`);
 w();

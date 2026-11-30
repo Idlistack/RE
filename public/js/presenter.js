@@ -1219,8 +1219,7 @@ function renderRoad(s, stop, forward, T) {
   const rk = JSON.stringify([s.beat === "lobby", cur, s.beat === "ride", stop?.id, C.places.map(buildOf)]);
   if (rk !== roadKey) {
     roadKey = rk;
-    const teamAt = (p) => C.stops.find((x) => x.place === p.id && x.team)?.team || null;
-    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, teamAt, riding: s.beat === "ride", buildAt: buildOf })}</nav>`;
+    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, riding: s.beat === "ride", buildAt: buildOf })}</nav>`;
     $("#foot").classList.toggle("lobby", s.beat === "lobby");
   }
 }

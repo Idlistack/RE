@@ -224,16 +224,7 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .xsheet.mini th, .xsheet.mini td { padding: 2px 4px; }
 .xsheet.mini .xs-bar { gap: 6px; padding: 4px 6px; }
 
-/* v6 · the build steps in one line under the header; Takeaway + Lead */
-.v-head { flex-wrap: wrap; row-gap: 6px; }
-.v-build { flex-basis: 100%; display: flex; align-items: center; gap: 6px; font: 500 12px/16px var(--f-mono); color: var(--l-on-surface-variant); white-space: nowrap; overflow: hidden; }
-.v-build[hidden] { display: none; }
-.v-build span { display: inline-flex; align-items: center; gap: 3px; opacity: .6; }
-.v-build span.done { opacity: 1; }
-.v-build span.now { opacity: 1; font-weight: 700; color: var(--l-on-surface); }
-.v-build .ic { font-size: 13px; color: #15803D; }
-.v-build .warn-ic { font-size: 13px; }
-.v-build i { font-style: normal; opacity: .5; }
+/* v6 · Takeaway + Lead */
 .v-bridge { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md) var(--g-lg); border-radius: var(--r-lg); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
 .v-bridge .v-kicker { margin: 0; text-align: left; }
 .v-choice { padding-left: var(--g-md); border-left: 4px solid var(--pc); }

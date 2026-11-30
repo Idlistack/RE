@@ -945,14 +945,22 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .cc-line { font-size: 24px; line-height: 32px; }
 
 /* ================================================================ v6 · building an early-warning system */
-/* The build steps on the route bar, beside their place: ✓ done (⚠ for a shortcut), the current one highlighted,
-   upcoming ones muted. Small and quiet (Red Hat Mono). */
-.bsteps { display: inline-flex; align-items: center; gap: 4px; margin-left: -6px; }
-.bsteps li { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--r-full); font: 500 13px/18px var(--f-mono); color: var(--d-on-surface-variant); opacity: .6; border: 1px solid transparent; white-space: nowrap; }
-.bsteps li.done { opacity: 1; color: var(--d-on-surface); }
-.bsteps li.now { opacity: 1; color: #fff6e6; border-color: rgb(255 246 230 / .45); background: rgb(255 246 230 / .08); }
-.bsteps .bt-ic { font-size: 13px; }
-.bsteps svg.bt-ic { color: #4ADE80; }
+/* The route bar: five two-line nodes (place; its build steps in Red Hat Mono), evenly spaced with equal connectors,
+   all the same height so nothing shifts as the highlight moves; the current one is a filled pill in its rider's colour */
+#foot { padding-top: 8px; padding-bottom: 8px; }
+#route { flex: 1; }
+#route .stops { flex: 1; display: flex; align-items: center; gap: 0; }
+.rnode { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 22px; color: var(--d-on-surface-variant); white-space: nowrap; opacity: .7; }
+.rnode.done { color: var(--crew-bright); opacity: 1; }
+.rnode.now { background: var(--pc); color: var(--pc-on); opacity: 1; }
+.rn-name { font: 600 14px/20px var(--f-ui); }
+.rn-steps { display: flex; align-items: center; gap: 5px; min-height: 16px; font: 500 12px/16px var(--f-mono); opacity: .85; }
+.rs { display: inline-flex; align-items: center; gap: 4px; }
+.rs-dot { opacity: .6; }
+.bi { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; font: 800 8px/1 var(--f-ui); font-style: normal; color: #161310; }
+.bi.ok { background: #4ADE80; }
+.bi.cut { background: #F59E0B; }
+.rlink { flex: 1 1 0; height: 1px; margin: 0 8px; background: var(--d-outline); }
 .st-lead.tie-note { color: var(--lakshmi-bright); }
 
 /* Takeaway + Lead: one card, two columns about half each, top-aligned, a thin divider; the takeaway (Playfair) is the

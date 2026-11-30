@@ -4,7 +4,7 @@
  * During a persona's stop the header pill opens their situation card (a bottom sheet).
  * Real buttons, a polite live region, large tap targets, safe-area padding.
  */
-import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf, buildAt, nextPeople } from "./route.js";
+import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf, nextPeople } from "./route.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, questionOf, clock, warn, teamPill, sheetHTML } from "./ui.js";
 import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt } from "./engine.js";
@@ -123,17 +123,7 @@ function chrome(s, stop) {
   if (place) lastKm = place.km;
   $("#km").textContent = P("progress", { km: lastKm.toLocaleString("en-IN"), total: C.places[C.places.length - 1].km.toLocaleString("en-IN") });
   if (!sit && sheetOpen) closeSheet();
-  buildLine(s);
   side();
-}
-/** The build tracker in one line under the header (from Question 1 on): ✓ done, ⚠ a shortcut, the current step bold. */
-function buildLine(s) {
-  const el = $("#build");
-  if (!el) return;
-  const B = s ? buildAt(C, SCREENS, s.i, choiceOf, (id, o) => optionOf(stepOf(C, SCREENS.find((x) => x.step === id)), o)?.type) : null;
-  el.hidden = !B;
-  el.innerHTML = B ? B.map((b) => `<span class="${b.state}${b.shortcut ? " cut" : ""}">${b.state === "done" ? (b.shortcut ? warn() : icon("check")) : ""}${esc(b.label)}</span>`).join(`<i aria-hidden="true">·</i>`) : "";
-  if (B) el.setAttribute("aria-label", C.build.title);
 }
 /** Right of the header: the vote clock while voting is open; otherwise the connection state. Nothing before the
  *  first answer from the server (the card says "Connecting…" then). */
