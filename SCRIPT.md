@@ -68,9 +68,9 @@ _Presenter note (not on screen): Click the website (or press →) to bring it up
 - A. A bird photographer who knows some coding
 - B. A freelance designer
 - C. A small web development team
-- D. A financial guy ← the answer
+- D. A Finance Guy ← the answer
 
-Reveal: **A financial guy.**
+Reveal: **A Financial Guy with AI.**
 _Presenter note (not on screen): A quick guess, not one of the four questions. Lock it, then reveal who built it._
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):

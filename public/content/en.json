@@ -363,11 +363,11 @@
             },
             {
               "id": "D",
-              "text": "A financial guy"
+              "text": "A Finance Guy"
             }
           ],
           "answer": "D",
-          "revealNote": "A financial guy.",
+          "revealNote": "A Financial Guy with AI.",
           "note": "A quick guess, not one of the four questions. Lock it, then reveal who built it."
         }
       ],
