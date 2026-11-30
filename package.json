@@ -5,6 +5,7 @@
   "description": "The Ride: Bengaluru to Travancore Palace, a live audience game",
   "type": "module",
   "scripts": {
+    "start": "node tools/lan.mjs --server",
     "host": "node tools/serve.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

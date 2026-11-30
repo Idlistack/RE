@@ -378,41 +378,87 @@ async function poll() {
     if (!wsOpen) setConn(false, "reconnecting");
   }
 }
+// The socket to the page's own origin (wss:// on https, ws:// on http). A dropped or silently dead socket (a phone
+// that slept, a Wi-Fi to mobile-data switch, a proxy timeout) is replaced: polling fills the gap, and the phone lands
+// on the current step with its vote (the server keeps one vote per phone per step; this phone remembers its own).
+let lastHeard = 0;
+let retryTimer = null;
+function reconnectSoon(ms) {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(connect, ms);
+}
+function dropSocket() {
+  if (!ws) return;
+  const old = ws;
+  ws = null;
+  wsOpen = false;
+  old.onopen = old.onmessage = old.onclose = old.onerror = null;
+  try { old.close(); } catch {}
+}
 function connect() {
+  clearTimeout(retryTimer);
+  if (ws && ws.readyState <= 1) return;
+  dropSocket();
+  let sock;
   try {
-    ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws?role=voter`);
+    sock = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws?role=voter`);
   } catch {
-    return setTimeout(connect, backoff);
+    return reconnectSoon(backoff);
   }
-  ws.onopen = () => {
+  ws = sock;
+  sock.onopen = () => {
     wsOpen = true;
+    lastHeard = Date.now();
     backoff = 1500;
     setConn(true, "connected");
   };
-  ws.onmessage = (ev) => {
+  sock.onmessage = (ev) => {
+    lastHeard = Date.now();
     if (ev.data === "pong") return;
     try {
       const m = JSON.parse(ev.data);
       if (m.type === "state") applyState(m.state);
     } catch {}
   };
-  ws.onclose = () => {
+  sock.onclose = () => {
+    if (ws !== sock) return;
+    ws = null;
     wsOpen = false;
     setConn(false, "reconnecting");
     poll();
-    setTimeout(connect, backoff + Math.random() * 1000); // jitter so a full room doesn't reconnect in lock-step
+    reconnectSoon(backoff + Math.random() * 1000); // jitter so a full room doesn't reconnect in lock-step
     backoff = Math.min(backoff * 1.6, 6000);
   };
 }
-setInterval(() => ws && ws.readyState === 1 && ws.send("ping"), 25000);
+// Ping every 10 s (keeps proxies from closing an idle socket); nothing heard for 25 s means the socket is dead
+setInterval(() => {
+  if (!ws || ws.readyState !== 1) return;
+  if (Date.now() - lastHeard > 25000) {
+    dropSocket();
+    setConn(false, "reconnecting");
+    poll();
+    return reconnectSoon(200);
+  }
+  try { ws.send("ping"); } catch {}
+}, 10000);
 setInterval(() => C && side(), 250);
 setInterval(() => !wsOpen && poll(), 4000 + Math.random() * 1500);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    poll();
-    if (!ws || ws.readyState > 1) connect();
+function wake() {
+  if (!C) return;
+  poll();
+  if (!ws || ws.readyState > 1 || Date.now() - lastHeard > 20000) {
+    dropSocket();
+    connect();
   }
+}
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());
+// A network change (Wi-Fi to mobile data, back from offline) leaves the old socket dead: start a fresh one
+addEventListener("online", () => {
+  dropSocket();
+  wake();
 });
+addEventListener("offline", () => setConn(false, "reconnecting"));
+addEventListener("pageshow", (e) => e.persisted && wake());
 
 (async function init() {
   try {

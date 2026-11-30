@@ -59,7 +59,8 @@ grade, darker when the room is running late, far/near layers with parallax.
 ## Office Wi-Fi (no Cloudflare account needed)
 
 `npm run lan` keeps the Live server up on port 8787 for everyone on the same Wi-Fi: it restarts the server if it
-stops or hangs, and writes the laptop's current address to `public/lan.json`, which the projector's QR code follows.
+stops or hangs, and writes the laptop's current address to `public/lan.json`, which the projector's QR code follows
+(only while `npm run lan` runs, and only for a projector on the same port; the file is removed when it stops).
 Open the projector at **http://localhost:8787/** on the laptop; phones scan the QR code. On this laptop it runs as a
 user service (`systemctl --user status|restart|stop the-ride`, logs: `journalctl --user -u the-ride -f`).
 
@@ -73,11 +74,41 @@ npm run deploy                        # prints https://the-ride.<your-subdomain>
 ```
 
 Open that `https://…` address on the projector. The QR code and short URL use the address the
-projector was opened from. To pin a different public address (for example a custom domain), set
-`config.publicUrl` in `public/content/en.json` and redeploy. If the projector is opened from a local
+projector was opened from (`location.origin` + `/v`). If the projector is opened from a local
 address, the dock warns that phones can't reach it.
 
-**Offline Host mode only:** `npm run host` (no Worker needed), then open the printed address.
+### On your own server (e.g. behind a domain)
+
+```bash
+npm install
+PORT=8787 PRESENTER_KEY=some-long-random-string npm start    # listens on 0.0.0.0:$PORT
+```
+
+| Env var | Default | What it does |
+|---|---|---|
+| `PORT` | `8787` | The port the Live server listens on (all interfaces, `0.0.0.0`). |
+| `PRESENTER_KEY` | unset | When set, only the projector opened at `https://<domain>/?key=<key>` can run the ride (next, voting, reset); the server rejects control without it. The key is kept in that browser and removed from the address bar. Unset: nothing changes. |
+| `ADMIN_PIN` | from `.dev.vars` | The presenter PIN, asked once on the projector. Optional when `PRESENTER_KEY` is set (with both set, both are needed). |
+
+The client uses no fixed host or port: pages, API calls and the WebSocket all go to the origin the page was loaded
+from (`wss://` on https, `ws://` on http), and phones join at that origin + `/v`. Phones that drop reconnect by
+themselves and land on the current step with their vote kept.
+
+Behind nginx, pass the WebSocket upgrade through (`/api/ws`) and keep idle sockets open:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8787;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 3600s;
+}
+```
+
+**Offline Host mode only:** `npm run host` (no Worker needed; listens on `0.0.0.0`, `PORT` or 4321), then open the printed address.
 
 ## 2. Running the session
 
@@ -117,9 +148,6 @@ line on the next click), `dash`, `night` (rows of cases matched against the room
 `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
-`config.publicUrl` (optional): the public HTTPS address for the QR code (otherwise the address the projector was
-opened from).
-
 `config.insightOut.qrUrl` (optional, empty by default): when set, a small QR card ("Insight Out · Fill the form", the
 "Join the ride" card's style) appears beside the Insight Out line after Question 3 and beside the sign-off, and the
 phones get a tappable link at the same two moments. Empty: nothing shows.
@@ -143,6 +171,7 @@ public/
 design/stitch/          the Google Stitch export (visual source of truth; reference only)
 worker/index.js         Cloudflare Worker + Durable Object (no personal data)
 tools/serve.mjs         offline Host-mode server
+tools/lan.mjs           Live server supervisor: npm run lan (office Wi-Fi) and npm start (a server)
 tests/shots.mjs  tests/run.mjs  tests/fallback.mjs
 ```
 

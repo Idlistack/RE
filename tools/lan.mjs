@@ -1,17 +1,23 @@
-// The Ride on the office Wi-Fi: keeps the Live server up and the join link pointed at this laptop.
-//   node tools/lan.mjs            (or: npm run lan)
-// - Runs `wrangler dev` on every network interface (port 8787 by default, PORT to change it).
-// - Restarts it if it exits, or if it stops answering /api/state for ~45 s (a stuck server).
-// - Every 10 s, finds this laptop's current Wi-Fi/Ethernet address and writes public/lan.json. The projector reads
-//   it and puts that address in the QR code, so the join link stays right when the Wi-Fi hands out a new address.
-// Open the projector at http://localhost:8787/ on this laptop: that address never changes.
+// The Ride's Live server, kept up: on the office Wi-Fi (npm run lan) or on a public server (npm start).
+//   node tools/lan.mjs            (or: npm run lan)    office Wi-Fi: also keeps the join link pointed at this laptop
+//   node tools/lan.mjs --server   (or: npm start)      a server behind a domain / reverse proxy: no lan.json
+// - Runs `wrangler dev` on every network interface (0.0.0.0), port 8787 by default (PORT to change it).
+// - Passes ADMIN_PIN and PRESENTER_KEY from the environment to the Worker when they are set (else .dev.vars applies).
+// - Restarts it if it exits, or if it stops answering /api/state for ~15 s (a stuck or crashed server).
+// - npm run lan only: every 10 s, finds this laptop's current Wi-Fi/Ethernet address and writes public/lan.json. The
+//   projector reads it and puts that address in the QR code, so the join link stays right when the Wi-Fi hands out
+//   a new address. Open the projector at http://localhost:8787/ on this laptop: that address never changes.
+//   The file is removed when it stops, so nothing else ever picks it up.
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
+const SERVER = process.argv.includes("--server");
+// Secrets from the environment, handed to the Worker (wrangler dev's --var); unset ones fall back to .dev.vars
+const VARS = ["ADMIN_PIN", "PRESENTER_KEY"].filter((k) => process.env[k]).flatMap((k) => ["--var", `${k}:${process.env[k]}`]);
 const LAN_FILE = new URL("../public/lan.json", import.meta.url);
 const log = (...a) => console.log(new Date().toLocaleTimeString(), ...a);
 
@@ -40,12 +46,23 @@ function updateLan() {
 
 let child = null;
 let fails = 0;
+let startedAt = 0;
+/** Signal the server's whole process group (npx → wrangler → workerd). */
+function killTree(c, sig) {
+  if (!c?.pid) return;
+  try { process.kill(-c.pid, sig); } catch {}
+}
 let stopping = false;
 function start() {
   log(`Starting the Live server on port ${PORT}…`);
-  child = spawn("npx", ["wrangler", "dev", "--ip", "0.0.0.0", "--port", String(PORT)], { cwd: root, stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, CI: "1" } });
+  // Its own process group, so a restart stops wrangler and workerd too (killing only npx left them holding the port)
+  child = spawn("npx", ["wrangler", "dev", "--ip", "0.0.0.0", "--port", String(PORT), ...VARS], { cwd: root, stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, CI: "1" }, detached: true });
   fails = 0;
+  startedAt = Date.now();
+  const me = child;
   child.on("exit", (code) => {
+    killTree(me, "SIGTERM"); // anything left of it (wrangler, workerd) must not keep the port
+    setTimeout(() => killTree(me, "SIGKILL"), 2000);
     child = null;
     if (stopping) return;
     log(`The server stopped (code ${code}). Restarting in 3 s.`);
@@ -53,7 +70,7 @@ function start() {
   });
 }
 async function health() {
-  if (!child) return;
+  if (!child || Date.now() - startedAt < 20000) return; // still booting
   try {
     const r = await fetch(`http://127.0.0.1:${PORT}/api/state`, { signal: AbortSignal.timeout(5000) });
     fails = r.ok ? 0 : fails + 1;
@@ -63,13 +80,20 @@ async function health() {
   if (fails >= 3) {
     log("The server isn't answering. Restarting it.");
     fails = 0;
-    child.kill("SIGTERM");
-    setTimeout(() => child?.kill("SIGKILL"), 5000);
+    const c = child;
+    killTree(c, "SIGTERM");
+    setTimeout(() => killTree(c, "SIGKILL"), 5000);
   }
 }
-for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { stopping = true; child?.kill("SIGTERM"); setTimeout(() => process.exit(0), 1500); });
+const removeLan = () => { if (!SERVER) try { rmSync(LAN_FILE, { force: true }); } catch {} };
+for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { stopping = true; removeLan(); killTree(child, "SIGTERM"); setTimeout(() => process.exit(0), 1500); });
 
-updateLan();
+if (SERVER) {
+  log(`Server mode: listening on 0.0.0.0:${PORT}. Phones join at whatever address serves the projector, + /v.`);
+  if (process.env.PRESENTER_KEY) log("PRESENTER_KEY is set: open the projector at /?key=<your key>.");
+} else {
+  updateLan();
+  setInterval(updateLan, 10000);
+}
 start();
-setInterval(updateLan, 10000);
-setTimeout(() => setInterval(health, 15000), 30000); // give it time to boot first
+setInterval(health, 5000); // 3 misses in a row (~15 s) restart it

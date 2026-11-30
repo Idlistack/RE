@@ -109,16 +109,19 @@ export class Game {
   async fetch(request) {
     const url = new URL(request.url);
     const path = url.pathname;
+    // The presenter's feed (live tallies at every beat) needs the presenter key when the server has one
+    const wantsPresenter = url.searchParams.get("role") === "presenter";
+    if (wantsPresenter && !this.keyOk(url.searchParams.get("key"))) return json({ error: "presenter key required" }, 403);
     if (path === "/api/ws") {
-      if (request.headers.get("Upgrade") !== "websocket") return json({ error: "expected websocket" }, 426);
-      const role = url.searchParams.get("role") === "presenter" ? "presenter" : "voter";
+      if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return json({ error: "expected websocket" }, 426);
+      const role = wantsPresenter ? "presenter" : "voter";
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1], [role]);
       pair[1].send(JSON.stringify({ type: "state", state: this.publicState(role === "presenter") }));
       if (role === "voter") this.scheduleBroadcast(false); // the presenter's "riders joined" count
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
-    if (path === "/api/state" && request.method === "GET") return json(this.publicState(url.searchParams.get("role") === "presenter"));
+    if (path === "/api/state" && request.method === "GET") return json(this.publicState(wantsPresenter));
     if (request.method === "POST" && ["/api/vote", "/api/admin"].includes(path)) {
       let body;
       try {
@@ -130,6 +133,16 @@ export class Game {
       return json(...(await this.admin(body)));
     }
     return json({ error: "not found" }, 404);
+  }
+
+  /** PRESENTER_KEY (optional): when the server has one, only the projector opened at /?key=… may run the ride. */
+  keyOk(given) {
+    const key = String(this.env.PRESENTER_KEY || "");
+    if (!key) return true;
+    const g = String(given ?? "");
+    let diff = g.length ^ key.length;
+    for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ g.charCodeAt(i % (g.length || 1));
+    return diff === 0;
   }
 
   validVoter(v) {
@@ -154,9 +167,12 @@ export class Game {
   }
 
   async admin(body) {
+    // Control (next, voting, reset) only from the presenter: the presenter key when the server has one, and the PIN
+    // when it has one. With neither configured, nobody can run the ride.
+    if (!this.keyOk(body?.key)) return [{ error: "presenter key required" }, 403];
     const pin = String(this.env.ADMIN_PIN || "");
-    if (!pin) return [{ error: "ADMIN_PIN is not configured on the server" }, 500];
-    if (!body || String(body.pin) !== pin) return [{ error: "wrong PIN" }, 401];
+    if (!pin && !this.env.PRESENTER_KEY) return [{ error: "ADMIN_PIN is not configured on the server" }, 500];
+    if (pin && (!body || String(body.pin) !== pin)) return [{ error: "wrong PIN" }, 401];
     const s = this.state;
     switch (body.action) {
       case "check":

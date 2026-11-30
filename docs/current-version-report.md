@@ -32,7 +32,7 @@ A read-only audit of what exists today on the projector, the phones and the pres
 | View | URL | Notes |
 |---|---|---|
 | Projector | `/` (`public/index.html`) | Add `?mode=host` to start in Host mode. On the office Wi-Fi it's opened at `http://localhost:8787/`. |
-| Phones | `/v` (the Worker serves `/vote` → `public/vote.html`) | The QR code points to `config.publicUrl` + `/v` if that's set. If it isn't, and the projector is on a local address, it uses the `url` in `public/lan.json`; otherwise it uses `location.origin`. |
+| Phones | `/v` (the Worker serves `/vote` → `public/vote.html`) | The QR code points to `location.origin` + `/v` (the address the projector was loaded from). Only under `npm run lan`, when `public/lan.json` names the projector's own port, it uses that file's `url` instead. |
 | Moderator | **No separate page.** The presenter's controls are a dock *on the projector itself* (bottom right). It appears when the mouse moves, and hides itself and the cursor after 3 s (6 s while a toast is showing). The comments in `route.js`/`engine.js` still say "moderator view", and the Worker still has moderator-era actions (`words`, `word`, `addWord`, `timer`) that v4 doesn't use. |
 
 API (`worker/index.js`, one Durable Object `Game` named "main"): `GET /api/state`, `WS /api/ws?role=presenter|voter`, `POST /api/vote`, `POST /api/word`, `POST /api/admin` (PIN; actions `check`, `reset`, `set`, `timer`, `words`, `word`, `addWord`).
@@ -55,7 +55,7 @@ All text is in **`public/content/en.json`** (815 lines). Any value that starts w
 | Key | Fields |
 |---|---|
 | `title` | "The Ride" |
-| `config` | `publicUrl` (""), `voteSeconds` 30, `thinkSeconds` 15, `extendSeconds` 15, `rideMs` 3000, `lowTurnout` 0.3, `backdrops` {scene → image base path} |
+| `config` | `voteSeconds` 30, `thinkSeconds` 15, `extendSeconds` 15, `rideMs` 3000, `lowTurnout` 0.3, `backdrops` {scene → image base path} |
 | `trip` | `idealArrival` "18:00", `baseFuel` 2000, `note` (presenter only) |
 | `ui` | Every UI string: labels, `phone.*` strings, `types.*`, `minutes.*`, `long.*` and so on |
 | `lobby` | `title`, `line`, `button`, `phone`, `hostLine` |
@@ -667,4 +667,4 @@ The moderator UI is **the dock on the projector**. There's no separate page. Scr
 1–3. `crew.facts[0..2]`: "PLACEHOLDER: first/second/third fact about Tech4Good Community" (the fact screens are skipped).
 4–6. `stops[bengaluru].steps[look].sites[hakki]`: `builtBy`, `took`, `cost` (so the back of the website card shows no facts).
 7. `stops[nagpur].steps[insight].link`: "PLACEHOLDER: Insight Out link" (no QR, and no phone link button).
-Also empty: `config.publicUrl` (the QR falls back to `lan.json` or the page origin).
+The QR uses the page origin (or `lan.json` under `npm run lan`).

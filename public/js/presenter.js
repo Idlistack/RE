@@ -13,6 +13,24 @@ import { pill, personaIcon, stopPersona, bike, milestone, route, optionCard, qr,
 const $ = (s) => document.querySelector(s);
 const STORE = "ride.state.v13";
 const PIN_KEY = "ride.pin";
+const PRESENTER_KEY = "ride.key";
+// The presenter key (PRESENTER_KEY on the server): the projector is opened once at /?key=…; the key is kept in this
+// browser and taken out of the address bar so the room never sees it. Without a key on the server it is ignored.
+const presenterKey = (() => {
+  const q = new URLSearchParams(location.search);
+  let k = q.get("key");
+  try {
+    if (k) localStorage.setItem(PRESENTER_KEY, k);
+    else k = localStorage.getItem(PRESENTER_KEY);
+  } catch {}
+  if (q.has("key")) {
+    q.delete("key");
+    const rest = q.toString();
+    history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+  }
+  return k || "";
+})();
+const keyQuery = () => (presenterKey ? `&key=${encodeURIComponent(presenterKey)}` : "");
 const MUTE_KEY = "ride.muted";
 const FIRE_MS = 2600;
 const LOST_AFTER_MS = 5000;
@@ -33,24 +51,27 @@ const cfg = (k, d) => C?.config?.[k] ?? d;
 const scr = (i = S.i) => SCREENS[i];
 const tallyOf = (slot) => S.tallies[slot] || { n: 0, counts: {} };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // only this machine; a LAN address works for phones on the same Wi-Fi
-// On the office Wi-Fi (npm run lan), public/lan.json holds this laptop's current address: the QR code follows it,
-// so the projector can stay on http://localhost:8787 while phones get the address that works today.
+const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // only to warn that phones can't reach this machine's loopback name
+// Phones join at the origin this page was loaded from (any host, port or domain). The one exception is the office
+// Wi-Fi (npm run lan): it writes public/lan.json with this laptop's current Wi-Fi address, so the projector can stay
+// on its loopback address while the QR code carries one phones can reach. lan.json counts only when it names the
+// port this page came from, so a stale file never redirects a server on another port or behind a proxy.
 let lanUrl = "";
-const onLocalNet = (h) => /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|.*\.local$)/.test(h);
-const voteUrl = () => (filled(cfg("publicUrl", "")) ? cfg("publicUrl", "").replace(/\/+$/, "") : lanUrl || location.origin) + "/v";
+const voteUrl = () => (lanUrl || location.origin) + "/v";
 async function loadLan() {
-  if (!onLocalNet(location.hostname)) return;
+  let url = "";
   try {
-    const j = await (await fetch("lan.json", { cache: "no-store" })).json();
-    if (j?.url && j.url !== lanUrl) {
-      lanUrl = j.url;
-      if (S) {
-        cardKey = hudHTML = "";
-        render();
-      }
-    }
+    const r = await fetch("lan.json", { cache: "no-store" });
+    const j = r.ok ? await r.json() : null;
+    if (j?.url && String(j.port) === location.port) url = String(j.url).replace(/\/+$/, "");
   } catch {}
+  if (url !== lanUrl) {
+    lanUrl = url;
+    if (S) {
+      cardKey = hudHTML = "";
+      render();
+    }
+  }
 }
 const shortUrl = () => voteUrl().replace(/^https?:\/\//, "");
 
@@ -1600,13 +1621,13 @@ async function fetchT(url, opts = {}, ms = 8000) {
 async function adminCall(body, pin) {
   let p = pin;
   if (p == null) try { p = localStorage.getItem(PIN_KEY); } catch {}
-  const r = await fetchT(`${location.origin}/api/admin`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, pin: p }) });
+  const r = await fetchT("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, pin: p, key: presenterKey }) });
   let data = null;
   try { data = await r.json(); } catch {}
   return { ok: r.ok, status: r.status, data };
 }
 async function serverUp(ms) {
-  const r = await fetchT(`${location.origin}/api/state`, {}, ms);
+  const r = await fetchT("/api/state", {}, ms);
   if (!r.ok) return false;
   const st = await r.json().catch(() => null);
   if (st?.hostOnly) live.hostOnly = true;
@@ -1620,21 +1641,23 @@ async function enableLive(silent) {
   let pin = null;
   try { pin = localStorage.getItem(PIN_KEY); } catch {}
   let error = "";
-  for (let k = 0; k < 5; k++) {
-    if (!pin) {
+  for (let k = 0; k < 6; k++) {
+    // The first try goes without asking: the server may need only the presenter key (or the PIN is saved)
+    if (pin === null && k > 0) {
       pin = await modal({ title: "Go live", text: "Enter the presenter PIN.", input: true, ok: "Go live", error });
       if (pin === null) return fallbackToHost(null);
     }
     let r;
-    try { r = await adminCall({ action: "check" }, pin); } catch { return fallbackToHost("Can't reach the live server. Staying in Host mode."); }
+    try { r = await adminCall({ action: "check" }, pin ?? ""); } catch { return fallbackToHost("Can't reach the live server. Staying in Host mode."); }
+    if (r.status === 403) return fallbackToHost(presenterKey ? "The server didn't accept this projector's key. Open the projector at /?key=… with the right key." : "This server takes control only from the presenter's link: open the projector at /?key=….");
     if (r.status === 401) {
+      if (pin) error = "That PIN didn't match. Try again.";
       pin = null;
-      error = "That PIN didn't match. Try again.";
       try { localStorage.removeItem(PIN_KEY); } catch {}
       continue;
     }
     if (!r.ok) return fallbackToHost("The live server isn't ready. Staying in Host mode.");
-    try { localStorage.setItem(PIN_KEY, pin); } catch {}
+    try { localStorage.setItem(PIN_KEY, pin ?? ""); } catch {}
     if (S.round && S.round !== r.data.state.round) {
       S.tallies = {};
       S.closed = {};
@@ -1701,7 +1724,7 @@ document.addEventListener("visibilitychange", () => {
 function connectWS() {
   if (!live.on) return;
   try {
-    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws?role=presenter`);
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws?role=presenter${keyQuery()}`);
     live.ws = ws;
     ws.onopen = () => {
       live.wsOpen = true;
@@ -1731,7 +1754,7 @@ function startPolling() {
   live.pollTimer = setInterval(async () => {
     if (!live.on || live.wsOpen) return;
     try {
-      const r = await fetchT(`${location.origin}/api/state?role=presenter`, {}, 2500);
+      const r = await fetchT(`/api/state?role=presenter${keyQuery()}`, {}, 2500);
       if (!r.ok) return;
       live.lastOk = Date.now();
       applyServerState(await r.json());
@@ -1775,7 +1798,7 @@ function syncServer() {
     if (!live.on) return;
     try {
       const r = await adminCall({ action: "set", slot: want.slot, phase: want.phase, seq: want.seq, vote, pick: want.pick, tie: want.tie, choices: want.choices });
-      if (r.status === 401) return fallbackToHost("The server didn't accept the PIN. Staying in Host mode.");
+      if (r.status === 401 || r.status === 403) return fallbackToHost(r.status === 403 ? "The server didn't accept this projector's key. Staying in Host mode." : "The server didn't accept the PIN. Staying in Host mode.");
       if (!r.ok) throw new Error(r.status);
       live.lastOk = Date.now();
       applyServerState(r.data.state);

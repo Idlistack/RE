@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("../public", import.meta.url)));
 const firstPort = Number(process.argv[2] || process.env.PORT || 4321);
+const HOST = process.env.HOST || "0.0.0.0"; // every network interface
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -47,7 +48,7 @@ let port = firstPort;
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE" && port < firstPort + 20) {
     console.log(`  Port ${port} is busy, trying ${port + 1}…`);
-    server.listen(++port);
+    server.listen(++port, HOST);
   } else {
     console.error(err.message);
     process.exit(1);
@@ -56,4 +57,4 @@ server.on("error", (err) => {
 server.on("listening", () => {
   console.log(`\n  The Ride (Host Mode) → http://localhost:${port}\n  Press F in the browser for fullscreen. Ctrl+C to stop.\n`);
 });
-server.listen(port);
+server.listen(port, HOST);
