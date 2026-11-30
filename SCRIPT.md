@@ -74,9 +74,11 @@ _Presenter note (not on screen): A quick guess, not one of the four questions. L
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
 - TAKEAWAY: **Anyone can build now.**
 - WHAT'S NEXT: “Let's go where the problems are.”
-- Next: The forest edge, with Meera. (pill: Meera)
+- Next: Meera, at the forest edge. (pill: Meera)
 
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
+
+**Character intro** (its own screen before the situation; the rider waits by the road): Meera · Field researcher · “Meera has studied tigers and cattle attacks for 10 years.” / “Tonight, the AI flags three villages.”
 
 _Presenter note (not on screen): Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's._
 Card (label · value; phones: “AI flags three villages at risk tonight.” under the question):
@@ -99,12 +101,14 @@ _Presenter note (not on screen): The AI has identified a pattern. But has it see
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Meera joins the convoy here):
 - TAKEAWAY: **AI only sees what was recorded.**
 - WHAT'S NEXT, the room's choice decides the line: A: “Three villages warned. One is Lakshmi's.” · B: “The guards add a village. One is Lakshmi's.” · C: “The map check finds Lakshmi's village too.” · D: “The expert confirms. Lakshmi's village, with less daylight.”
-- Next: Lakshmi has to warn her village. Meera joins the convoy. (pill: Lakshmi)
+- Next: Lakshmi, at the village square. Meera joins the convoy. (pill: Lakshmi)
 
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
 
 **Hidden cost** from Forest edge (only if that shortcut was taken; marker on Meera): +1 hr, +₹1,500 · “A village missing from the list saw a tiger. Nobody warned them.”
 _Presenter note (not on screen): A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them._
+
+**Character intro** (its own screen before the situation; the rider waits by the road): Lakshmi · Community worker · “Lakshmi knows all 300 families by name.” / “One of the flagged villages is hers.”
 
 _Presenter note (not on screen): Lakshmi has a register of the 300 families in the area, with their phone numbers and village locations._
 Card (label · value; phones: “300 families, basic phones, before dark.” under the question):
@@ -125,7 +129,7 @@ _Presenter note (not on screen): The facts, to say aloud: 300 families to warn b
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Lakshmi joins the convoy here):
 - TAKEAWAY: **A warning only counts if people understand it.**
 - WHAT'S NEXT, the room's choice decides the line: A: “The voice calls reach the families.” · B: “The texts are sent.” · C: “The village heads spread the word.” · D: “Volunteers reach every home, some after dark.”
-- Next: Meera and Lakshmi send their data to Arif. Lakshmi joins the convoy. (pill: Arif)
+- Next: Arif, at the checkpost. Lakshmi joins the convoy. (pill: Arif)
 
 ## Petrol pump · On the road to Nagpur (no question)
 
@@ -137,6 +141,8 @@ The dashboard, large (arrival, fuel, hidden costs), with the line on screen:
 _Presenter note (not on screen): A pause, no vote. Read the line on screen, then the arrival time, the fuel bill and the hidden costs._
 
 ## Stop 4 of 6 · Nagpur · The checkpost · Arif, Tech lead
+
+**Character intro** (its own screen before the situation; the rider waits by the road): Arif · Tech lead · “Meera and Lakshmi send their data to Arif.” / “It holds names, phones and exact locations.”
 
 _Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they've collected isn't just numbers. It holds names, phone numbers and exact locations, and some villages have only a few families. (The spreadsheet shown on screen uses made-up sample data.)_
 _Presenter note (not on screen): The facts, to say aloud: Records hold names, phones and exact locations. Some villages have only a few families._
@@ -164,13 +170,15 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Arif joins the convoy here):
 - TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is what our Insight Out programme works on. (optional QR: config.insightOut.qrUrl, empty, so none)
 - WHAT'S NEXT, the room's choice decides the line: A: “The records are cleaned. The AI starts.” · B: “The AI finds patterns. Nobody can be traced.” · C: “The AI finds patterns. The data stays with us.” · D: “Nothing shared. Nothing found in time.”
-- Next: Now the three must work as one team. Arif joins the convoy. (pill: Conservation team)
+- Next: The whole team, at Jhansi. Arif joins the convoy. (pill: Conservation team)
 _Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
 
 ## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
 
 **Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
 _Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements, which is exactly what poachers look for. In a village with two families, a location is as good as a name._
+
+**Character intro** (its own screen before the situation; the rider waits by the road): Conservation team · “Meera, Lakshmi and Arif now work as one team.” / “New reports must reach the AI, and then the families.”
 
 Card heading: **Conservation team** · Jhansi
 

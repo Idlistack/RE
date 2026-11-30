@@ -361,7 +361,7 @@
       "bridge": {
         "takeaway": "Anyone can build now.",
         "lead": "Let's go where the problems are.",
-        "next": "The forest edge, with Meera."
+        "next": "Meera, at the forest edge."
       }
     },
     {
@@ -372,6 +372,12 @@
       "chapter": "Forest edge",
       "scene": "forest",
       "persona": "meera",
+      "intro": {
+        "lines": [
+          "Meera has studied tigers and cattle attacks for 10 years.",
+          "Tonight, the AI flags three villages."
+        ]
+      },
       "steps": [
         {
           "id": "q1",
@@ -448,7 +454,7 @@
           "C": "The map check finds Lakshmi's village too.",
           "D": "The expert confirms. Lakshmi's village, with less daylight."
         },
-        "next": "Lakshmi has to warn her village. Meera joins the convoy."
+        "next": "Lakshmi, at the village square. Meera joins the convoy."
       }
     },
     {
@@ -460,6 +466,12 @@
       "scene": "village",
       "persona": "lakshmi",
       "sameCity": true,
+      "intro": {
+        "lines": [
+          "Lakshmi knows all 300 families by name.",
+          "One of the flagged villages is hers."
+        ]
+      },
       "steps": [
         {
           "id": "q2",
@@ -535,7 +547,7 @@
           "C": "The village heads spread the word.",
           "D": "Volunteers reach every home, some after dark."
         },
-        "next": "Meera and Lakshmi send their data to Arif. Lakshmi joins the convoy."
+        "next": "Arif, at the checkpost. Lakshmi joins the convoy."
       }
     },
     {
@@ -565,6 +577,12 @@
       "chapter": "The checkpost",
       "scene": "records",
       "persona": "arif",
+      "intro": {
+        "lines": [
+          "Meera and Lakshmi send their data to Arif.",
+          "It holds names, phones and exact locations."
+        ]
+      },
       "steps": [
         {
           "id": "q3",
@@ -717,7 +735,7 @@
           "C": "The AI finds patterns. The data stays with us.",
           "D": "Nothing shared. Nothing found in time."
         },
-        "next": "Now the three must work as one team. Arif joins the convoy.",
+        "next": "The whole team, at Jhansi. Arif joins the convoy.",
         "note": "Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely."
       }
     },
@@ -747,6 +765,12 @@
           "line": "Then the AI updates, and the warning goes out."
         }
       ],
+      "intro": {
+        "lines": [
+          "Meera, Lakshmi and Arif now work as one team.",
+          "New reports must reach the AI, and then the families."
+        ]
+      },
       "steps": [
         {
           "id": "q4",

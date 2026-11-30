@@ -456,7 +456,7 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "dash", "night", "routes", "closing", "signoff", "rules", "bridge"];
+const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "routes", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
   if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
@@ -516,6 +516,7 @@ function cardHTML(s, stop) {
   if (s.beat === "routes") return routesHTML();
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
   if (s.beat === "bridge") return bridgeHTML(s, stop);
+  if (s.beat === "intro") return introHTML(stop);
   if (stop.steps.some((x) => x.sites)) return sitesCardHTML(s, stop);
   return stopCardHTML(s, stop);
 }
@@ -711,6 +712,17 @@ function bridgeHTML(s, stop) {
       ${choice ? `<p class="br-choice pretty" data-p="${stopPersona(stop)}">${esc(choice)}</p>` : ""}
       <div class="br-next">${np ? `<div class="row">${np}</div>` : ""}<p class="pretty"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></div>
     </section>
+  </div>`;
+}
+/** The character intro: one centred card in the lead-in style, the persona's avatar (the team: its three dots), the
+ *  name in their colour with the role under it, and one or two short lines. The rider waits by the road. */
+function introHTML(stop) {
+  const p = stop.team ? null : C.personas[stop.persona];
+  const mark = stop.team ? `<span class="in-dots">${teamDots(stop.team)}</span>` : avatar(C, stop.persona, "in-av");
+  return `<div class="card solo intro" data-p="${stop.team ? "crew" : esc(stop.persona)}">
+    ${mark}
+    <div class="in-who"><b>${esc(p ? p.name : stop.teamName)}</b>${p ? `<span>${esc(p.role)}</span>` : ""}</div>
+    <div class="in-lines">${stop.intro.lines.map((l, k) => `<p class="lead-in balance" style="--k:${k}">${esc(l)}</p>`).join("")}</div>
   </div>`;
 }
 /** The optional Insight Out QR (config.insightOut.qrUrl; nothing at all when it's empty), drawn like the
@@ -1010,7 +1022,7 @@ let roadKey = "";
 function waitingAt(s, stop, joined) {
   const pid = stop?.persona;
   if (!pid || pid === "crew" || joined.includes(pid)) return null;
-  return ["arrive", "detour", "listen", "vote", "locked", "reveal"].includes(s.beat) ? pid : null;
+  return ["arrive", "detour", "intro", "listen", "vote", "locked", "reveal"].includes(s.beat) ? pid : null;
 }
 const D = () => C.dashboard;
 function rider(pid) {
@@ -1513,7 +1525,7 @@ function notesOf(s, stop, step) {
   if (s.beat === "ignite") add(C.ignition.note);
   if (s.beat === "rules") add(C.rules.note);
   if (s.beat === "detour") add(C.bolts[s.bolt]?.note);
-  if (stop && ["arrive", "listen"].includes(s.beat)) add(stop.note);
+  if (stop && ["arrive", "intro", "listen"].includes(s.beat)) add(stop.note);
   // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
   if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);

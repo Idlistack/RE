@@ -999,3 +999,13 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .sy-key .room i { height: 6px; background: #fff8ec; box-shadow: 0 0 6px rgb(255 255 255 / .5); }
 .sy-key .is-room { color: #fff8ec; font-weight: 600; }
 .sy-foot { text-align: center; font: 600 20px/28px var(--f-display); color: var(--d-on-surface); }
+
+/* The character intro: one centred card in the lead-in style (avatar, name in the persona's colour, role, 1–2 lines) */
+.card.intro { gap: 14px; max-width: 980px; padding: 36px 48px; }
+.in-av { width: 72px; height: 72px; font-size: 36px; }
+.in-dots .tdots { gap: 8px; } .in-dots .tdots i { width: 18px; height: 18px; }
+.in-who { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.in-who b { font: 700 40px/48px var(--f-display); color: var(--pc-bright); }
+.in-who span { font: 500 18px/24px var(--f-ui); color: var(--d-on-surface-variant); }
+.in-lines { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.card.intro .lead-in { font: 600 28px/38px var(--f-display); color: var(--d-on-surface); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }

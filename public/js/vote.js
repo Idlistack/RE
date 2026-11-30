@@ -183,6 +183,8 @@ function render(force) {
     case "cold": case "title": case "crew": case "crewClose": case "arrive":
       return (app.innerHTML = card("visibility", P("lookUp")));
     case "bridge": return (app.innerHTML = bridgeHTML(s, stop));
+    case "intro": // the character intro, as the projector shows it
+      return (app.innerHTML = card(stop.team ? "diversity_3" : personaIcon(C, stopPersona(stop)), stop.team ? stop.teamName : C.personas[stop.persona].name, stop.intro.lines.join(" ")));
     case "ignite": case "fired": return (app.innerHTML = card("bolt", C.ignition.phone));
     case "ride": {
       const dest = placeOf(C, stop)?.name;
