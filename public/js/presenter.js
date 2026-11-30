@@ -45,7 +45,13 @@ const live = { on: false, ws: null, wsOpen: false, pollTimer: null, pingTimer: n
 const openedAt = {};
 let lastToast = { text: "", at: 0 };
 
-const fresh = () => ({ i: 0, closed: {}, final: {}, tallies: {}, manual: {}, vote: { slot: null }, round: null });
+// decisions: the room's decision per voted step, { stepId, round, session, options, tally, total, top, winner,
+// source: "votes" | "presenter" | "tie-presenter" | "no-votes", pick, lockedAt }. In Live mode they are the server's
+// records, made at lock time from the frozen tally (the projector only mirrors them); in Host mode the presenter's
+// pick makes one here (offline: true), handed to the server when Live comes back. Everything that needs the room's
+// choice (bars, reveal, effects, lead-ins, That night, the ledger, the routes, the phones) reads them; nothing
+// recomputes a winner.
+const fresh = () => ({ i: 0, closed: {}, tallies: {}, decisions: {}, vote: { slot: null }, round: null });
 const U = (k, v) => fmt(C.ui[k], v);
 const cfg = (k, d) => C?.config?.[k] ?? d;
 const scr = (i = S.i) => SCREENS[i];
@@ -174,22 +180,16 @@ function toggleMute() {
 }
 
 // ------------------------------------------------------------------ the trip: arrival clock, fuel bill, loose bolts (engine.js)
-/** The room's choice at a question: the presenter's pick (Host mode, or a tie broken), else the one answer with
- *  the most votes. A tie, or no votes at all, is no choice yet: the presenter picks. */
-function roomChoice(step) {
-  if (!step) return null;
-  const m = S.manual[step.id] || {};
-  if (m.choice) return m.choice;
-  const top = tiedIds(step);
-  return top.length === 1 ? top[0] : null;
-}
-/** The answers sharing the most votes (one when there's a clear winner). */
-function tiedIds(step) {
-  const t = tallyOf(step.id);
-  const ids = step.options.map((o) => o.id);
-  const max = Math.max(0, ...ids.map((id) => t.counts[id] || 0));
-  return max ? ids.filter((id) => (t.counts[id] || 0) === max) : [];
-}
+/** The stored decision for a voted step (null before its lock). */
+const decisionOf = (step) => (step && S.decisions[step.id]) || null;
+/** The room's choice at a voted step: the stored decision's winner. A tie or no votes is no choice yet. */
+const roomChoice = (step) => decisionOf(step)?.winner || null;
+/** The answers tied at the top of the frozen tally (for the tie note). */
+const tiedIds = (step) => decisionOf(step)?.top || [];
+/** The presenter's pick made the decision (not the votes alone): tagged on the projector. */
+const byPresenter = (step) => !!decisionOf(step)?.winner && decisionOf(step).source !== "votes";
+/** The tally the bars show: once locked, the decision's frozen tally (the one the winner came from). */
+const barsTally = (step) => decisionOf(step)?.tally || tallyOf(step.id);
 const choiceOf = (id) => roomChoice(STEP[id]);
 const trip = (i = S.i) => tripAt(C, SCREENS, i, choiceOf);
 /** A DETOUR screen is passed over when its bolt isn't loose by then. */
@@ -209,8 +209,8 @@ const boltChips = (id) => effectChips(C, { minutes: C.bolts[id].minutes, rupees:
 function lowTurnout() {
   const s = scr();
   if (!live.on || !live.riders || !["vote", "locked"].includes(s.beat)) return false;
-  const fin = S.final[s.slot];
-  if (fin) return fin.ratio < cfg("lowTurnout", 0.3);
+  const fin = S.closed[s.slot] && S.decisions[s.slot];
+  if (fin) return (fin.total ? fin.tally.n / fin.total : 1) < cfg("lowTurnout", 0.3);
   const at = openedAt[s.slot];
   return !!at && Date.now() - at > 10000 && tallyOf(s.slot).n / Math.max(live.riders, tallyOf(s.slot).n) < cfg("lowTurnout", 0.3);
 }
@@ -219,7 +219,11 @@ function lowTurnout() {
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
-    if (s && Number.isInteger(s.i) && s.i >= 0 && s.i <= last) return { ...fresh(), ...s };
+    if (s && Number.isInteger(s.i) && s.i >= 0 && s.i <= last) {
+      delete s.manual; // presenter picks from before the decision records: never carried over
+      delete s.final;
+      return { ...fresh(), ...s };
+    }
   } catch {}
   return fresh();
 }
@@ -255,15 +259,8 @@ async function init() {
 const wantLive = () => new URLSearchParams(location.search).get("mode") !== "host" && location.protocol.startsWith("http");
 
 // ------------------------------------------------------------------ results
-/** The answer the room leans to (the first on a tie): for the guess, which has no tie-break. */
-function roomTop(step) {
-  const t = tallyOf(step.id);
-  const m = S.manual[step.id] || {};
-  const ids = step.options.map((o) => o.id);
-  if (m.choice) return [m.choice];
-  const max = Math.max(0, ...ids.map((id) => t.counts[id] || 0));
-  return max ? [ids.find((id) => (t.counts[id] || 0) === max)] : [];
-}
+/** The room's answer as a list (none until decided): the guess's "The room guessed". */
+const roomTop = (step) => (roomChoice(step) ? [roomChoice(step)] : []);
 
 // ------------------------------------------------------------------ render (Stitch projector: HUD, stage card, road)
 const PROLOGUE = ["cold", "title", "crew", "crewClose", "ignite", "fired", "rules"];
@@ -945,15 +942,20 @@ function statusHTML(s, ctx) {
       : `<span class="st-label pcb st-open">${icon("front_hand")}${esc(U("showOfHands"))}</span><span class="st-label st-up">${esc(U("timesUp"))}</span><span class="st-clock pcb" data-clock></span>`;
   if (s.beat === "vote" || s.beat === "locked") {
     // The leading answer is named here (the answers themselves never change width)
-    const lead = s.beat === "locked" ? (movesClock(ctx) ? roomChoice(ctx) : roomTop(ctx)[0]) : null;
-    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(C.ui.leading)}: ${esc(lead)}</span>` : ""}${voted}`;
+    const lead = s.beat === "locked" ? roomChoice(ctx) : null;
+    const who = byPresenter(ctx) ? C.ui.presenterPick : C.ui.leading;
+    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(who)}: ${esc(lead)}</span>` : ""}${voted}`;
   }
   return ""; // the reveal: the chosen answer, its outcome and its chips say it all
 }
 /** Under the answers: the tie note (LOCKED, no choice), the outcome (REVEAL), or who built the website (the guess). */
 function afterHTML(s, ctx) {
   if (!ctx) return "";
-  if (s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx)) return `<p class="tie-note">${esc(tiedIds(ctx).length > 1 ? C.ui.tie : C.ui.noVotes)}</p>`;
+  if (s.beat === "locked" && !roomChoice(ctx)) {
+    const d = decisionOf(ctx);
+    if (live.on && !d) return ""; // the server is deciding (a moment)
+    return `<p class="tie-note">${esc(d?.source === "tie-presenter" ? C.ui.tie : C.ui.noVotes)}</p>`;
+  }
   if (s.beat === "reveal" && movesClock(ctx)) {
     const o = optionOf(ctx, roomChoice(ctx));
     return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
@@ -989,7 +991,7 @@ function guessHTML(stop) {
   const guess = stop.steps.find((x) => x.type === "guess");
   const top = guess && roomTop(guess)[0];
   if (!top) return "";
-  const t = tallyOf(guess.id);
+  const t = barsTally(guess);
   return `<span class="muted">${esc(U("roomGuessed"))}</span> <b>${esc(top)}. ${esc(guess.options.find((x) => x.id === top).text)}</b>${t.n ? ` <span class="mono-md pcb">${pct(t.counts[top] || 0, t.n)}%</span>` : ""}`;
 }
 
@@ -1002,21 +1004,23 @@ function updateResults() {
   const step = ctxOf(s, stop);
   if (!step || !isVoteStep(step)) return;
   if (s.beat === "locked" || s.beat === "vote") refreshStatus(root, s, step);
-  const t = tallyOf(step.id);
-  const m = S.manual[step.id] || {};
+  // Open voting: the live tally. Locked and after: the decision's frozen tally, the same one the winner came from.
+  const t = s.beat === "vote" && !S.closed[s.slot] ? tallyOf(step.id) : barsTally(step);
+  const d = decisionOf(step);
   const q = movesClock(step);
   const pre = s.beat === "listen";
-  const choice = q ? roomChoice(step) : null;
-  // LOCKED: the leading answer is marked (or, on a tie, the tied ones); REVEAL: the room's choice (or the guess's answer)
-  const lead = s.beat === "locked" ? (q ? choice : roomTop(step)[0]) : null;
+  const choice = roomChoice(step);
+  // LOCKED: the room's choice is marked (or, on a tie, the tied ones); REVEAL: the room's choice (or the guess's answer)
+  const lead = s.beat === "locked" ? choice : null;
   const chosen = s.beat === "reveal" ? (q ? choice : step.answer) : null;
-  const tie = s.beat === "locked" && q && !choice ? tiedIds(step) : [];
+  const tie = s.beat === "locked" && !choice ? tiedIds(step) : [];
+  const tagPick = byPresenter(step);
   root.querySelectorAll(".opt[data-o]").forEach((el) => {
     const id = el.dataset.o;
     let p = pct(t.counts[id] || 0, t.n);
     let txt = t.n ? `${p}%` : "";
-    if (!t.n && m.choice) {
-      p = m.choice === id ? 100 : 0; // Host mode: the room's pick, entered by hand
+    if (!t.n && d?.winner && !pre) {
+      p = d.winner === id ? 100 : 0; // Host mode: the room's pick, entered by hand
       txt = "";
     }
     el.style.setProperty("--p", `${pre ? 0 : p}%`);
@@ -1024,14 +1028,18 @@ function updateResults() {
     el.classList.toggle("lead", lead === id);
     el.classList.toggle("chosen", chosen === id);
     el.classList.toggle("tie", tie.length > 1 && tie.includes(id));
-    el.classList.toggle("picked", s.beat === "vote" && m.choice === id);
+    el.classList.toggle("picked", s.beat === "vote" && d?.winner === id);
     const o = chosen === id && q ? optionOf(step, id) : null;
     el.dataset.t = o?.type || (chosen === id ? "answer" : "");
-    const tags = lead === id ? `<span class="tag lead">${esc(C.ui.leading)}</span>` : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
+    // "Presenter's pick" on the room's choice whenever the presenter's pick decided it (locked and reveal)
+    const pickTag = tagPick && choice === id && s.beat !== "listen" ? `<span class="tag pick">${esc(C.ui.presenterPick)}</span>` : "";
+    const tags = lead === id ? (tagPick ? pickTag : `<span class="tag lead">${esc(C.ui.leading)}</span>`) : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>${pickTag}` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
     const box = el.querySelector(".tags");
     if (box.dataset.html !== tags) box.innerHTML = box.dataset.html = tags;
   });
-  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total: Math.max(live.riders, t.n) })));
+  // "X / Y voted": X from the same tally as the bars; Y never fewer than X (at the lock, the riders then)
+  const total = s.beat !== "vote" || S.closed[s.slot] ? Math.max(d?.total || 0, t.n) : Math.max(live.riders, t.n);
+  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total })));
   const g = root.querySelector("[data-guessed]");
   if (g && s.beat === "reveal") g.innerHTML = guessHTML(stop);
 }
@@ -1296,21 +1304,21 @@ function updateTimers() {
   }
 }
 
+const newId = () => Math.random().toString(36).slice(2, 10);
+/** Open (or reopen) voting on a step: a new session, and the step's decision (with any presenter pick) comes off.
+ *  Votes already in stay (one per phone; a changed vote replaces the old one). */
 function startVote(slot, seconds) {
   const d = seconds || cfg("voteSeconds", 60);
-  S.vote = { slot, duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
+  S.vote = { slot, id: newId(), duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
   delete S.closed[slot];
-  delete S.final[slot];
+  delete S.decisions[slot];
   lastTick = 0;
 }
+/** Lock: voting stops. In Live mode the server makes the decision from its frozen tally (the next sync brings it
+ *  back); in Host mode the decision is the presenter's pick (already made, or still to come). */
 function lockVotes(slot) {
-  const t = tallyOf(slot);
   S.vote = { ...S.vote, locked: true, endsAt: null, left: 0, paused: false };
   S.closed[slot] = true;
-  // Host mode can't count phones: the room answers by show of hands, so it counts as everyone on board.
-  const total = Math.max(live.riders, t.n); // phones can drop off after voting: never fewer phones than votes
-  const ratio = live.on ? (total ? t.n / total : 0) : 1;
-  S.final[slot] = { n: t.n, riders: live.on ? total : null, ratio };
   sound.lock();
 }
 
@@ -1321,18 +1329,17 @@ function go(t) {
   const from = S.i;
   const s = SCREENS[t];
   const fwd = t > from;
-  // The reveal needs the room's choice: a tie (or, in Host mode, no pick yet) waits for the presenter
-  if (fwd && s.beat === "reveal" && movesClock(stepOf(C, s)) && !roomChoice(stepOf(C, s))) {
+  // The reveal needs the room's decision: a tie or no votes (or, in Host mode, no pick yet) waits for the presenter
+  if (fwd && s.beat === "reveal" && isVoteStep(stepOf(C, s)) && !roomChoice(stepOf(C, s))) {
+    const d = decisionOf(stepOf(C, s));
+    if (live.on && !d) return toast("Counting the votes. Try again in a moment.");
     const tie = tiedIds(stepOf(C, s));
     toast(tie.length > 1 ? `Tie between ${tie.join(" and ")}. Pick the room's answer: click it or press its letter.` : "Pick the room's answer first: click it or press its letter.");
     return;
   }
   S.i = t;
-  if (s.beat === "vote") {
-    if (fwd && S.vote.slot !== s.slot && !S.closed[s.slot]) startVote(s.slot);
-    if (!fwd) delete S.final[s.slot]; // back from LOCK: the result comes off; votes stay closed until reopened
-  }
-  if (s.beat === "locked" && !S.final[s.slot]) lockVotes(s.slot);
+  if (s.beat === "vote" && fwd && S.vote.slot !== s.slot && !S.closed[s.slot] && !S.decisions[s.slot]) startVote(s.slot);
+  if (s.beat === "locked" && !S.closed[s.slot]) lockVotes(s.slot);
   if (s.beat === "reveal") sound.reveal();
   if (s.beat === "fired") sound.roar();
   // The engine rev plays once: the kick-start ("Fire it up")
@@ -1393,20 +1400,39 @@ function extendTimer(sec = cfg("extendSeconds", 15)) {
   S.vote = { ...v, left, endsAt: v.paused ? null : Date.now() + left, duration: Math.max(v.duration, Math.ceil(left / 1000)) };
   commit();
 }
-/** Host mode (or overriding Live): the room's pick, by letter or number. index -1 clears. */
+/** The presenter's pick for the step on screen, by letter, number or click; index -1 (key 0) takes it off.
+ *  Live: only once its votes are locked, and the server records it in the step's decision. Host mode: on the
+ *  question (show of hands) or once locked; it makes the decision here. Never before voting opens, never after the
+ *  reveal, never for another step. */
 function enterPick(index) {
   const s = scr();
   const step = stepOf(C, s);
   if (!step || !isVoteStep(step) || !["vote", "locked"].includes(s.beat)) return;
-  if (index === -1) {
-    delete S.manual[step.id];
-    return commit();
+  const o = index === -1 ? null : step.options[index];
+  if (index !== -1 && !o) return;
+  if (live.on) {
+    if (!S.closed[s.slot]) return toast("Lock the votes first (→), then pick.");
+    return sendPick(step.id, o ? o.id : null);
   }
-  const o = step.options[index];
-  if (!o) return;
-  const m = (S.manual[step.id] = { ...(S.manual[step.id] || {}) });
-  m.choice = m.choice === o.id ? undefined : o.id;
+  if (!o) delete S.decisions[step.id];
+  else {
+    const t = tallyOf(step.id);
+    const opts = step.options.map((x) => x.id);
+    S.decisions[step.id] = { stepId: step.id, round: S.round, session: S.vote.slot === step.id && S.vote.id ? S.vote.id : "host", options: opts, tally: { n: t.n, counts: { ...t.counts } }, total: t.n, top: [], winner: o.id, source: "presenter", pick: o.id, lockedAt: Date.now(), offline: true };
+  }
   commit();
+}
+function sendPick(stepId, option) {
+  live.chain = live.chain.then(async () => {
+    if (!live.on) return;
+    try {
+      const r = await adminCall({ action: "pick", slot: stepId, option });
+      if (r.ok) applyServerState(r.data.state);
+      else toast("The server didn't take the pick. Lock the votes, then pick again.");
+    } catch {
+      toast("Couldn't reach the server. Pick again in a moment.");
+    }
+  });
 }
 
 function commit() {
@@ -1532,8 +1558,9 @@ function renderDock(force) {
   if (lowTurnout()) flags.push("Low turnout. Ask the room to join.");
   if (live.on && isPrivateHost(new URL(voteUrl()).hostname) && ["lobby", "vote"].includes(s.beat)) flags.push("Phones can't reach localhost. Open the projector from this computer's Wi-Fi address instead.");
   if (!sound.muted && !(sound.ctx && sound.ctx.state === "running") && ["cold", "title", "ignite"].includes(s.beat)) flags.push("Sound is waiting: press any key once.");
-  if (voting && !live.on && movesClock(step)) flags.push("Click the room's answer on the screen (or A–D).");
-  if (s.beat === "locked" && movesClock(step) && !roomChoice(step) && live.on) flags.push(tiedIds(step).length > 1 ? `Tie: ${tiedIds(step).join(" · ")}. Click the room's answer (or press its letter).` : "No votes yet. Click the room's answer (or press its letter).");
+  if (voting && !live.on) flags.push("Click the room's answer on the screen (or A–D).");
+  if (s.beat === "locked" && live.on && decisionOf(step) && !roomChoice(step)) flags.push(tiedIds(step).length > 1 ? `Tie: ${tiedIds(step).join(" · ")}. Click the room's answer (or press its letter).` : "No votes. Click the room's answer (or press its letter).");
+  if (s.beat === "locked" && byPresenter(step) && decisionOf(step).source === "presenter") flags.push("Presenter's pick. Press 0 to go back to the votes.");
   if (s.beat === "reveal" && step?.type === "guess" && step.answer) flags.push(`The answer is ${step.answer}.`);
   const toastOn = lastToast.text && Date.now() - lastToast.at < TOAST_MS;
 
@@ -1661,11 +1688,10 @@ async function enableLive(silent) {
     }
     if (!r.ok) return fallbackToHost("The live server isn't ready. Staying in Host mode.");
     try { localStorage.setItem(PIN_KEY, pin ?? ""); } catch {}
-    if (S.round && S.round !== r.data.state.round) {
-      S.tallies = {};
-      S.closed = {};
-    }
-    S.round = r.data.state.round;
+    // A different round (the server was reset, or this projector has never been live with it): nothing from before
+    // carries over (tallies, locks, decisions, picks, the countdown)
+    if (S.round !== r.data.state.round) wipeRound(r.data.state.round);
+    else adoptOffline();
     const wasLost = live.lost;
     Object.assign(live, { on: true, lost: false, canReturn: false, lastOk: Date.now() });
     cardKey = hudHTML = "";
@@ -1764,18 +1790,31 @@ function startPolling() {
     } catch {}
   }, 1000);
 }
+function wipeRound(round) {
+  Object.assign(S, { round, closed: {}, tallies: {}, decisions: {}, vote: { slot: null } });
+}
+/** Decisions made in Host mode while the server was away go to the server (same round only). */
+function adoptOffline() {
+  const off = Object.fromEntries(Object.entries(S.decisions).filter(([, d]) => d.offline && d.winner));
+  if (!Object.keys(off).length) return;
+  live.chain = live.chain.then(async () => {
+    try {
+      const r = await adminCall({ action: "adopt", round: S.round, decisions: off });
+      if (r.ok) applyServerState(r.data.state);
+    } catch {}
+  });
+}
 function applyServerState(st) {
   if (!st || !live.on) return;
-  if (st.round !== S.round) {
-    S.round = st.round;
-    S.closed = {};
-    S.final = {};
-    S.tallies = {};
-    S.manual = {};
-    S.vote = { slot: null };
+  if (st.round !== S.round) wipeRound(st.round);
+  // The live tally for the step on screen (the bars while voting is open)
+  if (st.tally && st.slot === scr().slot && !S.closed[st.slot]) S.tallies[st.slot] = st.tally;
+  // The decisions are the server's records: mirrored as they are (Host-mode ones not yet adopted stay until they are)
+  if (st.decisions) {
+    const keep = Object.fromEntries(Object.entries(S.decisions).filter(([k, d]) => d.offline && !st.decisions[k]));
+    S.decisions = { ...keep, ...st.decisions };
+    if (st.slot === scr().slot && S.decisions[st.slot]) S.tallies[st.slot] = S.decisions[st.slot].tally;
   }
-  // Tallies only for the step on screen, and only until its votes lock
-  if (st.tally && st.slot === scr().slot && !S.final[st.slot]) S.tallies[st.slot] = st.tally;
   if (typeof st.riders === "number") live.riders = st.riders;
   save();
   updateResults();
@@ -1784,12 +1823,15 @@ function applyServerState(st) {
 function desired() {
   const s = scr();
   const ctx = ctxOf(s, stopOf(C, s));
-  // Phones show the room's choice and its effect after the reveal; a tie while locked; and the trip so far (the
-  // room's choice at each question revealed up to here), from which they work out the dashboard themselves
-  const pick = ["reveal", "takeaway", "handover"].includes(s.beat) && movesClock(ctx) ? roomChoice(ctx) : null;
-  const tie = s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx) && tiedIds(ctx).length > 1; // no votes is not a tie
+  // The server tells phones the room's choice and a tie from its own decision for ctx (the voted step this screen is
+  // about). choices: the room's choice at each question revealed up to here (the server's records), for the phones'
+  // dashboard. session: the voting session while it's open, with the step's option ids (no other answer counts).
   const choices = Object.fromEntries(trip().choices.map((c) => [c.step, c.option]));
-  return { slot: s.slot, phase: phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot)), pick, tie, choices };
+  const phase = phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot));
+  const step = stepOf(C, s);
+  if (phase === "open" && !S.vote.id) S.vote.id = newId(); // a countdown saved before sessions had ids
+  const session = phase === "open" && isVoteStep(step) ? { id: S.vote.id, options: step.options.map((o) => o.id) } : null;
+  return { slot: s.slot, phase, ctx: isVoteStep(ctx) ? ctx.id : null, session, choices };
 }
 let seqN = 0;
 function syncServer() {
@@ -1800,7 +1842,7 @@ function syncServer() {
   live.chain = live.chain.then(async () => {
     if (!live.on) return;
     try {
-      const r = await adminCall({ action: "set", slot: want.slot, phase: want.phase, seq: want.seq, vote, pick: want.pick, tie: want.tie, choices: want.choices });
+      const r = await adminCall({ action: "set", slot: want.slot, phase: want.phase, seq: want.seq, vote, ctx: want.ctx, session: want.session, choices: want.choices });
       if (r.status === 401 || r.status === 403) return fallbackToHost(r.status === 403 ? "The server didn't accept this projector's key. Staying in Host mode." : "The server didn't accept the PIN. Staying in Host mode.");
       if (!r.ok) throw new Error(r.status);
       live.lastOk = Date.now();
@@ -1875,5 +1917,5 @@ addEventListener("keydown", (e) => {
   if (handleKey(k)) e.preventDefault();
 });
 
-window.__ride = { get state() { return S; }, get screens() { return SCREENS; }, nextLabel: () => nextLabel(SCREENS, S.i) };
+window.__ride = { get state() { return S; }, get screens() { return SCREENS; }, get live() { return live; }, nextLabel: () => nextLabel(SCREENS, S.i), trip: () => trip(), busy: () => busy };
 init();

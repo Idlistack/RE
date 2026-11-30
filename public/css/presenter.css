@@ -601,6 +601,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .opt.lead .fill { background: color-mix(in srgb, var(--pc-bright) 18%, transparent); }
 .tag.lead { background: var(--pc-bright); color: var(--pc-on); }
 [data-p="lakshmi"] .tag.lead { color: #161310; }
+.tag.pick { background: var(--d-on-surface); color: rgb(30 27 24); margin-left: 6px; }
 .opt.tie { border: 2px dashed var(--lakshmi-bright); }
 .tie-note { font: 600 20px/28px var(--f-ui); color: var(--lakshmi-bright); }
 /* Reveal: the room's choice, coloured by its type (smart green, careful teal, over-cautious indigo, shortcut orange) */

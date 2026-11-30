@@ -13,6 +13,7 @@
     "test:host": "node tests/shots.mjs",
     "test:live": "node tests/run.mjs",
     "test:fallback": "node tests/fallback.mjs",
+    "test:voting": "node tests/voting.mjs",
     "backdrops": "node tools/backdrops.mjs",
     "lan": "node tools/lan.mjs",
     "script": "node tools/script.mjs"

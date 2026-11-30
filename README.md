@@ -46,8 +46,15 @@ offline" · D greys it out, "Checked by hand". Phones get three rows of it in th
 **The engine** (`public/js/engine.js`): the arrival clock starts at 6:00 PM (`trip.idealArrival`), the fuel bill
 at ₹2,000 (`trip.baseFuel`). Each option has a `type` (smart / careful / over-cautious / shortcut, hidden from the
 audience until the reveal), `minutes`, `rupees`, an optional hidden cost (`bolt`, an id in `bolts`) and an
-`outcome` sentence. The room's choice is the most-voted option; on a tie (or in Host mode) the presenter clicks
-the room's answer on the projector (or presses A–D); the reveal waits for it. The four routes (Best, Careful,
+`outcome` sentence. **The room's choice is decided once, on the server, at the lock**, from the same frozen tally
+the bars are drawn from, and stored per step (`{ stepId, round, tally, total, winner, source, lockedAt }`); the
+projector, the phones, the reveal, the effects, That night, the ledger and the routes all read that record. In
+order: a presenter pick made in that step after its lock (A–D or a click; 0 takes it off; shown as "Presenter's
+pick"), else the most votes; a tie or no votes waits for the presenter, and so does the reveal. In Host mode the
+presenter's pick is the decision. One vote per phone per step: a changed vote replaces the old one; votes for
+another step, an old round or after the lock are refused, and the phone is told whether its earlier answer counted.
+Reopening voting keeps the votes and takes the decision off. `npm run test:voting` checks all of it on every step.
+The four routes (Best, Careful,
 All shortcuts, Too safe) are worked out from the options, never typed in; a route is marked "This room" when it
 ends at the same time with the same fuel bill. ("Bolt" is only the code's name for a hidden cost; the screens
 never show it.)
