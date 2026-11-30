@@ -94,7 +94,7 @@ export function buildScreens(C) {
           add({ ...base, key: step.id, beat: "night", enter: "That night" });
           break;
         case "design":
-          add({ ...base, key: step.id, beat: "design", enter: "The system you designed" });
+          add({ ...base, key: step.id, beat: "design", enter: "The room's design" });
           break;
         case "routes":
           add({ ...base, key: step.id, beat: "routes", enter: "Compare the routes" });

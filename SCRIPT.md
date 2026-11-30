@@ -214,7 +214,7 @@ _Presenter note (not on screen): After the reveal (about 60 seconds): “We've s
 - Warnings: Q4 = A → “Warnings ran on old data.” · Q4 = D → “Warnings waited for the new system.” · otherwise → “Warnings stayed up to date.”
 _Presenter note (not on screen): Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way._
 
-**The early-warning system you designed** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):
+**Early warning system: the room's design** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):
 
 | Step | A | B | C | D |
 |---|---|---|---|---|
