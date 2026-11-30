@@ -2,6 +2,8 @@
 
 Generated from `public/content/en.json` by `node tools/script.mjs`, in screen order. Text marked _(not on screen)_ is for the presenter only.
 
+**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.
+
 **Dashboard** (on the lead motorcycle from the rules on): Arrival · Fuel · Hidden costs. Reach Delhi by 6:00 PM. Start: 6:00 PM · ₹2,000 · Hidden costs: 0.
 
 ## Lobby

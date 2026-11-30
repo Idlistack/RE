@@ -1419,6 +1419,7 @@ let lastAnnounce = 0;
 function tick() {
   if (!S) return;
   updateTimers();
+  if (joinQrOn) renderJoinQr();
   if (performance.now() - lastAnnounce > 1000) announce();
 }
 
@@ -1550,6 +1551,7 @@ function renderDock(force) {
       <i class="d-sep"></i>
       ${live.canReturn && !live.on ? b("returnLive", "bolt", "Return to Live", "warn") : `<button type="button" class="d-btn" data-cmd="mode" title="${live.on ? "Switch to Host mode" : "Go live"}"><i class="d-dot ${live.on ? "on" : ""}"></i><span>${live.on ? `Live · ${live.riders}` : U("hostMode")}</span></button>`}
       ${b("mute", sound.muted ? "volume_off" : "volume_up", "", "", sound.muted ? "Sound on" : "Sound off")}
+      ${b("joinQr", "qr_code_2", "QR", joinQrOn ? "on" : "", "Show the join QR (Q)")}
       <button type="button" class="d-btn ${dockPanel === "notes" ? "on" : ""}" data-panel="notes" title="Notes">${icon("menu_book")}</button>
       ${b("reset", "restart_alt", "", "", "Reset the ride")}
     </div></div>`;
@@ -1604,6 +1606,7 @@ function runCommand(c) {
     case "key": return typeof c.key === "string" && handleKey(c.key);
     case "pick": return enterPick(Number(c.arg));
     case "mute": return toggleMute();
+    case "joinQr": return toggleJoinQr();
     case "mode":
       live.manual = live.on; // the presenter chose Host mode: don't switch back by itself
       return live.on ? fallbackToHost("Host mode: enter the room's answers by hand.") : enableLive(false);
@@ -1808,6 +1811,45 @@ function syncServer() {
   });
 }
 
+// ------------------------------------------------------------------ the big join QR (Q or the dock's QR button)
+// Display only: it sits over the stage and never touches the game (the screen, the timers, the votes) or the server.
+let joinQrOn = false;
+let joinQrKey = "";
+const mss = (ms) => {
+  const t = Math.max(0, Math.ceil((ms || 0) / 1000));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+function renderJoinQr() {
+  const el = $("#joinqr");
+  const url = voteUrl();
+  if (joinQrKey !== url) {
+    joinQrKey = url;
+    el.innerHTML = `<div class="jq-in"><div class="jq-card" data-qr="${esc(url)}"></div>
+      <p class="jq-url">${esc(shortUrl())}</p>
+      <p class="jq-line"><span>${esc(U("scanToRide") || "Scan to join the ride")}</span><span class="jq-n" data-jq-n></span></p>
+      <p class="jq-vote" data-jq-vote></p></div>`;
+    el.querySelectorAll("[data-qr]").forEach((q) => (q.innerHTML = qr(q.dataset.qr)));
+  }
+  const n = el.querySelector("[data-jq-n]");
+  const nText = live.on ? `${U("onBoard")} ${Math.max(0, live.riders | 0)}` : "";
+  if (n.textContent !== nText) n.textContent = nText;
+  // Voting stays open behind the overlay; its clock keeps running and shows here
+  const s = scr();
+  const v = voteView();
+  const open = s.beat === "vote" && !S.closed[s.slot] && v.slot === s.slot && !v.locked;
+  const vText = open ? `${U("votingOpen")} · ${mss(v.remainingMs)}${v.paused ? " · paused" : ""}` : "";
+  const vote = el.querySelector("[data-jq-vote]");
+  if (vote.textContent !== vText) vote.textContent = vText;
+}
+function toggleJoinQr(on = !joinQrOn) {
+  joinQrOn = on;
+  if (on) renderJoinQr();
+  $("#joinqr").classList.toggle("hidden", !on);
+  $("#joinqr").setAttribute("aria-hidden", String(!on));
+  dockHTML = "";
+  renderDock();
+}
+
 // ------------------------------------------------------------------ keyboard (and clickers)
 function handleKey(k) {
   if (scr().focus && (k === "ArrowDown" || k === "ArrowUp")) return scrollSite(k === "ArrowDown" ? 320 : -320), true;
@@ -1827,6 +1869,8 @@ function handleKey(k) {
 addEventListener("keydown", (e) => {
   if (modalOpen || e.ctrlKey || e.metaKey || e.altKey || !S) return;
   const k = e.key;
+  if (k === "q" || k === "Q") return e.preventDefault(), toggleJoinQr();
+  if (k === "Escape" && joinQrOn) return e.preventDefault(), toggleJoinQr(false);
   if (k === "f" || k === "F") return e.preventDefault(), document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {});
   if (handleKey(k)) e.preventDefault();
 });

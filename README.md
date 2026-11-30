@@ -128,6 +128,7 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 | **V** · **P** · **+** | Lock now or reopen voting · pause the vote timer · add 15 seconds |
 | **A–D**, **1–9**, **0** | The room's pick by hand, 0 clears |
 | **S** · **M** · **L** · **F** | Skip the pump · sound · Host/Live · fullscreen |
+| **Q** (or the dock's **QR**) | Show join QR: a full-screen join code on any screen; Q or Esc closes it. Display only: the game, the timer and the phones don't change |
 
 ## 3. Editing the content: `public/content/en.json`
 

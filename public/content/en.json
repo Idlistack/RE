@@ -83,6 +83,7 @@
     "towards": "On the road to {place} · {km}",
     "brand": "Tech4Good",
     "onBoard": "On board",
+    "scanToRide": "Scan to join the ride",
     "votingOpen": "Voting open",
     "voted": "{n} / {total} voted",
     "questionOf": "Question {n} of {total}",

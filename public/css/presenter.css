@@ -248,6 +248,19 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* Host mode: the presenter clicks the room's answer on the stage */
 [data-beat="vote"] .opt[data-o], [data-beat="locked"] .opt[data-o] { cursor: pointer; }
 
+/* ---------------------------------------------------------------- the big join QR (Q): over any screen, display only */
+#joinqr { position: absolute; inset: 0; z-index: 18; display: grid; place-items: center; background: rgb(16 14 11 / .86); color: var(--d-on-surface); transition: opacity var(--enter); }
+#joinqr.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+.jq-in { display: flex; flex-direction: column; align-items: center; gap: var(--g-sm); text-align: center; }
+/* About 60% of the stage height; the white padding is the quiet zone (over 4 modules) so phones scan from the back */
+.jq-card { width: 486px; height: 486px; padding: 36px; box-sizing: border-box; border-radius: var(--r-xl); background: #fff; box-shadow: 0 16px 48px rgb(0 0 0 / .5); }
+.jq-card svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+.jq-url { margin-top: var(--g-md); font: 600 52px/60px var(--f-mono); letter-spacing: .01em; color: #fff; }
+.jq-line { display: flex; gap: var(--g-lg); align-items: baseline; font: 500 26px/34px var(--f-ui); color: var(--d-on-surface-variant); }
+.jq-n { font: 600 26px/34px var(--f-mono); color: var(--crew-bright); }
+.jq-n:empty { display: none; }
+.jq-vote { min-height: 24px; font: 600 18px/24px var(--f-mono); color: var(--lakshmi-bright); }
+
 /* ---------------------------------------------------------------- the presenter's dock (mouse only; auto-hides) */
 #viewport:not(.cursor-on) { cursor: none; }
 #dock {
