@@ -197,7 +197,11 @@ for (const step of VOTED) {
   const keys = await P.evaluate(() => window.__ride.screens.map((s) => s.key));
   await advanceTo(keys[keys.indexOf(voteKey) - 1]);
   for (const k of ["a", "b", "C", "4"]) await press(k);
-  check(N, "A–D before voting opens: no pick", !(await dec(id)));
+  check(N, "A–D before the question screen: no pick", !(await dec(id)));
+  if (step.type === "question") {
+    const st = await serverState();
+    check(N, "situation screen: voting already open on the question, timer running", st.slot === id && st.phase === "open" && st.vote?.running && st.session);
+  }
   // Stale pick: the previous step's decision came from a presenter pick; it must not reach this step
   await next();
   check(N, "voting opens (server phase open, session with A–D)", await until(async () => { const st = await serverState(); return st.slot === id && st.phase === "open" && st.session; }));
@@ -238,8 +242,13 @@ for (const step of VOTED) {
       await until(async () => (await serverState()).phase === "open" && !(await dec(id)));
     }
   }
-  // Presenter pick overrides; 0 brings back the vote winner (D)
+  // Clicker safety: plain letters (and B alone) don't touch a clear winner
+  await press("c");
   await press("b");
+  await sleep(300);
+  check(N, "plain C and B on a clear winner (D): no change", (await dec(id))?.winner === "D" && (await dec(id)).source === "votes");
+  // Shift + letter overrides; 0 brings back the vote winner (D)
+  await press("Shift+B");
   d = await waitDecision(id, (x) => x?.winner === "B");
   const tagB = (await bars()).find((x) => x.id === "B");
   check(N, "presenter pick B overrides D (source presenter, tagged)", d && d.source === "presenter" && tagB?.pick && (await domText("[data-status]")).includes(`${C.ui.presenterPick}: B`), JSON.stringify(d));
@@ -275,8 +284,11 @@ for (const step of VOTED) {
   check(N, "tie: phones told it's a tie", (await phoneState()).tie === true);
   check(N, "tie: the reveal waits", !(await next()));
   await press("b");
-  d = await waitDecision(id, (x) => x?.winner === "B");
-  check(N, "tie broken by the presenter (B, source tie-presenter)", d && d.source === "tie-presenter");
+  await sleep(300);
+  check(N, "tie: B alone doesn't pick", !(await dec(id))?.winner);
+  await press("a");
+  d = await waitDecision(id, (x) => x?.winner === "A");
+  check(N, "tie broken by a plain letter (A, source tie-presenter)", d && d.source === "tie-presenter");
 
   // Reopen + 15 s + a vote race with the lock: every 200 is in the decision, every 409 is not
   await press("v");
@@ -319,7 +331,7 @@ for (const step of VOTED) {
   if (step.type === "question") {
     // the presenter re-confirms the room's answer as a pick: the next step must still go by its own votes
     await press("ArrowLeft");
-    await press(W.toLowerCase());
+    await press(`Shift+${W}`);
     await waitDecision(id, (x) => x?.source === "presenter");
     await next();
     prevStep = id;
@@ -406,7 +418,7 @@ for (const step of VOTED) {
   await advanceTo(`${step.id}-vote`);
   await next(); // lock without a pick
   check(N, "locked without a pick: the reveal waits", !(await next()) && !(await dec(step.id)));
-  await press(HOST[step.id].toLowerCase());
+  await press(`Shift+${HOST[step.id]}`);
   const d = await dec(step.id);
   check(N, `the presenter's pick (${HOST[step.id]}) is the decision`, d?.winner === HOST[step.id] && d.source === "presenter");
   await next();
@@ -423,17 +435,26 @@ await castAll("guess", majority("D"));
 await until(async () => (await S()).tallies.guess?.n === 6);
 await next();
 await waitDecision("guess");
-await advanceTo("q1-vote");
-// The real phone: taps B, then "Change my answer" and A: one vote, counted once, as A
+await advanceTo("listen-adilabadA");
+const sess0 = await P.evaluate(() => window.__ride.state.vote.id);
+// The real phone (on the situation screen: voting is already open): taps B, then "Change my answer" and A: one vote, counted once, as A
 await phone.waitForSelector('[data-a="B"]', { timeout: 8000 });
 await phone.click('[data-a="B"]');
 await until(async () => (await S()).tallies.q1?.counts.B === 1);
 await phone.click("[data-change]");
 await phone.click('[data-a="A"]');
 const changed = await until(async () => { const t = (await S()).tallies.q1; return t?.n === 1 && t.counts.A === 1 && !t.counts.B; });
+const qa = await vote(500, "q1", "A");
+await until(async () => (await S()).tallies.q1?.counts.A === 2);
+const qc = await vote(500, "q1", "C");
+const moved = await until(async () => { const t = (await S()).tallies.q1; return t?.n === 2 && t.counts.A === 1 && t.counts.C === 1; }, 2000);
+check("Q1 (phone)", "simulated phone A → C: projector tally moves the vote at once", qa.data.ok && qc.data.changed && !!moved, JSON.stringify((await S()).tallies.q1));
 check("Q1 (phone)", "the real phone changes its answer: counted once, as the new answer", !!changed, JSON.stringify((await S()).tallies.q1));
 await castAll("q1", majority("A"));
-await until(async () => (await S()).tallies.q1?.n === 7);
+await until(async () => (await S()).tallies.q1?.n === 8);
+await next(); // to the question screen: same session, same votes, no lock
+const st1 = await S();
+check("Q1 (phone)", "situation → question: timer and votes kept, still open", st1.vote.id === sess0 && st1.tallies.q1?.n === 8 && !st1.closed.q1 && (await serverState()).phase === "open");
 await press("l"); // the presenter switches to Host mode (as when the server is lost)
 await until(() => P.evaluate(() => !window.__ride.live.on), 4000);
 await next(); // lock in Host mode: no server decision, the presenter picks

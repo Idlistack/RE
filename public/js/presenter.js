@@ -1284,11 +1284,26 @@ function showClock(root, ms, frac, paused, up = false) {
   });
   root.querySelectorAll("[data-meter]").forEach((m) => (m.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`));
 }
+/** The voted step whose voting runs on this screen: the question screen, and the situation screen before it. */
+function voteStepAt(s) {
+  if (s?.beat === "vote") return stepOf(C, s);
+  if (s?.beat === "listen") return ctxOf(s, stopOf(C, s));
+  return null;
+}
 function updateTimers() {
   const s = scr();
   const root = current();
   if (!root) return;
-  // Voting stays open until the presenter locks it: the countdown is a guide, and at 0 it says so
+  // Voting locks when the countdown ends (or when the presenter locks or moves on to the reveal)
+  const vs = voteStepAt(s);
+  if (vs && !busy && !modalOpen) {
+    const v = voteView();
+    if (v.slot === vs.id && v.running && v.remainingMs <= 0 && !S.closed[vs.id]) {
+      if (s.beat === "vote") return next();
+      lockVotes(vs.id);
+      return commit();
+    }
+  }
   if (s.beat === "vote") {
     const v = voteView();
     const on = v.slot === s.slot && !v.locked && !S.closed[s.slot];
@@ -1338,7 +1353,10 @@ function go(t) {
     return;
   }
   S.i = t;
-  if (s.beat === "vote" && fwd && S.vote.slot !== s.slot && !S.closed[s.slot] && !S.decisions[s.slot]) startVote(s.slot);
+  // Voting opens with the question: on the situation screen or the question screen, whichever comes first (moving
+  // between them keeps the countdown and the votes)
+  const vs = voteStepAt(s);
+  if (vs && S.vote.slot !== vs.id && !S.closed[vs.id] && !S.decisions[vs.id]) startVote(vs.id);
   if (s.beat === "locked" && !S.closed[s.slot]) lockVotes(s.slot);
   if (s.beat === "reveal") sound.reveal();
   if (s.beat === "fired") sound.roar();
@@ -1404,14 +1422,19 @@ function extendTimer(sec = cfg("extendSeconds", 15)) {
  *  Live: only once its votes are locked, and the server records it in the step's decision. Host mode: on the
  *  question (show of hands) or once locked; it makes the decision here. Never before voting opens, never after the
  *  reveal, never for another step. */
-function enterPick(index) {
+// Clicker safety: plain B never picks (a clicker's blank-screen key); in Live mode a plain letter (or a click) picks
+// only on a tie or no votes, and Shift + letter overrides a clear vote winner.
+function enterPick(index, { force = false, key = false } = {}) {
   const s = scr();
   const step = stepOf(C, s);
   if (!step || !isVoteStep(step) || !["vote", "locked"].includes(s.beat)) return;
   const o = index === -1 ? null : step.options[index];
   if (index !== -1 && !o) return;
+  if (key && index === 1 && !force) return toast("B alone never picks. Shift + B picks B.");
   if (live.on) {
     if (!S.closed[s.slot]) return toast("Lock the votes first (→), then pick.");
+    const d = decisionOf(step);
+    if (o && !force && d && !["tie-presenter", "no-votes"].includes(d.source)) return toast("The votes have a clear winner. Shift + letter overrides it.");
     return sendPick(step.id, o ? o.id : null);
   }
   if (!o) delete S.decisions[step.id];
@@ -1630,7 +1653,7 @@ function runCommand(c) {
     case "closeVote": return toggleVote();
     case "pause": return pauseTimer();
     case "extend": return extendTimer(Number(c.arg) || cfg("extendSeconds", 15));
-    case "key": return typeof c.key === "string" && handleKey(c.key);
+    case "key": return typeof c.key === "string" && handleKey(c.key, !!c.shift);
     case "pick": return enterPick(Number(c.arg));
     case "mute": return toggleMute();
     case "joinQr": return toggleJoinQr();
@@ -1808,12 +1831,13 @@ function applyServerState(st) {
   if (!st || !live.on) return;
   if (st.round !== S.round) wipeRound(st.round);
   // The live tally for the step on screen (the bars while voting is open)
-  if (st.tally && st.slot === scr().slot && !S.closed[st.slot]) S.tallies[st.slot] = st.tally;
+  const here = voteStepAt(scr())?.id || scr().slot;
+  if (st.tally && st.slot === here && !S.closed[st.slot]) S.tallies[st.slot] = st.tally;
   // The decisions are the server's records: mirrored as they are (Host-mode ones not yet adopted stay until they are)
   if (st.decisions) {
     const keep = Object.fromEntries(Object.entries(S.decisions).filter(([k, d]) => d.offline && !st.decisions[k]));
     S.decisions = { ...keep, ...st.decisions };
-    if (st.slot === scr().slot && S.decisions[st.slot]) S.tallies[st.slot] = S.decisions[st.slot].tally;
+    if (st.slot === here && S.decisions[st.slot]) S.tallies[st.slot] = S.decisions[st.slot].tally;
   }
   if (typeof st.riders === "number") live.riders = st.riders;
   save();
@@ -1827,6 +1851,12 @@ function desired() {
   // about). choices: the room's choice at each question revealed up to here (the server's records), for the phones'
   // dashboard. session: the voting session while it's open, with the step's option ids (no other answer counts).
   const choices = Object.fromEntries(trip().choices.map((c) => [c.step, c.option]));
+  const vs = voteStepAt(s);
+  // The situation screen with voting open: the server and phones are on the question (its slot, phase open)
+  if (s.beat === "listen" && vs && S.vote.slot === vs.id && !S.closed[vs.id]) {
+    if (!S.vote.id) S.vote.id = newId();
+    return { slot: vs.id, phase: "open", ctx: vs.id, session: { id: S.vote.id, options: vs.options.map((o) => o.id) }, choices };
+  }
   const phase = phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot));
   const step = stepOf(C, s);
   if (phase === "open" && !S.vote.id) S.vote.id = newId(); // a countdown saved before sessions had ids
@@ -1838,7 +1868,7 @@ function syncServer() {
   const want = { ...desired(), seq: Date.now() * 1000 + (seqN++ % 1000) };
   const s = scr();
   const v = voteView();
-  const vote = s.beat === "vote" && v.slot === s.slot ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, locked: v.locked || !!S.closed[s.slot] } : null;
+  const vote = v.slot === want.slot && (s.beat === "vote" || s.beat === "listen") ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, locked: v.locked || !!S.closed[s.slot] } : null;
   live.chain = live.chain.then(async () => {
     if (!live.on) return;
     try {
@@ -1893,7 +1923,7 @@ function toggleJoinQr(on = !joinQrOn) {
 }
 
 // ------------------------------------------------------------------ keyboard (and clickers)
-function handleKey(k) {
+function handleKey(k, shift = false) {
   if (scr().focus && (k === "ArrowDown" || k === "ArrowUp")) return scrollSite(k === "ArrowDown" ? 320 : -320), true;
   if (["ArrowRight", " ", "PageDown", "Enter"].includes(k)) return next(), true;
   if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) return back(), true;
@@ -1905,7 +1935,7 @@ function handleKey(k) {
   if (k === "l" || k === "L") return runCommand({ cmd: "mode" }), true;
   if (/^[1-9]$/.test(k)) return enterPick(Number(k) - 1), true;
   if (k === "0") return enterPick(-1), true;
-  if (/^[a-dA-D]$/.test(k)) return enterPick(k.toUpperCase().charCodeAt(0) - 65), true;
+  if (/^[a-dA-D]$/.test(k)) return enterPick(k.toUpperCase().charCodeAt(0) - 65, { force: shift, key: true }), true;
   return false;
 }
 addEventListener("keydown", (e) => {
@@ -1914,7 +1944,7 @@ addEventListener("keydown", (e) => {
   if (k === "q" || k === "Q") return e.preventDefault(), toggleJoinQr();
   if (k === "Escape" && joinQrOn) return e.preventDefault(), toggleJoinQr(false);
   if (k === "f" || k === "F") return e.preventDefault(), document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {});
-  if (handleKey(k)) e.preventDefault();
+  if (handleKey(k, e.shiftKey)) e.preventDefault();
 });
 
 window.__ride = { get state() { return S; }, get screens() { return SCREENS; }, get live() { return live; }, nextLabel: () => nextLabel(SCREENS, S.i), trip: () => trip(), busy: () => busy };

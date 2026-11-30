@@ -253,6 +253,7 @@ export class Game {
     else addToTally(t, answer);
     this.ctx.storage.put(key, answer);
     this.ctx.storage.put("state", s);
+    this.sendTo("presenter", this.publicState(true)); // the projector's bars move at once (a new or a changed vote)
     this.scheduleBroadcast(false);
     return [{ ok: true, answer, changed: !!previous, state: this.publicState(false) }, 200];
   }
