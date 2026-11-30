@@ -22,7 +22,7 @@ The ride is the team building an early-warning system; each question is one buil
 node, the place and under it its steps (Adilabad: Data · Delivery, Nagpur: Privacy, Jhansi: System; Red Hat Mono),
 each with ✓ done or ! shortcut in front; the current place is one filled pill in its rider's colour.
 
-Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
+Lobby → Tech4Good Community → Today's ride (the prologue card) → cold open (3 cards) → title → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
 the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
 (Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3;
 the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,

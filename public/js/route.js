@@ -43,17 +43,17 @@ export function buildScreens(C) {
   const out = [];
   const add = (o) => out.push({ stop: -1, step: null, ...o, i: out.length });
   add({ key: "lobby", slot: "lobby", beat: "lobby" });
+  // Tech4Good Community first, then today's ride, then the cold open and the title
+  add({ key: "crew", slot: "crew", beat: "crew", enter: C.lobby.button });
+  // Today's ride: one composed card in four reveals (the headline, the problem, the idea, the mission)
+  if (C.prologue) ["Today's ride", "The problem", "The idea", "The mission"].forEach((enter, k) => add({ key: `story${k + 1}`, slot: `story${k + 1}`, beat: "crewClose", line: k, enter }));
   // The cold open: one scene, the cards face down; each click turns one over (who they are and their story);
   // they all stay side by side, then the last line appears under them
   const cards = C.coldOpen.cards || [];
-  add({ key: "cold0", slot: "cold0", beat: "cold", line: -1, enter: C.lobby.button });
+  add({ key: "cold0", slot: "cold0", beat: "cold", line: -1, enter: "The cold open" });
   cards.forEach((_, k) => add({ key: `cold${k + 1}`, slot: `cold${k + 1}`, beat: "cold", line: k, enter: k ? "Turn the next card" : "Turn the first card" }));
   if (C.coldOpen.line) add({ key: "coldLine", slot: "coldLine", beat: "cold", line: cards.length, enter: "The last line" });
   add({ key: "title", slot: "title", beat: "title", enter: "Show the title" });
-  add({ key: "crew", slot: "crew", beat: "crew", enter: "Who's riding" });
-  // Today's ride: the prologue story, one line per click, on the same card (earlier lines stay, dimmed)
-  // Today's ride: one composed card in four reveals (the headline, the problem, the idea, the mission)
-  if (C.prologue) ["Today's ride", "The problem", "The idea", "The mission"].forEach((enter, k) => add({ key: `story${k + 1}`, slot: `story${k + 1}`, beat: "crewClose", line: k, enter }));
   add({ key: "ignite", slot: "ignite", beat: "ignite", enter: "Start the engine" });
   add({ key: "fired", slot: "fired", beat: "fired", enter: "Fire it up", transient: true });
   if (C.rules) add({ key: "rules", slot: "rules", beat: "rules", enter: "The rules of the road" });

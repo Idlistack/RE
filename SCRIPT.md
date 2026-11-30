@@ -15,6 +15,19 @@ Generated from `public/content/en.json` by `node tools/script.mjs`, in screen or
 - **Host mode line:** Answer with a show of hands at every stop.
 - **Phones:** You're on board. Look up.
 
+## Who's riding
+
+**Tech4Good Community**: We help organisations build, use and adopt technology.
+
+_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click._
+
+Today's ride (one composed card, four clicks; nothing dims):
+1. TODAY'S RIDE · **Riding to Delhi with a conservation team.**
+2. THE PROBLEM (left panel): Tigers are attacking cattle near forest villages.
+3. THE IDEA (right panel): An early-warning system that tells families before dark.
+4. Mission strip: By Delhi, they need a plan. Every stop is one decision: Data · Delivery · Privacy · System (the same steps glow on the route bar)
+_Presenter note (not on screen): Four clicks on one card: the headline, the problem, the idea, then the mission (the four steps glow on the route bar)._
+
 ## Cold open
 
 3 cards face down (a blank avatar, “???” and the place). Each click turns one over: the person, their role (highlighted) and their hook.
@@ -29,19 +42,6 @@ _Presenter note (not on screen): Three cards, face down. Turn one at a time and 
 ## Title
 
 **THE RIDE** / Bengaluru → Travancore Palace
-
-## Who's riding
-
-**Tech4Good Community**: We help organisations build, use and adopt technology.
-
-_Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click._
-
-Today's ride (one composed card, four clicks; nothing dims):
-1. TODAY'S RIDE · **Riding to Delhi with a conservation team.**
-2. THE PROBLEM (left panel): Tigers are attacking cattle near forest villages.
-3. THE IDEA (right panel): An early-warning system that tells families before dark.
-4. Mission strip: By Delhi, they need a plan. Every stop is one decision: Data · Delivery · Privacy · System (the same steps glow on the route bar)
-_Presenter note (not on screen): Four clicks on one card: the headline, the problem, the idea, then the mission (the four steps glow on the route bar)._
 
 ## Ignition
 
