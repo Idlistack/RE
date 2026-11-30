@@ -73,7 +73,8 @@ _Presenter note (not on screen): A quick guess, not one of the four questions. L
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
 - TAKEAWAY: **Anyone can build now.**
-- Next: Let's go where the problems are. Adilabad, the forest edge, with Meera. (pill: Meera)
+- WHAT'S NEXT: “Let's go where the problems are.”
+- Next: The forest edge, with Meera. (pill: Meera)
 
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
 
@@ -96,9 +97,9 @@ _Presenter note (not on screen): The facts, to say aloud: 10 years of tiger and 
 _Presenter note (not on screen): The AI has identified a pattern. But has it seen the whole picture?_
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Meera joins the convoy here):
-- TAKEAWAY: **AI only sees what was recorded. Old records miss new danger.**
-- WHAT'S NEXT, the room's choice decides the line: A: “Three villages are warned. Lakshmi receives the list.” · B: “The guards' information adds another village. The updated list reaches Lakshmi.” · C: “The map check gives Lakshmi a more thorough list, though some gaps remain.” · D: “The expert finally confirms the list. Lakshmi receives it with less daylight left.”
-- Next: The village square, with Lakshmi. Meera joins the convoy. (pill: Lakshmi)
+- TAKEAWAY: **AI only sees what was recorded.**
+- WHAT'S NEXT, the room's choice decides the line: A: “Three villages warned. One is Lakshmi's.” · B: “The guards add a village. One is Lakshmi's.” · C: “The map check finds Lakshmi's village too.” · D: “The expert confirms. Lakshmi's village, with less daylight.”
+- Next: Lakshmi has to warn her village. Meera joins the convoy. (pill: Lakshmi)
 
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
 
@@ -122,9 +123,9 @@ _Presenter note (not on screen): The facts, to say aloud: 300 families to warn b
 | D | Send volunteers to every home | Too safe | +1 hr 30 min, +₹600 | Every home visited, the last ones after dark. |
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Lakshmi joins the convoy here):
-- TAKEAWAY: **A warning only counts if people can hear and understand it.**
-- WHAT'S NEXT, the room's choice decides the line: A: “The voice calls reach the families.” · B: “The texts are out.” · C: “The village heads spread the word. Some families hear it late.” · D: “Every home is visited, but the last families hear the warning after dark.”
-- Next: Nagpur, the checkpost. Meera and Lakshmi hand their data to Arif to sort. Lakshmi joins the convoy. (pill: Arif)
+- TAKEAWAY: **A warning only counts if people understand it.**
+- WHAT'S NEXT, the room's choice decides the line: A: “The voice calls reach the families.” · B: “The texts are sent.” · C: “The village heads spread the word.” · D: “Volunteers reach every home, some after dark.”
+- Next: Meera and Lakshmi send their data to Arif. Lakshmi joins the convoy. (pill: Arif)
 
 ## Petrol pump · On the road to Nagpur (no question)
 
@@ -161,8 +162,9 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 | D | Nothing. We go through the records by hand | Too safe | +1 hr, +₹500 | Nothing exposed, but nothing found in time. |
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Arif joins the convoy here):
-- TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is the question our Insight Out programme works on. (optional QR: config.insightOut.qrUrl, empty, so none)
-- Next: Jhansi, the broken bridge. Now Meera, Lakshmi and Arif must work as one team. Arif joins the convoy. (pill: Conservation team)
+- TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is what our Insight Out programme works on. (optional QR: config.insightOut.qrUrl, empty, so none)
+- WHAT'S NEXT, the room's choice decides the line: A: “The records are cleaned. The AI starts.” · B: “The AI finds patterns. Nobody can be traced.” · C: “The AI finds patterns. The data stays with us.” · D: “Nothing shared. Nothing found in time.”
+- Next: Now the three must work as one team. Arif joins the convoy. (pill: Conservation team)
 _Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
 
 ## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
@@ -189,8 +191,9 @@ Voices (the team card):
 _Presenter note (not on screen): After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”_
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
-- TAKEAWAY: **A warning system is only as strong as its weakest link.**
-- Next: The convoy heads for Delhi.
+- TAKEAWAY: **A system is only as strong as its weakest link.**
+- WHAT'S NEXT, the room's choice decides the line: A: “The tools are linked. The system is live.” · B: “One shared system. The system is live.” · C: “Every step checked. The system is live, slower.” · D: “The system is still being built.”
+- Next: On to Delhi. Let's see how the night went.
 
 ## Stop 6 of 6 · Travancore Palace · The gathering
 

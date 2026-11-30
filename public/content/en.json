@@ -360,7 +360,8 @@
       ],
       "bridge": {
         "takeaway": "Anyone can build now.",
-        "next": "Let's go where the problems are. Adilabad, the forest edge, with Meera."
+        "lead": "Let's go where the problems are.",
+        "next": "The forest edge, with Meera."
       }
     },
     {
@@ -418,12 +419,6 @@
           "note": "The AI has identified a pattern. But has it seen the whole picture?"
         }
       ],
-      "storySoFar": [
-        {
-          "persona": "meera",
-          "text": "Meera found the risk."
-        }
-      ],
       "note": "Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's.",
       "summary": "AI flags three villages at risk tonight.",
       "factsNote": [
@@ -446,14 +441,14 @@
         }
       ],
       "bridge": {
-        "takeaway": "AI only sees what was recorded. Old records miss new danger.",
+        "takeaway": "AI only sees what was recorded.",
         "byChoice": {
-          "A": "Three villages are warned. Lakshmi receives the list.",
-          "B": "The guards' information adds another village. The updated list reaches Lakshmi.",
-          "C": "The map check gives Lakshmi a more thorough list, though some gaps remain.",
-          "D": "The expert finally confirms the list. Lakshmi receives it with less daylight left."
+          "A": "Three villages warned. One is Lakshmi's.",
+          "B": "The guards add a village. One is Lakshmi's.",
+          "C": "The map check finds Lakshmi's village too.",
+          "D": "The expert confirms. Lakshmi's village, with less daylight."
         },
-        "next": "The village square, with Lakshmi. Meera joins the convoy."
+        "next": "Lakshmi has to warn her village. Meera joins the convoy."
       }
     },
     {
@@ -511,16 +506,6 @@
           ]
         }
       ],
-      "storySoFar": [
-        {
-          "persona": "meera",
-          "text": "Meera found the risk."
-        },
-        {
-          "persona": "lakshmi",
-          "text": "Lakshmi worked to warn the families."
-        }
-      ],
       "note": "Lakshmi has a register of the 300 families in the area, with their phone numbers and village locations.",
       "summary": "300 families, basic phones, before dark.",
       "factsNote": [
@@ -543,14 +528,14 @@
         }
       ],
       "bridge": {
-        "takeaway": "A warning only counts if people can hear and understand it.",
+        "takeaway": "A warning only counts if people understand it.",
         "byChoice": {
           "A": "The voice calls reach the families.",
-          "B": "The texts are out.",
-          "C": "The village heads spread the word. Some families hear it late.",
-          "D": "Every home is visited, but the last families hear the warning after dark."
+          "B": "The texts are sent.",
+          "C": "The village heads spread the word.",
+          "D": "Volunteers reach every home, some after dark."
         },
-        "next": "Nagpur, the checkpost. Meera and Lakshmi hand their data to Arif to sort. Lakshmi joins the convoy."
+        "next": "Meera and Lakshmi send their data to Arif. Lakshmi joins the convoy."
       }
     },
     {
@@ -624,20 +609,6 @@
               "outcome": "Nothing exposed, but nothing found in time."
             }
           ]
-        }
-      ],
-      "storySoFar": [
-        {
-          "persona": "meera",
-          "text": "Meera found the risk."
-        },
-        {
-          "persona": "lakshmi",
-          "text": "Lakshmi warned the families."
-        },
-        {
-          "persona": "arif",
-          "text": "Arif protected their data."
         }
       ],
       "note": "Meera wants to use AI to find deeper patterns across the records. But the information they've collected isn't just numbers. It holds names, phone numbers and exact locations, and some villages have only a few families. (The spreadsheet shown on screen uses made-up sample data.)",
@@ -738,9 +709,15 @@
       ],
       "bridge": {
         "takeaway": "Removing names isn't enough. Share only what's needed.",
-        "insight": "This is the question our Insight Out programme works on.",
+        "insight": "This is what our Insight Out programme works on.",
         "highlight": "Insight Out",
-        "next": "Jhansi, the broken bridge. Now Meera, Lakshmi and Arif must work as one team. Arif joins the convoy.",
+        "byChoice": {
+          "A": "The records are cleaned. The AI starts.",
+          "B": "The AI finds patterns. Nobody can be traced.",
+          "C": "The AI finds patterns. The data stays with us.",
+          "D": "Nothing shared. Nothing found in time."
+        },
+        "next": "Now the three must work as one team. Arif joins the convoy.",
         "note": "Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely."
       }
     },
@@ -817,29 +794,17 @@
           "note": "After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”"
         }
       ],
-      "storySoFar": [
-        {
-          "persona": "meera",
-          "text": "Meera found the risk."
-        },
-        {
-          "persona": "lakshmi",
-          "text": "Lakshmi warned the families."
-        },
-        {
-          "persona": "arif",
-          "text": "Arif protected their data."
-        },
-        {
-          "persona": "crew",
-          "text": "Together, they connected it all."
-        }
-      ],
       "summary": "Reports, the AI and the warnings, linked.",
       "teamName": "Conservation team",
       "bridge": {
-        "takeaway": "A warning system is only as strong as its weakest link.",
-        "next": "The convoy heads for Delhi."
+        "takeaway": "A system is only as strong as its weakest link.",
+        "byChoice": {
+          "A": "The tools are linked. The system is live.",
+          "B": "One shared system. The system is live.",
+          "C": "Every step checked. The system is live, slower.",
+          "D": "The system is still being built."
+        },
+        "next": "On to Delhi. Let's see how the night went."
       }
     },
     {

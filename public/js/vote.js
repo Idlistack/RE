@@ -246,7 +246,7 @@ function revealHTML(step, mem) {
 function bridgeHTML(s, stop) {
   const B = stop.bridge;
   const q = [...stop.steps].reverse().find(isVoteStep);
-  const choice = movesClock(q) && state.pick ? B.byChoice?.[state.pick] : "";
+  const choice = (movesClock(q) && state.pick ? B.byChoice?.[state.pick] : "") || B.lead || "";
   const nx = nextPeople(C, s.stop);
   const who = nx ? (nx.team ? teamPill(C, nx.team, "label-sm", nx.name) : pill(C, nx.persona, undefined, "label-sm")) : "";
   return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>${insightLink()}` : ""}</section>

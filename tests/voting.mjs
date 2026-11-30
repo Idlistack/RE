@@ -379,6 +379,7 @@ const RUNS = [
   ["all-too-safe", routeChoices("over-cautious")],
   ["mixed", { q1: "A", q2: "C", q3: "B", q4: "A" }],
   ["mixed-2", { q1: "A", q2: "A", q3: "B", q4: "A" }],
+  ["mixed-3", { q1: "C", q2: "A", q3: "B", q4: "D" }],
 ];
 for (const [name, choices] of RUNS) {
   await freshRide();
@@ -410,7 +411,7 @@ for (const [name, choices] of RUNS) {
       await advanceTo(`bridge-${st.id}`);
       const k = QS.findIndex((q) => q.id === step.id);
       const line = await domText(".br-choice");
-      const want = step.type === "question" ? st.bridge.byChoice?.[W] || "" : "";
+      const want = (step.type === "question" ? st.bridge.byChoice?.[W] : "") || st.bridge.lead || "";
       const tk = await trackerNow();
       const tkWant = trackerWant(k, choices);
       check(name, `${st.id} Takeaway + Lead: takeaway, the line for ${step.type === "question" ? W : "the guess"}, Next; steps ${tkWant}`, (await domText(".br-text")) === st.bridge.takeaway && line === want && (await domText(".br-next p")).endsWith(st.bridge.next) && tk === tkWant, `"${line}" tracker "${tk}"`);

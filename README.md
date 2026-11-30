@@ -30,7 +30,7 @@ Question 4) → Stop 6 Travancore Palace (That night → Four routes → Closing
 
 **Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
 (Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "WHAT'S NEXT", the
-line for the room's choice (`byChoice`, from the stored decision) with a bar in the rider's colour, then "Next:" with
+line for the room's choice (`byChoice`, from the stored decision; or a fixed `lead`, the Hakki stop) with a bar in the rider's colour, then "Next:" with
 the next persona's pill. The left column fades in, then the right; the rider joins the convoy on this card.
 
 **Four routes** at the palace: the four routes and the room's own line (with its arrival, fuel and hidden costs), and
@@ -162,7 +162,6 @@ optionally `insight` / `highlight` and a presenter `note`), and for a team stop 
 question option has `text`, `type`, `minutes`, `rupees`, an optional `bolt`, an `outcome` (the reveal's line) and a
 `why` (its one-line trade-off; kept in the file, not shown yet). Steps and hidden costs can carry a `note`
 too; a hidden cost's `riders` are the riders whose bikes carry its marker (Q4's: all three; never the Tech4Good crew).
-`storySoFar` is kept in the file but no longer shown: the header shows only "Stop n of 6 · Place".
 Step types: `look`, `guess`, `question`, `dash`, `night` (rows of cases matched against the room's choices),
 `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.

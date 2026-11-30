@@ -695,7 +695,7 @@ function nextPill(si) {
 function bridgeHTML(s, stop) {
   const B = stop.bridge;
   const q = ctxOf(s, stop);
-  const choice = q && movesClock(q) ? B.byChoice?.[roomChoice(q)] : "";
+  const choice = (q && movesClock(q) ? B.byChoice?.[roomChoice(q)] : "") || B.lead || "";
   const hl = B.highlight ? esc(B.highlight) : "";
   const insight = B.insight ? esc(B.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
   const np = nextPill(s.stop);
