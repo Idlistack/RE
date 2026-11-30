@@ -26,7 +26,7 @@ Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rule
 the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
 (Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3;
 the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
-Question 4) → Stop 6 Travancore Palace (That night → Four routes → Closing → Sign-off).
+Question 4) → Stop 6 Travancore Palace (That night → The early-warning system you designed → Four routes → Closing → Sign-off).
 
 **Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
 (Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "WHAT'S NEXT", the
@@ -159,11 +159,11 @@ same facts as sentences, in the presenter's notes), `summary` (the phones' one l
 the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
 `intro` (`lines`: the character intro, one short centred card before the situation; the rider waits by the road), `bridge` (the Takeaway + Lead card after the stop: `takeaway`, `byChoice` { A–D } for the room's choice, `next`, and
 optionally `insight` / `highlight` and a presenter `note`), and for a team stop `teamName` (the card's header). Each
-question option has `text`, `type`, `minutes`, `rupees`, an optional `bolt`, an `outcome` (the reveal's line) and a
+question option has `text`, `type`, `minutes`, `rupees`, an optional `bolt`, an `outcome` (the reveal's line), a `principle` (its plain meaning on the end scene) and a
 `why` (its one-line trade-off; kept in the file, not shown yet). Steps and hidden costs can carry a `note`
 too; a hidden cost's `riders` are the riders whose bikes carry its marker (Q4's: all three; never the Tech4Good crew).
 Step types: `look`, `guess`, `question`, `dash`, `night` (rows of cases matched against the room's choices),
-`routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
+`design` (the system you designed: the room's `principle` per build step), `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
 `config.insightOut.qrUrl` (optional, empty by default): when set, a small QR card ("Insight Out · Fill the form", the

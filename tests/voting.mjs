@@ -351,6 +351,11 @@ async function endScreens(label, choices, p = P) {
     const want = nightLines(night, (q) => choices[q]).map((r) => r.text).join(" | ");
     check(label, "That night rows match the choices", (await domText(".night-rows .n-text", p)) === want);
   }
+  const design = C.stops.flatMap((s) => s.steps).find((s) => s.type === "design");
+  await advanceTo(design.id, p);
+  const dRows = await domText(".ds-rows li", p);
+  const dWant = C.build.steps.map((b) => b.label + opt(QS.find((q) => q.id === b.step), choices[b.step]).principle).join(" | ");
+  check(label, "the system you designed: four rows = the room's meanings", dRows === dWant, dRows);
   const routesStep = C.stops.flatMap((s) => s.steps).find((s) => s.type === "routes");
   await advanceTo(routesStep.id, p);
   // Each hidden cost: planted only by its step's shortcut, due on the DETOUR screen at the stop in its breaksAt

@@ -456,7 +456,7 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "routes", "closing", "signoff", "rules", "bridge"];
+const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "design", "routes", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
   if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
@@ -513,6 +513,7 @@ function cardHTML(s, stop) {
   if (s.beat === "detour") return detourHTML(s);
   if (s.beat === "dash") return dashHTML(s);
   if (s.beat === "night") return nightHTML(s);
+  if (s.beat === "design") return designHTML(s);
   if (s.beat === "routes") return routesHTML();
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
   if (s.beat === "bridge") return bridgeHTML(s, stop);
@@ -743,6 +744,16 @@ function nightHTML(s) {
     <ul class="night-rows">${rows.map((r, k) => `<li data-p="${esc(r.persona)}" data-tone="${esc(r.tone)}" style="--k:${k}">${avatar(C, r.persona, "n-av")}<span class="n-label">${esc(r.label)}</span><span class="n-text">${esc(r.text)}</span></li>`).join("")}</ul>
     ${step.line ? `<p class="night-line balance">${esc(step.line)}</p>` : ""}
   </div>`;
+}
+/** The early-warning system you designed: one row per build step, the room's choice as a plain meaning
+ *  (option.principle, from the stored decision). The rows fade in one by one. */
+function designHTML(s) {
+  const step = stepOf(C, s);
+  const rows = (C.build?.steps || []).map((b, k) => {
+    const o = optionOf(STEP[b.step], choiceOf(b.step));
+    return o ? `<li style="--k:${k}"><span class="ds-l">${esc(b.label)}</span><span class="ds-m">${esc(o.principle || "")}</span></li>` : "";
+  }).join("");
+  return `<div class="card design" data-p="crew"><h1 class="ds-title balance">${esc(step.title)}</h1><ul class="ds-rows">${rows}</ul></div>`;
 }
 /** The four routes, worked out from the content, with the room's own line; one line under them. */
 function routesHTML() {

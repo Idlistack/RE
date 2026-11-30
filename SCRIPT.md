@@ -214,6 +214,16 @@ _Presenter note (not on screen): After the reveal (about 60 seconds): “We've s
 - Warnings: Q4 = A → “Warnings ran on old data.” · Q4 = D → “Warnings waited for the new system.” · otherwise → “Warnings stayed up to date.”
 _Presenter note (not on screen): Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way._
 
+**The early-warning system you designed** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):
+
+| Step | A | B | C | D |
+|---|---|---|---|---|
+| Data | Trust the AI as it is | Check the AI with local knowledge | Verify every prediction | Wait for certainty |
+| Delivery | Reach people the way they listen | Send fast, even if some miss it | Go through people they trust | Reach everyone, however long it takes |
+| Privacy | Hide names, keep exact places | Share only what's needed | Keep all data in-house | Keep AI out of it |
+| System | Patch existing tools together | One simple, shared system | Check every step separately | Plan for every case first |
+_Presenter note (not on screen): Read the four lines: this is the system the room's choices built._
+
 **Four routes** (worked out by the engine), with the room's own line and its arrival, fuel and hidden costs:
 
 | Route | Picks | Arrival | Fuel | Hidden costs |

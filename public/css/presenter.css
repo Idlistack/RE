@@ -1009,3 +1009,11 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .in-who span { font: 500 18px/24px var(--f-ui); color: var(--d-on-surface-variant); }
 .in-lines { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
 .card.intro .lead-in { font: 600 28px/38px var(--f-display); color: var(--d-on-surface); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }
+
+/* The early-warning system you designed: one calm card, four rows (label, the room's meaning), fading in one by one */
+.card.design { display: flex; flex-direction: column; gap: 24px; max-width: 1000px; justify-self: center; padding: 36px 56px; }
+.ds-title { font: 700 36px/44px var(--f-display); color: var(--d-on-surface); }
+.ds-rows { display: flex; flex-direction: column; gap: 14px; }
+.ds-rows li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--d-outline-variant); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }
+.ds-l { font: 500 15px/22px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.ds-m { font: 500 24px/32px var(--f-ui); color: var(--d-on-surface); white-space: nowrap; }

@@ -228,3 +228,6 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-bridge { display: flex; flex-direction: column; gap: var(--g-sm); padding: var(--g-md) var(--g-lg); border-radius: var(--r-lg); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
 .v-bridge .v-kicker { margin: 0; text-align: left; }
 .v-choice { padding-left: var(--g-md); border-left: 4px solid var(--pc); }
+.v-design { display: flex; flex-direction: column; gap: var(--g-sm); }
+.v-design li { padding: var(--g-sm) var(--g-md); border-radius: var(--r-md); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
+.v-design .label-sm { color: var(--l-on-surface-variant); }

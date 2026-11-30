@@ -203,6 +203,13 @@ function render(force) {
       const rows = nightLines(step, choiceOf);
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p><ul class="v-night">${rows.map((r) => `<li data-p="${esc(r.persona)}" data-tone="${esc(r.tone)}"><span class="badge">${icon(personaIcon(C, r.persona))}</span><div><span class="label-sm caps">${esc(r.label)}</span><p class="title-md">${esc(r.text)}</p></div></li>`).join("")}</ul>${step.line ? `<p class="body-md muted v-line">${esc(step.line)}</p>` : ""}`);
     }
+    case "design": {
+      const rows = (C.build?.steps || []).map((b) => {
+        const o = optionOf(stepOf(C, SCREENS.find((x) => x.step === b.step)), choiceOf(b.step));
+        return o ? `<li><span class="label-sm caps">${esc(b.label)}</span><p class="title-md">${esc(o.principle || "")}</p></li>` : "";
+      }).join("");
+      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p><ul class="v-design">${rows}</ul>`);
+    }
     case "routes":
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":

@@ -138,6 +138,15 @@ for (const st of C.stops) {
       note(step.note);
       w();
     }
+    if (step.type === "design") {
+      w(`**${step.title}** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):`);
+      w();
+      w(`| Step | ${["A", "B", "C", "D"].join(" | ")} |`);
+      w("|---|---|---|---|---|");
+      for (const b of C.build.steps) w(`| ${b.label} | ${C.stops.flatMap((x) => x.steps).find((x) => x.id === b.step).options.map((o) => o.principle).join(" | ")} |`);
+      note(step.note);
+      w();
+    }
     if (step.type === "routes") {
       w(`**${C.routes.title}** (worked out by the engine), with the room's own line and its arrival, fuel and hidden costs:`);
       w();
