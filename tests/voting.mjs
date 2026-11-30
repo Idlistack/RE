@@ -8,7 +8,8 @@
 // late join, resend, changed-after-lock, wrong step, wrong round, bad letter; a vote race with the lock; reopen and
 // +15 s; a second projector tab agrees; the reveal, the phones' result and "On board" / "X / Y voted".
 // Full runs (votes only): all-best, all-careful, all-shortcuts, all-too-safe, mixed: every reveal, the clock, fuel,
-// hidden costs, That night, the ledger and the routes. Host mode: the presenter's pick always applies. Reset.
+// hidden costs, the reveal's four whys, each Takeaway + Lead card and the build tracker, That night and "Your warning
+// system" (the plan and the routes). Host mode: the presenter's pick always applies. Reset.
 import { chromium, devices } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile } from "node:fs/promises";
@@ -154,6 +155,14 @@ function routeChoices(route) {
 const bars = (p = P) => p.evaluate(() => [...document.querySelectorAll(".layer:not(.leaving) .opt[data-o]")].map((el) => ({ id: el.dataset.o, pct: el.querySelector(".pct")?.textContent || "", lead: el.classList.contains("lead"), chosen: el.classList.contains("chosen"), tie: el.classList.contains("tie"), pick: !!el.querySelector(".tag.pick") })));
 const domText = (sel, p = P) => p.evaluate((sel) => [...document.querySelectorAll(`.layer:not(.leaving) ${sel}`)].map((e) => e.textContent.trim()).join(" | "), sel);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+/** The reveal: every answer's row shows its type tag and its why, on one line; only the room's choice has chips. */
+async function whysOk(step, p = P) {
+  const rows = await p.evaluate(() => [...document.querySelectorAll(".layer:not(.leaving) .opt[data-o]")].map((el) => ({ id: el.dataset.o, chosen: el.classList.contains("chosen"), tag: el.querySelector(".why .tag")?.textContent || "", why: el.querySelector(".why-t")?.textContent || "", chips: el.querySelectorAll(".why .fx").length, clipped: (() => { const w = el.querySelector(".why-t"); return !w || w.scrollWidth > w.clientWidth + 1; })() })));
+  return rows.length === 4 && rows.every((r) => { const o = opt(step, r.id); return r.tag === C.ui.types[o.type] && r.why === o.why && !r.clipped && (r.chosen ? r.chips > 0 : r.chips === 0); });
+}
+/** The build tracker's steps on screen: "done" / "now" / "todo", with "!" for a shortcut. */
+const trackerNow = (p = P) => p.evaluate(() => [...document.querySelectorAll("#hud .tk-steps li:not(.tk-sep)")].map((li) => (li.classList.contains("done") ? "done" : li.classList.contains("now") ? "now" : "todo") + (li.classList.contains("cut") ? "!" : "")).join(" "));
+const trackerWant = (k, choices) => QS.map((q, j) => (j <= k ? "done" + (opt(q, choices[q.id]).type === "shortcut" ? "!" : "") : j === k + 1 ? "now" : "todo")).join(" ");
 /** Votes so that `win` gets 3, the next letter 2, the next 1, the last 0 (phones 0–5). */
 const majority = (win) => {
   const k = L.indexOf(win);
@@ -322,7 +331,7 @@ for (const step of VOTED) {
     check(N, "reveal: the answer marked; 'The room guessed' = the room's decision", chosen === step.answer && (await domText("[data-guessed]")).includes(`${W}.`), await domText("[data-guessed]"));
   } else {
     const o = opt(step, W);
-    check(N, "reveal: projector marks the winner, outcome line matches", chosen === W && (await domText(".outcome-line")) === o.outcome);
+    check(N, "reveal: projector marks the winner; all four answers show their type and why", chosen === W && (await whysOk(step)), await domText(".opt .why"));
     check(N, "reveal: phones get the server's winner", (await phoneState()).pick === W);
     const ph = await until(async () => { const t = await phone.evaluate(() => document.querySelector(".v-chose")?.textContent || ""); return t.includes(` ${W}`) ? t : null; });
     check(N, "reveal: the phone's result screen matches the projector", !!ph, ph);
@@ -348,22 +357,21 @@ async function endScreens(label, choices, p = P) {
     const want = nightLines(night, (q) => choices[q]).map((r) => r.text).join(" | ");
     check(label, "That night rows match the choices", (await domText(".night-rows .n-text", p)) === want);
   }
-  const ledger = C.stops.flatMap((s) => s.steps).find((s) => s.type === "ledger");
-  await advanceTo(ledger.id, p);
+  const system = C.stops.flatMap((s) => s.steps).find((s) => s.type === "system");
+  await advanceTo(system.id, p);
   // Each hidden cost: planted only by its step's shortcut, due on the DETOUR screen at the stop in its breaksAt
   const detours = visited.filter((k) => k.startsWith("detour-")).map((k) => k.slice(7));
   const keys = await p.evaluate(() => window.__ride.screens.map((s) => s.key));
   const atRightStop = detours.every((b) => keys.indexOf(`detour-${b}`) > keys.indexOf(`arrive-${C.bolts[b].breaksAt}`) || keys.indexOf(`detour-${b}`) > keys.indexOf(`ride-${C.bolts[b].breaksAt}`));
   check(label, `hidden costs planted ${planted.join(",") || "none"} came due at their stops`, JSON.stringify(detours) === JSON.stringify(planted) && atRightStop, JSON.stringify(detours));
-  const head = await domText(".ledger-head h1", p);
-  const fuel = await domText(".ledger-head .stat b", p);
-  const rows = await domText(".ledger-rows li:not(.broke) .what b", p);
-  check(label, `ledger: arrival ${clockOf(exp.minutes)}, fuel ${rupee(exp.rupees)}`, head === clockOf(exp.minutes) && fuel.startsWith(rupee(exp.rupees)), `${head} ${fuel}`);
-  check(label, "ledger rows = the four decisions", rows === QS.map((q) => choices[q.id]).join(" | "), rows);
-  const routesStep = C.stops.flatMap((s) => s.steps).find((s) => s.type === "routes");
-  await advanceTo(routesStep.id, p);
+  const nums = await domText(".sy-num b", p);
+  check(label, `your warning system: arrival ${clockOf(exp.minutes)}, fuel ${rupee(exp.rupees)}, hidden costs ${planted.length}`, nums === [clockOf(exp.minutes), rupee(exp.rupees), String(planted.length)].join(" | "), nums);
+  const rows = await domText(".sy-rows li", p);
+  const wantRows = C.build.steps.map((b) => { const q = QS.find((x) => x.id === b.step); const o = opt(q, choices[q.id]); return `${b.label}${C.ui.types[o.type]}${o.type === "shortcut" ? "!" : ""}${o.text}`; }).join(" | ");
+  check(label, "your warning system: four rows = the room's answers, type tags, ! on shortcuts", rows === wantRows, rows);
+  check(label, "tracker fully ticked on the end screen", (await trackerNow(p)) === trackerWant(QS.length - 1, choices), await trackerNow(p));
   const same = C.routes.list.filter((r) => { const t = expectTrip(routeChoices(r.id)); return t.minutes === exp.minutes && t.rupees === exp.rupees; }).map((r) => r.id).join();
-  const shown = await p.evaluate(() => [...document.querySelectorAll(".layer:not(.leaving) .route-card.is-room")].map((e) => [...e.classList].find((c) => !["route-card", "is-room"].includes(c))).join());
+  const shown = await p.evaluate(() => [...document.querySelectorAll(".layer:not(.leaving) .sy-key li.is-room")].map((e) => [...e.classList].find((c) => c !== "is-room")).join());
   check(label, `routes: "This room" on ${same || "none"}`, shown === same, shown);
   const T = await p.evaluate(() => window.__ride.trip());
   check(label, "trip folded from the stored decisions", T.minutes === exp.minutes && T.rupees === exp.rupees);
@@ -379,6 +387,7 @@ const RUNS = [
   ["all-shortcuts", routeChoices("shortcut")],
   ["all-too-safe", routeChoices("over-cautious")],
   ["mixed", { q1: "A", q2: "C", q3: "B", q4: "A" }],
+  ["mixed-2", { q1: "A", q2: "A", q3: "B", q4: "A" }],
 ];
 for (const [name, choices] of RUNS) {
   await freshRide();
@@ -397,12 +406,23 @@ for (const [name, choices] of RUNS) {
       const o = opt(step, W);
       minutes += o.minutes || 0;
       rupees += o.rupees || 0;
-      const chipText = await domText(".outcome .chip");
+      const chipText = await domText(".opt.chosen .why .fx");
       const T = await P.evaluate(() => window.__ride.trip());
       const due = T.broken.reduce((a, b) => a + b.minutes, 0), dueR = T.broken.reduce((a, b) => a + b.rupees, 0);
-      const okStep = (await screenKey()) === `${step.id}-reveal` && (await domText(".outcome-line")) === o.outcome && T.minutes - due === minutes && T.rupees - dueR === rupees && T.planted.some((x) => x.id === o.bolt) === !!o.bolt;
+      const okStep = (await screenKey()) === `${step.id}-reveal` && (await whysOk(step)) && T.minutes - due === minutes && T.rupees - dueR === rupees && T.planted.some((x) => x.id === o.bolt) === !!o.bolt;
       const dt = await until(async () => { const t = await P.evaluate(() => document.querySelector(".dt")?.textContent || ""); return t === clockOf(T.minutes) ? t : null; }, 3000);
-      check(name, `${step.id.toUpperCase()} → ${W}: reveal, effect (${chipText}), clock ${clockOf(T.minutes)}, fuel, hidden cost`, okStep && !!dt, `T=${JSON.stringify({ m: T.minutes, r: T.rupees })} want ${minutes}/${rupees}`);
+      check(name, `${step.id.toUpperCase()} → ${W}: reveal (four whys), effect (${chipText}), clock ${clockOf(T.minutes)}, fuel, hidden cost`, okStep && !!dt, `T=${JSON.stringify({ m: T.minutes, r: T.rupees })} want ${minutes}/${rupees}`);
+    }
+    // Takeaway + Lead: the line for the room's choice (from the stored decision) and the build tracker
+    const st = C.stops.find((x) => x.id === step.stop);
+    if (st.bridge) {
+      await advanceTo(`bridge-${st.id}`);
+      const k = QS.findIndex((q) => q.id === step.id);
+      const line = await domText(".br-choice");
+      const want = step.type === "question" ? st.bridge.byChoice?.[W] || "" : "";
+      const tk = await trackerNow();
+      const tkWant = k < 0 ? "" : trackerWant(k, choices);
+      check(name, `${st.id} Takeaway + Lead: takeaway, the line for ${step.type === "question" ? W : "the guess"}, Next; tracker ${tkWant || "hidden"}`, (await domText(".br-text")) === st.bridge.takeaway && line === want && (await domText(".br-next p")).endsWith(st.bridge.next) && tk === tkWant, `"${line}" tracker "${tk}"`);
     }
   }
   check(name, "every step decided by its majority (source votes)", ok, why);

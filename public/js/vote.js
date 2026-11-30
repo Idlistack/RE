@@ -4,10 +4,10 @@
  * During a persona's stop the header pill opens their situation card (a bottom sheet).
  * Real buttons, a polite live region, large tap targets, safe-area padding.
  */
-import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf } from "./route.js";
+import { buildScreens, phaseOf, stepOf, stopOf, placeOf, isVoteStep, fmt, esc, nightLines, peopleOf, buildAt, nextPeople } from "./route.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, questionOf, clock, warn, teamPill, sheetHTML } from "./ui.js";
-import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt } from "./engine.js";
+import { movesClock, optionOf, effectPhrase, effectWords, clockText, rupeeText, vsIdeal, tripAt, typeLabel } from "./engine.js";
 
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
@@ -98,7 +98,7 @@ function situationHTML(stop, compact) {
   return `<section class="v-situ ${compact ? "compact" : ""}" data-p="${esc(stop.persona)}">${head}<dl class="v-meta">${(stop.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join("")}</dl></section>`;
 }
 /** The beats during which the header pill opens the persona's (or the team's) situation. */
-const SHEET_BEATS = ["listen", "vote", "locked", "reveal", "takeaway"];
+const SHEET_BEATS = ["listen", "vote", "locked", "reveal"];
 const sheetStop = (s) => {
   const stop = stopOf(C, s);
   return s && (stop?.meta || stop?.sheet || stop?.voices) && peopleOf(stop).length && SHEET_BEATS.includes(s.beat) ? stop : null;
@@ -123,7 +123,17 @@ function chrome(s, stop) {
   if (place) lastKm = place.km;
   $("#km").textContent = P("progress", { km: lastKm.toLocaleString("en-IN"), total: C.places[C.places.length - 1].km.toLocaleString("en-IN") });
   if (!sit && sheetOpen) closeSheet();
+  buildLine(s);
   side();
+}
+/** The build tracker in one line under the header (from Question 1 on): ✓ done, ⚠ a shortcut, the current step bold. */
+function buildLine(s) {
+  const el = $("#build");
+  if (!el) return;
+  const B = s ? buildAt(C, SCREENS, s.i, choiceOf, (id, o) => optionOf(stepOf(C, SCREENS.find((x) => x.step === id)), o)?.type) : null;
+  el.hidden = !B;
+  el.innerHTML = B ? B.map((b) => `<span class="${b.state}${b.shortcut ? " cut" : ""}">${b.state === "done" ? (b.shortcut ? warn() : icon("check")) : ""}${esc(b.label)}</span>`).join(`<i aria-hidden="true">·</i>`) : "";
+  if (B) el.setAttribute("aria-label", C.build.title);
 }
 /** Right of the header: the vote clock while voting is open; otherwise the connection state. Nothing before the
  *  first answer from the server (the card says "Connecting…" then). */
@@ -180,15 +190,9 @@ function render(force) {
   const T = tripHere(s);
   switch (s.beat) {
     case "lobby": return (app.innerHTML = card("check", C.lobby.phone, P("anonymous")));
-    case "cold": case "title": case "crew": case "crewClose": case "arrive": case "gather":
+    case "cold": case "title": case "crew": case "crewClose": case "arrive":
       return (app.innerHTML = card("visibility", P("lookUp")));
-    case "handover": {
-      // What the room's choice set going, and who joins the convoy
-      const line = stop.handover || stop.leadIn || (peopleOf(stop).length === 1 ? P("joins", { name: C.personas[stop.persona].name }) : "");
-      return (app.innerHTML = card(stop.team ? "route" : personaIcon(C, stopPersona(stop)), line));
-    }
-    case "lead": // the lead-in to the people we ride with next, as the handover shows it
-      return (app.innerHTML = card(stop.team ? "route" : personaIcon(C, stopPersona(stop)), stop.leadInBefore || ""));
+    case "bridge": return (app.innerHTML = bridgeHTML(s, stop));
     case "ignite": case "fired": return (app.innerHTML = card("bolt", C.ignition.phone));
     case "ride": {
       const dest = placeOf(C, stop)?.name;
@@ -199,9 +203,6 @@ function render(force) {
       if (stop.persona === "crew") return (app.innerHTML = card("record_voice_over", P("listenTo", { name: C.personas.crew.short }), stop.voice));
       return (app.innerHTML = `${card("record_voice_over", P("listenTo", { name: C.personas[stop.persona].name }))}${situationHTML(stop, true)}`);
     case "look": return (app.innerHTML = card("visibility", P("lookAtScreen")));
-    case "card": {
-      return (app.innerHTML = `${card("visibility", s.more && step.insight ? step.insight : step.title, P("lookUp"))}${s.more ? insightLink() : ""}`);
-    }
     case "dash": {
       const line = T.planted.length ? step.line : step.lineNoBolts;
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.dashboard.mission)}</p>${dashHTML(T)}<p class="headline-lg-m balance v-line">${esc(line)}</p>`);
@@ -210,24 +211,15 @@ function render(force) {
       const rows = nightLines(step, choiceOf);
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p><ul class="v-night">${rows.map((r) => `<li data-p="${esc(r.persona)}" data-tone="${esc(r.tone)}"><span class="badge">${icon(personaIcon(C, r.persona))}</span><div><span class="label-sm caps">${esc(r.label)}</span><p class="title-md">${esc(r.text)}</p></div></li>`).join("")}</ul>${step.line ? `<p class="body-md muted v-line">${esc(step.line)}</p>` : ""}`);
     }
-    case "ledger": {
-      // The room's run: the totals, then one short row per choice and per hidden cost, in order
-      const rows = [];
-      for (const sc of SCREENS) {
-        if (sc.i > s.i) break;
-        const ch = T.choices.find((c) => c.screen === sc.i);
-        if (ch) {
-          const st = C.stops[ch.stop];
-          const o = optionOf(st.steps.find((x) => x.id === ch.step), ch.option);
-          rows.push(`<li data-p="${esc(stopPersona(st))}"><span class="k">${esc(o.id)}</span><span class="w body-md">${esc(st.short || st.spot)}</span><span class="e">${esc(effectPhrase(C, { ...o, bolt: null }))}</span></li>`);
-        }
-        const br = T.broken.find((x) => x.screen === sc.i);
-        if (br) rows.push(`<li class="broke"><span class="k">${warn()}</span><span class="w body-md">${esc(C.ui.hiddenCost)}</span><span class="e">${esc(effectPhrase(C, { minutes: br.minutes, rupees: br.rupees }))}</span></li>`);
-      }
-      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p>${dashHTML(T, true)}<ul class="v-ledger">${rows.join("")}</ul>`);
+    case "system": {
+      // Your warning system: the totals, then the room's answer at each build step (its type; ⚠ for a shortcut)
+      const rows = (C.build?.steps || []).map((b) => {
+        const q = stepOf(C, SCREENS.find((x) => x.step === b.step));
+        const o = optionOf(q, choiceOf(b.step));
+        return o ? `<li data-t="${esc(o.type)}"><span class="label-sm caps">${esc(b.label)} · <b>${esc(typeLabel(C, o.type))}</b>${o.type === "shortcut" ? warn() : ""}</span><p class="title-md">${esc(o.text)}</p></li>` : "";
+      }).join("");
+      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(step.title)}</p>${dashHTML(T)}<ul class="v-system">${rows}</ul>${C.routes.foot ? `<p class="body-md muted v-line">${esc(C.routes.foot)}</p>` : ""}`);
     }
-    case "routes":
-      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
       return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul>${s.more && step.more ? `<p class="body-md muted">${esc(step.more)}</p>` : ""}</div>`);
     case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
@@ -236,11 +228,6 @@ function render(force) {
       // A hidden cost comes due: why, and what it costs
       const b = C.bolts[s.bolt];
       return (app.innerHTML = `<div class="v-card detour"><span class="badge">${warn()}</span><div class="txt"><span class="mono-md caps">${esc(P("hiddenCost"))} · ${esc(boltWho(s.bolt))}</span><h2 class="headline-lg-m balance">${esc(b.message)}</h2><p class="title-md v-cost">${esc(effectPhrase(C, { minutes: b.minutes, rupees: b.rupees }))}</p></div></div>`);
-    }
-    case "takeaway": {
-      const q = [...stop.steps.slice(0, stop.steps.indexOf(step))].reverse().find(isVoteStep);
-      const o = movesClock(q) && state.pick ? optionOf(q, state.pick) : null;
-      return (app.innerHTML = card("menu_book", step.text, o ? P("roomChose", { id: o.id, outcome: o.outcome }) : ""));
     }
     case "reveal": return (app.innerHTML = revealHTML(step, mem));
   }
@@ -269,7 +256,23 @@ function revealHTML(step, mem) {
   }
   const o = state.pick ? optionOf(step, state.pick) : null;
   if (!o) return `${qHead(step)}${card("visibility", P("lookUp"))}${yours}`;
-  return `${qHead(step)}<div class="v-card outcome" data-t="${esc(o.type)}"><span class="badge">${o.bolt ? warn() : icon("check")}</span><div class="txt"><span class="v-chose">${esc(P("roomChoseId", { id: o.id }))}</span><h2 class="headline-lg-m balance">${esc(o.outcome)}</h2><p class="body-md effect">${esc(effectWords(C, o))}</p></div></div>${yours}`;
+  // Every answer's trade-off (type and why); the room's choice highlighted, with what it saved or cost
+  const rows = step.options.map((x) => {
+    const mine = x.id === o.id;
+    return `<li data-t="${esc(x.type)}" class="${mine ? "chosen" : ""}"><span class="key mono-md">${esc(x.id)}</span><div>${mine ? `<span class="v-chose">${esc(P("roomChoseId", { id: x.id }))}</span>` : ""}<p class="title-md">${esc(x.text)}</p><p class="v-why"><b>${esc(typeLabel(C, x.type))}</b> · ${esc(x.why || "")}</p>${mine ? `<p class="body-md effect">${esc(effectWords(C, x))}</p>` : ""}</div></li>`;
+  }).join("");
+  return `${qHead(step)}<ul class="v-trade">${rows}</ul>${yours}`;
+}
+/** Takeaway + Lead, stacked: the takeaway (Q3: the Insight Out line and its link), then what the room's choice set
+ *  going and who's next. */
+function bridgeHTML(s, stop) {
+  const B = stop.bridge;
+  const q = [...stop.steps].reverse().find(isVoteStep);
+  const choice = movesClock(q) && state.pick ? B.byChoice?.[state.pick] : "";
+  const nx = nextPeople(C, s.stop);
+  const who = nx ? (nx.team ? teamPill(C, nx.team, "label-sm", nx.name) : pill(C, nx.persona, undefined, "label-sm")) : "";
+  return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>${insightLink()}` : ""}</section>
+    <section class="v-bridge" data-p="${esc(stopPersona(stop))}"><p class="mono-md caps v-kicker">${esc(C.ui.whatsNext)}</p>${choice ? `<p class="title-md v-choice">${esc(choice)}</p>` : ""}${who ? `<div>${who}</div>` : ""}<p class="body-md"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></section>`;
 }
 
 function voteScreen(step, ph, mem) {

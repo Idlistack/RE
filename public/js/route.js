@@ -1,6 +1,7 @@
 // The Ride: the route as one ordered list of screens, shared by the projector and the phones.
 // Each screen is one beat of the story:
-//   RIDE → ARRIVE → (DETOUR, if a hidden cost comes due here) → LISTEN → VOTE → LOCK → REVEAL → TAKEAWAY → HANDOVER.
+//   RIDE → ARRIVE → (DETOUR, if a hidden cost comes due here) → LISTEN → VOTE → LOCK → REVEAL → BRIDGE.
+// BRIDGE is one card: the takeaway on the left, what the room's choice set going and who's next on the right.
 // Voting opens with the question and stays open until the presenter locks it.
 // The presenter's main button always moves to the next screen, so every step is reached in order. A DETOUR screen
 // is in the list for every hidden cost that can come due at a stop; the projector passes over it when it isn't owed.
@@ -9,8 +10,7 @@
 // A screen: { i, key, slot, beat, stop, step, enter, transient }
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
 //   beat   lobby | cold | title | crew | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
-//          look | vote | locked | reveal | takeaway | card | dash | night | gather | ledger | routes |
-//          handover | lead | closing | signoff
+//          look | vote | locked | reveal | bridge | dash | night | system | closing | signoff
 //   bolt   (detour screens) the hidden cost that comes due here
 //   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
 //   transient  plays by itself and moves on (the rides and the ignition)
@@ -65,10 +65,8 @@ export function buildScreens(C) {
     if (!st.sameCity) add({ key: `arrive-${st.id}`, slot: st.id, beat: "arrive", stop: si, enter: "Arrive" });
     // A hidden cost comes due on arrival, before anything else at the stop
     boltsAt(C, st.id).forEach((b) => add({ key: `detour-${b}`, slot: `detour-${b}`, beat: "detour", stop: si, bolt: b, enter: "Hidden cost", optional: true }));
-    // The lead-in to the people we ride with next (the handover card's style), right before their situation
     const meet = st.team ? "Meet the team" : persona ? `Meet ${st.persona === "crew" ? persona.short : persona.name}` : "";
-    if (st.leadInBefore) add({ key: `lead-${st.id}`, slot: `${st.id}-lead`, beat: "lead", stop: si, enter: meet });
-    if (persona || st.team) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: st.leadInBefore ? "The situation" : meet });
+    if (persona || st.team) add({ key: `listen-${st.id}`, slot: st.id, beat: "listen", stop: si, crossfade: !!st.sameCity, enter: meet });
     for (const step of st.steps) {
       const base = { slot: step.id, stop: si, step: step.id };
       switch (step.type) {
@@ -87,29 +85,14 @@ export function buildScreens(C) {
           add({ ...base, key: `${step.id}-locked`, beat: "locked", enter: "Lock votes" });
           add({ ...base, key: `${step.id}-reveal`, beat: "reveal", enter: "Reveal" });
           break;
-        case "takeaway":
-          add({ ...base, key: step.id, beat: "takeaway", enter: "Takeaway" });
-          break;
-        case "card":
-          add({ ...base, key: step.id, beat: "card", enter: step.button || "Show the card" });
-          // A last line under the same card (the Insight Out line)
-          // Its own slot, so the phones know the Insight Out line is up (the same card on the projector)
-          if (step.insight) add({ ...base, key: `${step.id}-more`, slot: `${step.id}-more`, beat: "card", more: true, enter: "Insight Out" });
-          break;
         case "dash":
           add({ ...base, key: step.id, beat: "dash", enter: "Show the dashboard" });
           break;
         case "night":
           add({ ...base, key: step.id, beat: "night", enter: "That night" });
           break;
-        case "gather":
-          add({ ...base, key: step.id, beat: "gather", enter: "Gather the convoy" });
-          break;
-        case "ledger":
-          add({ ...base, key: step.id, beat: "ledger", enter: "Open the trip ledger" });
-          break;
-        case "routes":
-          add({ ...base, key: step.id, beat: "routes", enter: "Compare the routes" });
+        case "system":
+          add({ ...base, key: step.id, beat: "system", enter: "Your warning system" });
           break;
         case "closing":
           add({ ...base, key: step.id, beat: "closing", enter: "Close the ride" });
@@ -118,8 +101,8 @@ export function buildScreens(C) {
           break;
       }
     }
-    if (st.handover || st.leadIns || st.leadIn)
-      add({ key: `handover-${st.id}`, slot: `${st.id}-out`, beat: "handover", stop: si, enter: st.team ? "Head for Delhi" : st.persona === "crew" ? "Point the way" : `${persona.name} joins` });
+    // Takeaway + Lead: one card after the stop's question (the rider joins the convoy here)
+    if (st.bridge) add({ key: `bridge-${st.id}`, slot: `${st.id}-out`, beat: "bridge", stop: si, enter: "Takeaway" });
   });
   return out;
 }
@@ -131,16 +114,6 @@ export const peopleOf = (stop) => (stop?.team ? stop.team : stop?.persona && sto
 export function stopNumber(C, stop) {
   const list = C.stops.filter((x) => x.chapter);
   return { n: list.indexOf(stop) + 1, total: list.length };
-}
-
-/** The story so far at screen i: the parts of the last persona handed over ([{ persona, text }]). */
-export function storyAt(C, SCREENS, i) {
-  let parts = null;
-  for (const s of SCREENS) {
-    if (s.i > i) break;
-    if (s.beat === "handover") parts = C.stops[s.stop].storySoFar || parts;
-  }
-  return parts || [];
 }
 
 /** That night: for each row, the one line that matches the room's choices (choiceOf(stepId) → option id). */
@@ -164,7 +137,7 @@ export function convoyAt(C, SCREENS, i) {
   const out = [];
   for (const s of SCREENS) {
     if (s.i > i) break;
-    if (s.beat === "handover") {
+    if (s.beat === "bridge") {
       const p = C.stops[s.stop].persona;
       if (p && p !== "crew" && !out.includes(p)) out.push(p);
     }
@@ -200,4 +173,26 @@ export function pumpSkip(C, SCREENS, i) {
   if (firstPump < 0 || after < 0) return null;
   // Offer the skip from the screen just before the pump ride until the pump is done
   return i >= firstPump - 1 && i < after - 1 ? after : null;
+}
+
+/** The persona (or team) we meet next after a stop: the next stop with a persona or a team. */
+export function nextPeople(C, si) {
+  const st = C.stops.slice(si + 1).find((x) => x.team || (x.persona && x.persona !== "crew"));
+  return st ? (st.team ? { team: st.team, name: st.teamName } : { persona: st.persona }) : null;
+}
+
+/** The build tracker at screen i: one entry per build step (C.build.steps → its question), each
+ *  { label, step, state: "done" | "now" | "todo", shortcut }. Hidden (null) before the first question's stop. */
+export function buildAt(C, SCREENS, i, choiceOf, typeOf) {
+  const B = C.build;
+  if (!B?.steps?.length) return null;
+  const first = SCREENS.findIndex((s) => s.beat === "listen" && C.stops[s.stop]?.steps.some((x) => x.id === B.steps[0].step));
+  if (first < 0 || i < first) return null;
+  const revealed = (id) => SCREENS.some((s) => s.i <= i && s.beat === "reveal" && s.step === id) && !!choiceOf(id);
+  let now = false;
+  return B.steps.map((b) => {
+    const done = revealed(b.step);
+    const state = done ? "done" : now ? "todo" : ((now = true), "now");
+    return { label: b.label, step: b.step, state, shortcut: done && typeOf(b.step, choiceOf(b.step)) === "shortcut" };
+  });
 }

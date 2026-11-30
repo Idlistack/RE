@@ -4,6 +4,8 @@ Generated from `public/content/en.json` by `node tools/script.mjs`, in screen or
 
 **Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.
 
+**Build tracker** (top centre from Question 1 on; phones: one line under the header): “Building an early-warning system” · Data (Q1) · Delivery (Q2) · Privacy (Q3) · System (Q4). The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted. Fully ticked on the end screens.
+
 **Dashboard** (on the lead motorcycle from the rules on): Arrival · Fuel · Hidden costs. Reach Delhi by 6:00 PM. Start: 6:00 PM · ₹2,000 · Hidden costs: 0.
 
 ## Lobby
@@ -69,7 +71,9 @@ _Presenter note (not on screen): Click the website (or press →) to bring it up
 Reveal: **A finance professional, using AI.**
 _Presenter note (not on screen): A quick guess, not one of the four questions. Lock it, then reveal who built it._
 
-Handover lead-in: **Anyone can build now. Let's go where the problems are.**
+**Takeaway + Lead** (one card, two columns; the left fades in, then the right):
+- TAKEAWAY: **Anyone can build now.**
+- Next: Let's go where the problems are. Adilabad, the forest edge, with Meera. (pill: Meera)
 
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
 
@@ -82,24 +86,20 @@ Card (label · value; phones: “AI flags three villages at risk tonight.” und
 _Presenter note (not on screen): The facts, to say aloud: 10 years of tiger and cattle-attack data. AI flags three villages at risk tonight. Most old records come from old patrol routes._
 **Question 1 of 4: AI flags three villages. What should Meera do?**
 
-| | Option | Type | Effect | Outcome |
+| | Option | Type · why (all four, at the reveal) | Effect | Outcome (presenter's notes) |
 |---|---|---|---|---|
-| A | Alert the three villages right away | Shortcut | −30 min, Hidden cost | Alerts are out in minutes. |
-| B | Ask the forest guards about recent attacks first | Smart | +15 min, +₹150 | The guards add a village the data missed. |
-| C | Check every village on the map against the records | Careful | +30 min, +₹200 | A thorough list, but it takes longer. |
-| D | Wait for an expert to confirm the AI | Over-cautious | +1 hr, +₹500 | Still being checked, and dusk is coming. |
+| A | Alert the three villages right away | Shortcut · Fast, but trusts old data blindly | −30 min, Hidden cost | Alerts are out in minutes. |
+| B | Ask the forest guards about recent attacks first | Smart · People on the ground fill the gaps | +15 min, +₹150 | The guards add a village the data missed. |
+| C | Check every village on the map against the records | Careful · Thorough, but slow as dusk nears | +30 min, +₹200 | A thorough list, but it takes longer. |
+| D | Wait for an expert to confirm the AI | Too safe · Waiting costs the daylight families need | +1 hr, +₹500 | Still being checked, and dusk is coming. |
 
+At the reveal every answer shows its type and its why; the room's choice stays highlighted with its time and fuel chips.
 _Presenter note (not on screen): The AI has identified a pattern. But has it seen the whole picture?_
 
-Takeaway: **AI only sees what was recorded. Old records miss new danger.**
-
-Handover lead-in, for the presenter (the room's choice decides which):
-- A: Three villages are warned. Lakshmi receives the list.
-- B: The guards' information adds another village. The updated list reaches Lakshmi.
-- C: The map check gives Lakshmi a more thorough list, though some gaps remain.
-- D: The expert finally confirms the list. Lakshmi receives it with less daylight left.
-
-Handover: **Meera joins the convoy.**
+**Takeaway + Lead** (one card, two columns; the left fades in, then the right; Meera joins the convoy here):
+- TAKEAWAY: **AI only sees what was recorded. Old records miss new danger.**
+- WHAT'S NEXT, the room's choice decides the line: A: “Three villages are warned. Lakshmi receives the list.” · B: “The guards' information adds another village. The updated list reaches Lakshmi.” · C: “The map check gives Lakshmi a more thorough list, though some gaps remain.” · D: “The expert finally confirms the list. Lakshmi receives it with less daylight left.”
+- Next: The village square, with Lakshmi. Meera joins the convoy. (pill: Lakshmi)
 
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
 
@@ -115,22 +115,19 @@ Card (label · value; phones: “300 families, basic phones, before dark.” und
 _Presenter note (not on screen): The facts, to say aloud: 300 families to warn before dark. Most have basic phones; many can't read. Signal drops after 6 PM._
 **Question 2 of 4: How should Lakshmi warn the families in time?**
 
-| | Option | Type | Effect | Outcome |
+| | Option | Type · why (all four, at the reveal) | Effect | Outcome (presenter's notes) |
 |---|---|---|---|---|
-| A | An automated voice call in the local language | Smart | −15 min, +₹150 | A familiar voice, on any phone. The warning is heard. |
-| B | A text message to all 300 numbers | Shortcut | −30 min, Hidden cost | Sent to all 300 in seconds. |
-| C | Ask the village heads to spread the word | Careful | +30 min, +₹200 | Trusted voices, but some families hear late. |
-| D | Send volunteers to every home | Over-cautious | +1 hr 30 min, +₹600 | Every home visited, the last ones after dark. |
+| A | An automated voice call in the local language | Smart · Works on basic phones, no reading needed | −15 min, +₹150 | A familiar voice, on any phone. The warning is heard. |
+| B | A text message to all 300 numbers | Shortcut · Fast, but many can't read texts | −30 min, Hidden cost | Sent to all 300 in seconds. |
+| C | Ask the village heads to spread the word | Careful · Trusted, but word spreads slowly | +30 min, +₹200 | Trusted voices, but some families hear late. |
+| D | Send volunteers to every home | Too safe · Reaches everyone, too late for some | +1 hr 30 min, +₹600 | Every home visited, the last ones after dark. |
 
-Takeaway: **A warning only counts if people can hear and understand it.**
+At the reveal every answer shows its type and its why; the room's choice stays highlighted with its time and fuel chips.
 
-Handover lead-in, for the presenter (the room's choice decides which):
-- A: The voice calls reach the families. Lakshmi joins the convoy.
-- B: The texts are out. Lakshmi joins the convoy, and we head for Nagpur.
-- C: The village heads spread the word. Some families hear it late. Lakshmi joins the convoy.
-- D: Every home is visited, but the last families hear the warning after dark. Lakshmi joins the convoy.
-
-Handover: **Lakshmi joins the convoy.**
+**Takeaway + Lead** (one card, two columns; the left fades in, then the right; Lakshmi joins the convoy here):
+- TAKEAWAY: **A warning only counts if people can hear and understand it.**
+- WHAT'S NEXT, the room's choice decides the line: A: “The voice calls reach the families.” · B: “The texts are out.” · C: “The village heads spread the word. Some families hear it late.” · D: “Every home is visited, but the last families hear the warning after dark.”
+- Next: Nagpur, the checkpost. Meera and Lakshmi hand their data to Arif to sort. Lakshmi joins the convoy. (pill: Arif)
 
 ## Petrol pump · On the road to Nagpur (no question)
 
@@ -142,8 +139,6 @@ The dashboard, large (arrival, fuel, hidden costs), with the line on screen:
 _Presenter note (not on screen): A pause, no vote. Read the line on screen, then the arrival time, the fuel bill and the hidden costs._
 
 ## Stop 4 of 6 · Nagpur · The checkpost · Arif, Tech lead
-
-Lead-in (its own screen, before the situation; the handover card's style): **Meera and Lakshmi hand their data to Arif to sort.**
 
 _Presenter note (not on screen): Meera wants to use AI to find deeper patterns across the records. But the information they've collected isn't just numbers. It holds names, phone numbers and exact locations, and some villages have only a few families. (The spreadsheet shown on screen uses made-up sample data.)_
 _Presenter note (not on screen): The facts, to say aloud: Records hold names, phones and exact locations. Some villages have only a few families._
@@ -161,26 +156,24 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 
 **Question 3 of 4: AI could find deeper patterns. What should it be allowed to see?**
 
-| | Option | Type | Effect | Outcome |
+| | Option | Type · why (all four, at the reveal) | Effect | Outcome (presenter's notes) |
 |---|---|---|---|---|
-| A | All the records, with names and phone numbers removed | Shortcut | −30 min, Hidden cost | Names and phones removed. Analysis running. |
-| B | Only the details needed, with names replaced by labels | Smart | +15 min, +₹150 | Patterns found, and nobody can be traced. |
-| C | Everything, but only on our own computer, never online | Careful | +30 min, +₹200 | Patterns found, and the data never leaves. |
-| D | Nothing. We go through the records by hand | Over-cautious | +1 hr, +₹500 | Nothing exposed, but nothing found in time. |
+| A | All the records, with names and phone numbers removed | Shortcut · Locations can still identify people | −30 min, Hidden cost | Names and phones removed. Analysis running. |
+| B | Only the details needed, with names replaced by labels | Smart · Enough to find patterns, nobody traceable | +15 min, +₹150 | Patterns found, and nobody can be traced. |
+| C | Everything, but only on our own computer, never online | Careful · Safe offline, but slower to work with | +30 min, +₹200 | Patterns found, and the data never leaves. |
+| D | Nothing. We go through the records by hand | Too safe · No risk, but no insight in time | +1 hr, +₹500 | Nothing exposed, but nothing found in time. |
 
-Card: **Removing names isn't enough. Share only what's needed.**
+At the reveal every answer shows its type and its why; the room's choice stays highlighted with its time and fuel chips.
 
-Next click: **This is the question our Insight Out programme works on.** (optional QR: config.insightOut.qrUrl, empty, so none)
+**Takeaway + Lead** (one card, two columns; the left fades in, then the right; Arif joins the convoy here):
+- TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is the question our Insight Out programme works on. (optional QR: config.insightOut.qrUrl, empty, so none)
+- Next: Jhansi, the broken bridge. Now Meera, Lakshmi and Arif must work as one team. Arif joins the convoy. (pill: Conservation team)
 _Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
-
-Handover: **Arif joins the convoy.**
 
 ## Stop 5 of 6 · Jhansi · The broken bridge · Meera, Lakshmi & Arif
 
 **Hidden cost** from The checkpost (only if that shortcut was taken; marker on Arif): +1 hr, +₹1,500 · “The locations were shared. They map the tiger's movements, which poachers want.” · the spreadsheet returns: names and phones removed, Location pulsing, the two-family village “Still identifiable”, a “Shared” stamp
 _Presenter note (not on screen): Names were removed, but the file showed exactly where each attack happened, and it got shared. Those spots map the tiger's movements, which is exactly what poachers look for. In a village with two families, a location is as good as a name._
-
-Lead-in (its own screen, before the situation; the handover card's style): **Now Meera, Lakshmi and Arif must work as one team.**
 
 Card heading: **Conservation team** · Jhansi
 
@@ -191,18 +184,19 @@ Voices (the team card):
 
 **Question 4 of 4: How do we connect reports, the AI and the warnings?**
 
-| | Option | Type | Effect | Outcome |
+| | Option | Type · why (all four, at the reveal) | Effect | Outcome (presenter's notes) |
 |---|---|---|---|---|
-| A | Join up the tools we already use | Shortcut | −30 min, Hidden cost | Linked up in a day. |
-| B | One simple system everyone shares | Smart | +15 min, +₹150 | Report, update, warn, all in one place. |
-| C | Separate systems, checked at every step | Careful | +30 min, +₹200 | Safe, but each check slows the warning. |
-| D | A custom system that covers every possible case | Over-cautious | +1 hr, +₹500 | It covers everything, but it's months away. |
+| A | Join up the tools we already use | Shortcut · Quick, but links break silently | −30 min, Hidden cost | Linked up in a day. |
+| B | One simple system everyone shares | Smart · One place, easy to run and fix | +15 min, +₹150 | Report, update, warn, all in one place. |
+| C | Separate systems, checked at every step | Careful · Safe, but every check delays warnings | +30 min, +₹200 | Safe, but each check slows the warning. |
+| D | A custom system that covers every possible case | Too safe · Covers everything, ready too late | +1 hr, +₹500 | It covers everything, but it's months away. |
 
+At the reveal every answer shows its type and its why; the room's choice stays highlighted with its time and fuel chips.
 _Presenter note (not on screen): After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”_
 
-Takeaway: **A warning system is only as strong as its weakest link.**
-
-Handover lead-in: **The convoy heads for Delhi.**
+**Takeaway + Lead** (one card, two columns; the left fades in, then the right):
+- TAKEAWAY: **A warning system is only as strong as its weakest link.**
+- Next: The convoy heads for Delhi.
 
 ## Stop 6 of 6 · Travancore Palace · The gathering
 
@@ -215,30 +209,19 @@ Handover lead-in: **The convoy heads for Delhi.**
 - Warnings: Q4 = A → “Warnings ran on old data.” · otherwise → “Warnings stayed up to date.”
 _Presenter note (not on screen): Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way._
 
-Gathering:
-- Meera, Field researcher: “I read the data.”
-- Lakshmi, Community worker: “I reach the people.”
-- Arif, Tech lead: “I protect the data and keep it running.”
+**Your warning system** (one screen). Left, the room's plan: Arrival · Fuel · Hidden costs as three big numbers, then one row per build step (Data · Delivery · Privacy · System) with the room's answer and its type (⚠ for a shortcut). Right, **Four routes** (worked out by the engine), the room's own line marked “This room”:
 
-Line: **None of them could have done it alone.**
-_Presenter note (not on screen): Meera found the risk. Lakshmi warned the families. Arif helped protect their data and make the system sustainable._
+| Route | Picks | Arrival | Fuel | Hidden costs |
+|---|---|---|---|---|
+| Best route | B, A, B, B | 6:30 PM | ₹2,600 | 0 |
+| Careful route | C, C, C, C | 8:00 PM | ₹2,800 | 0 |
+| All shortcuts | A, B, A, A | 8:00 PM | ₹7,700 | 4 |
+| Too safe | D, D, D, D | 10:30 PM | ₹4,100 | 0 |
 
-**Trip ledger · This room's run**: the room's arrival time, fuel bill and hidden costs paid, then one row per choice and per hidden cost.
-_Presenter note (not on screen): Read out the arrival time and the fuel bill, then the hidden costs._
+Under both: **Nobody made it by 6:00. The best choices get you closest.**
 
-**Four routes** (worked out by the engine):
-
-| Route | Picks | Arrival | Fuel | Hidden costs | Line |
-|---|---|---|---|---|---|
-| Best route | B, A, B, B | 6:30 PM | ₹2,600 | 0 |  |
-| Careful route | C, C, C, C | 8:00 PM | ₹2,800 | 0 |  |
-| All shortcuts | A, B, A, A | 8:00 PM | ₹7,700 | 4 | Saved 2 hours. The hidden costs took 4 hours and ₹5,700. |
-| Too safe | D, D, D, D | 10:30 PM | ₹4,100 | 0 |  |
-
-Under the routes: **Nobody made it by 6:00. The best choices get you closest.**
-
-The route that ends at the same time with the same fuel bill as the room is marked “This room”.
-_Presenter note (not on screen): The room's own route is the bright line. The routes are worked out from the options, never typed in._
+A route that ends at the same time with the same fuel bill as the room is marked “= This room” in the key.
+_Presenter note (not on screen): Read out the arrival time, the fuel bill and the hidden costs, then the four choices. The room's own route is the bright line on the right; the routes are worked out from the options, never typed in._
 
 Closing:
 - **Move fast where you can. Pause where it matters.**

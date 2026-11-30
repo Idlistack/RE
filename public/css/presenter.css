@@ -943,3 +943,86 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* The cold-open hooks stay at two lines (the longer Meera and Arif lines) */
 .coldcards.n3 { max-width: 1300px; }
 .cc-line { font-size: 24px; line-height: 32px; }
+
+/* ================================================================ v6 · building an early-warning system */
+/* The build tracker, top centre from Question 1 on: small and quiet (Red Hat Mono), never competing with the question.
+   The current step is highlighted; done steps show ✓ (or ⚠ for a shortcut); upcoming steps are muted. */
+.tracker { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; white-space: nowrap; }
+.tk-t { font: 500 12px/16px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); opacity: .85; }
+.tk-steps { display: flex; align-items: center; gap: 4px; }
+.tk-steps li { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: var(--r-full); font: 500 14px/20px var(--f-mono); color: var(--d-on-surface-variant); opacity: .55; border: 1px solid transparent; }
+.tk-steps li.tk-sep { padding: 0; border: 0; opacity: .6; }
+.tk-steps li.done { opacity: .9; color: var(--d-on-surface); }
+.tk-steps li.now { opacity: 1; color: #fff6e6; background: rgb(255 246 230 / .1); border-color: rgb(255 246 230 / .35); }
+.tk-steps .tk-ic { font-size: 14px; }
+.tk-steps svg.tk-ic { color: #4ADE80; }
+.tk-steps .warn-ic.tk-ic { font-size: 14px; }
+
+/* The reveal shows every answer's trade-off: type tag and one-line why (the row is kept from the start, so nothing
+   moves); the room's choice stays highlighted and also carries its time and fuel chips */
+.qcard .opt.has-why { padding: 6px 14px 5px; }
+.qcard .opt.has-why .opt-top { min-height: 28px; }
+.qcard .opt.has-why .key { width: 28px; height: 28px; font-size: 16px; }
+.opt .why { position: relative; display: flex; align-items: center; gap: 8px; height: 22px; margin: 1px 0 0 36px; white-space: nowrap; min-width: 0; }
+.opt .why .tag { flex: none; font: 600 14px/18px var(--f-ui); padding: 1px 9px; box-shadow: none; border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); background: color-mix(in srgb, var(--tc) 14%, transparent); }
+.opt .why-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 15px/20px var(--f-ui); color: var(--d-on-surface); animation: chipin 500ms 120ms var(--glide-ease) both; }
+.opt .why .chips { flex: none; flex-wrap: nowrap; margin-left: auto; gap: 6px; }
+.opt .why .fx { font-size: 14px; line-height: 18px; padding: 1px 10px; animation: chipin 500ms 240ms var(--glide-ease) both; }
+[data-beat="reveal"] .qcard .opt:not(.chosen) { opacity: 1; }
+[data-beat="reveal"] .qcard .opt:not(.chosen) .opt-top { opacity: .5; }
+[data-beat="reveal"] .qcard .opt:not(.chosen) .why { opacity: .85; }
+.qcard .opt.has-why .t { -webkit-line-clamp: 1; }
+.qcard .q-after:empty { display: none; }
+.st-lead.tie-note { color: var(--lakshmi-bright); }
+
+/* Takeaway + Lead: one card, two columns about half each, top-aligned, a thin divider; the takeaway (Playfair) is the
+   largest text. The left column fades in, then the right. */
+.card.bridge { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 40px; align-items: start; padding: 36px 44px; max-width: 1240px; justify-self: center; }
+.br-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; animation: rise 700ms var(--glide-ease) both; }
+.br-take { animation-delay: 150ms; }
+.br-lead { animation-delay: 900ms; }
+.br-div { align-self: stretch; background: var(--d-outline-variant); }
+.br-label { font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.br-text { font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.br-io { display: flex; align-items: center; gap: 20px; padding-top: 8px; }
+.br-ins { flex: 1; font: 500 20px/28px var(--f-ui); color: var(--d-on-surface-variant); }
+.br-io .io-code { width: 84px; height: 84px; }
+.br-choice { position: relative; padding-left: 20px; font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); }
+.br-choice::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: var(--pc-bright); }
+.br-next { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 4px; }
+.br-next p { font: 400 20px/30px var(--f-ui); color: var(--d-on-surface-variant); }
+.br-next b { font-weight: 600; color: var(--d-on-surface); }
+
+/* Your warning system: the room's plan (left) and the four routes (right), one line under both. Three font sizes:
+   36 (the numbers), 20 (the answers and the last line), 14 (labels, tags, the chart). */
+.card.system { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px 48px; align-items: start; padding: 20px 32px; }
+.sy-plan, .sy-routes { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sy-l { font: 500 14px/20px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.sy-kicker { color: var(--pc-bright); }
+.sy-nums { display: flex; gap: 48px; }
+.sy-num { display: flex; flex-direction: column; }
+.sy-num em { font-style: normal; }
+.sy-num.late em { color: var(--lakshmi-bright); }
+.sy-num.ok em { color: var(--meera-bright); }
+.sy-num b { font: 700 36px/42px var(--f-display); color: var(--d-on-surface); font-variant-numeric: tabular-nums; }
+.sy-num.owed b { color: #FBBF24; }
+.sy-rows { display: flex; flex-direction: column; gap: 6px; }
+.sy-rows li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 4px 14px; border-radius: var(--r-md); background: var(--d-surface-container); border-left: 3px solid var(--tc); animation: rise 500ms var(--glide-ease) both; animation-delay: calc(var(--k) * 150ms + 150ms); }
+.sy-rows .sy-l { line-height: 18px; }
+.sy-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/18px var(--f-ui); color: var(--tc); }
+.sy-tag .sy-warn { font-size: 14px; }
+.sy-a { flex-basis: 100%; font: 400 20px/26px var(--f-ui); color: var(--d-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sy-routes .route-chart { width: auto; max-width: 100%; max-height: none; height: auto; align-self: center; }
+.route-chart .axis, .route-chart .rt-end { font-size: 14px; }
+.route-chart .rt-dot { fill: #fff8ec; animation: chipin 500ms 1.8s var(--glide-ease) both; }
+.sy-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 14px/20px var(--f-ui); color: var(--d-on-surface-variant); }
+.sy-key li { display: inline-flex; align-items: center; gap: 6px; }
+.sy-key i { width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+.sy-key .optimal i { background: var(--meera-bright); }
+.sy-key .careful i { background: #80D5CB; }
+.sy-key .shortcut i { background: #fb8a5a; }
+.sy-key .over-cautious i { background: var(--arif-bright); }
+.sy-key .room { color: #fff8ec; font-weight: 600; }
+.sy-key .room i { height: 6px; background: #fff8ec; box-shadow: 0 0 6px rgb(255 255 255 / .5); }
+.sy-key .is-room { color: #fff8ec; font-weight: 600; }
+.sy-foot { grid-column: 1 / -1; text-align: center; font: 600 20px/28px var(--f-display); color: var(--d-on-surface); }

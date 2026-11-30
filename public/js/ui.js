@@ -105,7 +105,10 @@ export function detourSign(text) {
 
 /** One answer with its live result: the share of votes fills the card from the left. */
 export function optionCard(C, step, o, k) {
-  return `<div class="opt" data-o="${esc(o.id)}"><i class="fill"></i><div class="opt-top"><span class="key">${LETTERS[k]}</span><p class="t">${esc(o.text)}</p><span class="tags"></span><span class="pct"></span></div></div>`;
+  // A question's answers keep a row for the trade-off (type tag, the "why", and the room's chips) from the start, so
+  // nothing moves when it fills at the reveal
+  const why = step.options.some((x) => x.why) ? `<div class="why" data-why></div>` : "";
+  return `<div class="opt${why ? " has-why" : ""}" data-o="${esc(o.id)}"><i class="fill"></i><div class="opt-top"><span class="key">${LETTERS[k]}</span><p class="t">${esc(o.text)}</p><span class="tags"></span><span class="pct"></span></div>${why}</div>`;
 }
 
 /** A QR code as an SVG (vendor/qrcode.js, bundled). */

@@ -4,8 +4,8 @@
  * Everything is saved in localStorage, so a reload resumes exactly.
  * Live is the default: the Worker relays votes from phones. If it is silent for 5 s, Host mode takes over.
  */
-import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, filled, fmt, esc, km, isVoteStep, stopNumber, nightLines } from "./route.js";
-import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, longText, idealMinutes, sameEnd } from "./engine.js";
+import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, fmt, esc, km, isVoteStep, stopNumber, nightLines, nextPeople, buildAt } from "./route.js";
+import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, idealMinutes, sameEnd } from "./engine.js";
 import { PAL, lightOf, groundOf, vergeSVG } from "./scenes.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, bike, milestone, route, optionCard, qr, clock, warn, clockFace, chipsHTML, detourSign, avatar, questionOf, teamPill, teamDots, sheetHTML } from "./ui.js";
@@ -196,13 +196,6 @@ const trip = (i = S.i) => tripAt(C, SCREENS, i, choiceOf);
 const skipAt = (t) => SCREENS[t]?.beat === "detour" && !trip(t - 1).loose.includes(SCREENS[t].bolt);
 const nextFrom = (t) => { while (t <= last && skipAt(t)) t++; return t; };
 const stopById = (id) => C.stops.find((x) => x.id === id);
-/** "Adilabad · Village square", "Petrol pump", "Travancore Palace". */
-function stopLabel(st) {
-  if (!st) return "";
-  const p = placeOf(C, st);
-  if (!p) return st.spot;
-  return C.stops.filter((x) => x.place === st.place).length > 1 ? `${p.name} · ${st.spot}` : p.name;
-}
 /** Where a bolt was planted (the stop whose option carries it). */
 const boltHome = (id) => C.stops.find((st) => st.steps.some((x) => x.options?.some((o) => o.bolt === id)));
 const boltChips = (id) => effectChips(C, { minutes: C.bolts[id].minutes, rupees: C.bolts[id].rupees });
@@ -404,7 +397,7 @@ function renderHud(s, stop) {
     ? `<span class="chip big"><i class="dot"></i><span class="label-lg muted">${esc(U("playersOnBoard"))}</span><b class="mono-lg" id="playersN">0</b></span>`
     : `${live.on ? playersChip() : hostChip()}${live.on && s.beat !== "lobby" ? joinChip() : ""}`;
   const left = s.beat === "lobby" ? `<div class="hud-l row">${pill(C, "crew", U("brand"))}</div>` : `<div class="hud-l"><span class="mono-md caps chapter">${esc(chapterText(s, stop))}</span></div>`;
-  const html = `${left}<div class="hud-r">${right}</div>`;
+  const html = `${left}${trackerHTML()}<div class="hud-r">${right}</div>`;
   if (html === hudHTML) return;
   hudHTML = html;
   const h = $("#hud");
@@ -412,6 +405,14 @@ function renderHud(s, stop) {
   h.innerHTML = html;
   h.querySelectorAll("[data-qr]").forEach((q) => (q.innerHTML = qr(q.dataset.qr)));
   setCount($("#playersN"), live.riders, true);
+}
+/** The build tracker, top centre from Question 1 on: "Building an early-warning system", then one step per question.
+ *  The current step is highlighted; a done step shows ✓, or ⚠ when the room took the shortcut; the rest are muted. */
+function trackerHTML() {
+  const B = buildAt(C, SCREENS, S.i, choiceOf, (id, o) => optionOf(STEP[id], o)?.type);
+  if (!B) return "";
+  const mark = (b) => (b.state !== "done" ? "" : b.shortcut ? warn("tk-ic") : icon("check", "tk-ic"));
+  return `<div class="tracker" aria-label="${esc(C.build.title)}"><span class="tk-t">${esc(C.build.title)}</span><ol class="tk-steps">${B.map((b) => `<li class="${b.state}${b.shortcut ? " cut" : ""}">${mark(b)}<span>${esc(b.label)}</span></li>`).join(`<li class="tk-sep" aria-hidden="true">·</li>`)}</ol></div>`;
 }
 function updatePlayers() {
   setCount($("#playersN"), live.riders);
@@ -440,13 +441,13 @@ function setCount(el, n, instant) {
 }
 
 // ------------------------------------------------------------------ the stage card
-/** The question a stop screen is about: the one being asked, or the last one answered (takeaway, handover). */
+/** The question a stop screen is about: the one being asked, or the last one answered (its Takeaway + Lead card). */
 function ctxOf(s, stop) {
   if (!stop) return null;
   const votes = stop.steps.filter(isVoteStep);
   if (s.beat === "look" || (s.beat === "listen" && stop.steps.some((x) => x.sites))) return null;
   if (s.beat === "listen") return votes[0] || null;
-  if (s.beat === "handover") return votes[votes.length - 1] || null;
+  if (s.beat === "bridge") return votes[votes.length - 1] || null;
   const step = stepOf(C, s);
   if (!step) return null;
   if (isVoteStep(step)) return step;
@@ -456,12 +457,11 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "lead", "dash", "night", "gather", "ledger", "routes", "closing", "signoff", "rules", "takeaway", "handover", "card"];
+const OWN_CARD = ["arrive", "ride", "detour", "dash", "night", "system", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
-  if (s.beat === "card") return `card|${s.step}`; // the card and its last line (Insight Out) share one card
-  if (s.beat === "closing") return "closing"; // so does the closing and "Want to go further?"
-  if (s.beat === "handover") return `${s.key}|${roomChoice(ctxOf(s, stop))}`;
+  if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
+  if (s.beat === "bridge") return `${s.key}|${roomChoice(ctxOf(s, stop))}`;
   if (OWN_CARD.includes(s.beat)) return s.key;
   if (s.beat === "cold") return "cold"; // one scene: the cards, then the line under them
   if (s.focus) return s.key;
@@ -485,7 +485,7 @@ function renderCard(s, stop, forward) {
   root.dataset.beat = s.beat;
   if (s.beat === "cold") patchCold(root, s, forward);
   else if (PROLOGUE.includes(s.beat) && s.beat !== "rules") patchPrologue(root, s);
-  else if (s.beat === "card" || s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
+  else if (s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
   else if (stop && !OWN_CARD.includes(s.beat) && !s.focus) patchStop(root, s, stop);
   if (s.beat === "ride" && forward) rideCounter(root, s);
   fitCard(root);
@@ -514,14 +514,9 @@ function cardHTML(s, stop) {
   if (s.beat === "detour") return detourHTML(s);
   if (s.beat === "dash") return dashHTML(s);
   if (s.beat === "night") return nightHTML(s);
-  if (s.beat === "gather") return gatherHTML(s);
-  if (s.beat === "ledger") return ledgerHTML(s);
-  if (s.beat === "routes") return routesHTML(s);
+  if (s.beat === "system") return systemHTML(s);
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
-  if (s.beat === "card") return cardStepHTML(s, stop);
-  if (s.beat === "takeaway") return takeawayHTML(s, stop);
-  if (s.beat === "handover") return handoverHTML(s, stop);
-  if (s.beat === "lead") return leadHTML(stop);
+  if (s.beat === "bridge") return bridgeHTML(s, stop);
   if (stop.steps.some((x) => x.sites)) return sitesCardHTML(s, stop);
   return stopCardHTML(s, stop);
 }
@@ -688,35 +683,35 @@ function dashHTML(s) {
   </div>`;
 }
 
-// ------------------------------------------------------------------ after a question: takeaway, handover, the stop's own cards
-function stopPill(stop) {
-  if (stop.team) return teamPill(C, stop.team, "label-lg", stop.teamName); // the three dots and "Conservation team"
-  return stop.persona ? pill(C, stopPersona(stop)) : `<span class="pill persona" data-p="crew">${icon("explore")}<span class="label-lg">${esc(stopLabel(stop))} · ${esc(stop.spot)}</span></span>`;
+// ------------------------------------------------------------------ after a question: Takeaway + Lead, one card
+/** The pill of the people we meet next (a persona, or the team's three dots); none after the last stop. */
+function nextPill(si) {
+  const nx = nextPeople(C, si);
+  if (!nx) return "";
+  return nx.team ? teamPill(C, nx.team, "label-lg", nx.name) : pill(C, nx.persona);
 }
-function takeawayHTML(s, stop) {
-  const step = stepOf(C, s);
-  return `<div class="card solo takeaway" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <span class="kicker mono-md caps pcb">${esc(C.ui.takeaway)}</span>
-    <h1 class="solo-text balance">${esc(step.text)}</h1>
-  </div>`;
-}
-/** The handover: what the room's choice set going (the lead-in), and the persona joining the convoy. */
-function handoverHTML(s, stop) {
-  const lead = stop.leadIn || "";
-  const line = stop.handover || (lead || !C.personas[stop.persona] || stop.persona === "crew" ? "" : fmt(C.ui.phone.joins, { name: C.personas[stop.persona].name }));
-  return `<div class="card solo handover" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    ${lead ? `<p class="lead-in pcb balance">${esc(lead)}</p>` : ""}
-    ${line ? `<h1 class="solo-text balance">${esc(line)}</h1>` : ""}
-  </div>`;
-}
-/** The lead-in to the people we ride with next: the handover card, its pill in their colour (the team: the three
- *  dots, in teal), the line in the lead-in style. */
-function leadHTML(stop) {
-  return `<div class="card solo handover lead" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <p class="lead-in pcb balance">${esc(stop.leadInBefore)}</p>
+/** Takeaway + Lead: the takeaway on the left (Q3: the Insight Out line and its optional QR under it); on the right
+ *  what the room's choice set going (from the stored decision), with a bar in the stop's rider's colour, then
+ *  "Next:" with the next persona's pill. The left column fades in, then the right. */
+function bridgeHTML(s, stop) {
+  const B = stop.bridge;
+  const q = ctxOf(s, stop);
+  const choice = q && movesClock(q) ? B.byChoice?.[roomChoice(q)] : "";
+  const hl = B.highlight ? esc(B.highlight) : "";
+  const insight = B.insight ? esc(B.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
+  const np = nextPill(s.stop);
+  return `<div class="card bridge" data-p="${stopPersona(stop)}">
+    <section class="br-col br-take">
+      <span class="br-label">${esc(C.ui.takeaway)}</span>
+      <h1 class="br-text balance">${esc(B.takeaway)}</h1>
+      ${insight ? `<div class="br-io"><p class="br-ins pretty">${insight}</p>${insightQR()}</div>` : ""}
+    </section>
+    <i class="br-div" aria-hidden="true"></i>
+    <section class="br-col br-lead">
+      <span class="br-label">${esc(C.ui.whatsNext)}</span>
+      ${choice ? `<p class="br-choice pretty" data-p="${stopPersona(stop)}">${esc(choice)}</p>` : ""}
+      <div class="br-next">${np ? `<div class="row">${np}</div>` : ""}<p class="pretty"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></div>
+    </section>
   </div>`;
 }
 /** The optional Insight Out QR (config.insightOut.qrUrl; nothing at all when it's empty), drawn like the
@@ -728,26 +723,7 @@ function insightQR() {
   const [name, action] = String(cfg("insightOut", {}).label || "Insight Out").split(" · ");
   return `<div class="io-qr"><div class="io-code" data-qr="${esc(url)}"></div><span class="jb-t"><b>${esc(name)}</b>${action ? `<span>${esc(action)}</span>` : ""}</span></div>`;
 }
-/** "Lakshmi → Family 1": the swap drawn as two tokens. */
-function bulletHTML(text) {
-  return esc(text).replace(/([A-Z][\w]*) → ([A-Z][\w]*(?: \d+)?)/g, `<span class="tok from">$1</span><span class="tok-arrow">→</span><span class="tok to">$2</span>`);
-}
-/** A stop's card: a title and short bullets (the checkpost's takeaway, the broken bridge), and an optional last
- *  line on the next click (Insight Out). */
-function cardStepHTML(s, stop) {
-  const step = stepOf(C, s);
-  const hl = step.highlight ? esc(step.highlight) : "";
-  const insight = step.insight ? esc(step.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
-  return `<div class="card info" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <h1 class="info-title balance">${esc(step.title)}</h1>
-    ${step.bullets?.length ? `<ul class="info-bullets">${step.bullets.map((b, k) => `<li style="--k:${k}">${bulletHTML(b)}</li>`).join("")}</ul>` : ""}
-    ${step.foot ? `<p class="info-foot pretty">${esc(step.foot)}</p>` : ""}
-    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p>${insightQR()}</div>` : ""}
-  </div>`;
-}
-
-// ------------------------------------------------------------------ the palace: that night, the gathering, the ledger, the routes, the close
+// ------------------------------------------------------------------ the palace: that night, your warning system, the close
 function nightHTML(s) {
   const step = stepOf(C, s);
   const rows = nightLines(step, choiceOf);
@@ -757,52 +733,57 @@ function nightHTML(s) {
     ${step.line ? `<p class="night-line balance">${esc(step.line)}</p>` : ""}
   </div>`;
 }
-function gatherHTML(s) {
-  const step = stepOf(C, s);
-  return `<div class="card gather" data-p="crew">
-    <div class="travellers">${step.cards.map((g, k) => `<div class="trav" data-p="${esc(g.persona)}" style="--k:${k}"><span class="who">${avatar(C, g.persona, "t-av")}<span><b>${esc(C.personas[g.persona].name)}</b><span class="t-role">${esc(C.personas[g.persona].role)}</span></span></span><p class="t-line">“${esc(g.line)}”</p></div>`).join("")}</div>
-    ${step.line ? `<p class="gather-line balance">${esc(step.line)}</p>` : ""}
-  </div>`;
-}
-/** This room's run: arrival, fuel bill, hidden costs paid, then each choice and each hidden cost with its effect. */
-function ledgerHTML(s) {
+/** Your warning system: the room's plan on the left (arrival, fuel, hidden costs, then the four build steps with the
+ *  room's answer and its type), the four routes on the right with the room's line, and one line under both. */
+function systemHTML(s) {
   const step = stepOf(C, s);
   const T = trip();
-  const rows = [];
-  for (const sc of SCREENS) {
-    if (sc.i > S.i) break;
-    const ch = T.choices.find((c) => c.screen === sc.i);
-    if (ch) {
-      const st = C.stops[ch.stop];
-      const o = optionOf(st.steps.find((x) => x.id === ch.step), ch.option);
-      rows.push(`<li data-p="${esc(stopPersona(st))}"><span class="where pcb">${esc(st.short || st.spot)}</span><span class="what"><b>${esc(o.id)}</b> ${esc(o.text)}</span>${chipsHTML(effectChips(C, o))}</li>`);
-    }
-    const br = T.broken.find((b) => b.screen === sc.i);
-    if (br) rows.push(`<li class="broke" data-p="${esc(C.bolts[br.id].persona)}"><span class="where">${warn()} ${esc(C.ui.hiddenCost)}</span><span class="what muted">${esc(C.bolts[br.id].label)}</span>${chipsHTML(boltChips(br.id))}</li>`);
-  }
-  return `<div class="card ledger" data-p="crew">
-    <div class="ledger-head">
-      <div><span class="mono-md caps pcb">${esc(step.title)} · ${esc(step.subtitle || "")}</span><h1 class="display-md">${esc(clockText(C, T.minutes))}</h1><span class="mono-md ${T.minutes > 0 ? "warn" : "ok"}">${esc(vsIdeal(C, T.minutes))} · ${esc(fmt(C.ui.vsIdeal, { time: clockText(C, 0) }))}</span></div>
-      <div class="stat"><span class="r-label">${esc(C.dashboard.fuel)}</span><b class="headline-lg">${esc(rupeeText(T.rupees))}</b></div>
-      <div class="stat"><span class="r-label">${esc(C.dashboard.hiddenCosts)}</span><b class="headline-lg">${esc(fmt(C.ui.paidN, { n: T.broken.length }))}</b></div>
-    </div>
-    <ul class="ledger-rows">${rows.join("")}</ul>
+  const D = C.dashboard;
+  const num = (label, value, cls = "", sub = "") => `<div class="sy-num ${cls}"><span class="sy-l">${esc(label)}${sub ? ` · <em>${esc(sub)}</em>` : ""}</span><b>${esc(value)}</b></div>`;
+  const rows = (C.build?.steps || []).map((b, k) => {
+    const o = optionOf(STEP[b.step], choiceOf(b.step));
+    if (!o) return "";
+    const cut = o.type === "shortcut";
+    return `<li data-t="${esc(o.type)}" style="--k:${k}"><span class="sy-l">${esc(b.label)}</span><span class="sy-tag">${esc(typeLabel(C, o.type))}${cut ? warn("sy-warn") : ""}</span><p class="sy-a">${esc(o.text)}</p></li>`;
+  }).join("");
+  return `<div class="card system" data-p="crew">
+    <section class="sy-plan">
+      <span class="sy-l sy-kicker">${esc(step.title)}</span>
+      <div class="sy-nums">${num(D.arrival, clockText(C, T.minutes), T.minutes > 0 ? "late" : "ok", vsIdeal(C, T.minutes))}${num(D.fuel, rupeeText(T.rupees))}${num(D.hiddenCosts, String(T.planted.length), T.planted.length ? "owed" : "")}</div>
+      <ul class="sy-rows">${rows}</ul>
+    </section>
+    <section class="sy-routes">
+      <span class="sy-l sy-kicker">${esc(C.routes.title)}</span>
+      ${routesChart(T)}
+    </section>
+    ${C.routes.foot ? `<p class="sy-foot balance">${esc(C.routes.foot)}</p>` : ""}
   </div>`;
 }
-/** The four routes (worked out from the content) and the room's own, as lines along the route. A route that
- *  ends the same way as the room (same arrival time, same fuel bill) is marked "This room". */
-function routesHTML(s) {
-  const T = trip();
+/** The four routes (worked out from the content) and the room's own, as lines from Bengaluru to the palace, and a
+ *  key under them. A route that ends the same way as the room (same arrival time, same fuel bill) is marked in the
+ *  key as "This room". */
+function routesChart(T) {
   const R = routes(C, SCREENS);
   const room = { id: "room", name: C.routes.room, trip: T };
-  const pts = (trip) => [0, ...C.stops.map((_, si) => trip.atStop[si] ?? 0)];
+  const pts = (trip) => C.stops.map((_, si) => trip.atStop[si] ?? 0);
   const all = [...R, room].map((r) => pts(r.trip));
   const lo = Math.min(-60, ...all.flat()), hi = Math.max(120, ...all.flat());
-  const W = 1240, H = 160, L = 90, Rr = 200, Tp = 10, B = 26; // wide and flat: the card must fit at full size
-  const x = (k) => L + (k * (W - L - Rr)) / C.stops.length;
+  const W = 560, H = 232, L = 70, Rr = 84, Tp = 12, B = 30;
+  const n = C.stops.length;
+  const x = (k) => L + (k * (W - L - Rr)) / (n - 1);
   const y = (m) => Tp + ((hi - m) * (H - Tp - B)) / (hi - lo);
   const line = (r, cls) => `<polyline class="rt ${cls}" points="${pts(r.trip).map((m, k) => `${x(k).toFixed(1)},${y(m).toFixed(1)}`).join(" ")}"/>`;
   const same = new Set(R.filter((r) => sameEnd(r.trip, T)).map((r) => r.id));
+  // The places along the bottom, each under its first stop (the start is the 6:00 PM line itself; a place with two
+  // stops sits between them)
+  const marks = [];
+  C.stops.forEach((st, k) => {
+    const p = placeOf(C, st);
+    if (!p || k === 0) return;
+    const ks = C.stops.map((x2, j) => (x2.place === st.place ? j : -1)).filter((j) => j >= 0);
+    if (ks[0] !== k) return;
+    marks.push(`<text class="axis" x="${((x(ks[0]) + x(ks[ks.length - 1])) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(st.arrival ? st.short : p.name)}</text>`);
+  });
   // End labels can collide: one label per end time, nudged apart
   const byEnd = new Map();
   for (const r of [...R, room]) {
@@ -813,25 +794,19 @@ function routesHTML(s) {
   const ends = [...byEnd].map(([m, rs]) => ({ rs, yy: y(m), m })).sort((a, b) => a.yy - b.yy);
   for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 18) ends[k].yy = ends[k - 1].yy + 18;
   const endText = (e) => {
-    const r = e.rs.find((x) => x.id === "room") || e.rs[0];
-    return `<text class="rt-end ${r.id}" x="${x(C.stops.length) + 10}" y="${(e.yy + 5).toFixed(1)}">${esc(e.rs.some((x) => x.id === "room") ? `${C.routes.room} ${clockText(C, e.m)}` : clockText(C, e.m))}</text>`;
+    const r = e.rs.find((x2) => x2.id === "room") || e.rs[0];
+    return `<text class="rt-end ${r.id}" x="${x(n - 1) + 10}" y="${(e.yy + 5).toFixed(1)}">${esc(clockText(C, e.m))}</text>`;
   };
-  const svg = `<svg class="route-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <line class="ideal" x1="${L}" x2="${x(C.stops.length)}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" x="${L - 10}" y="${y(0) + 4}" text-anchor="end">${esc(clockText(C, 0))}</text>
-    ${C.stops.map((st, k) => `<line class="tick" x1="${x(k + 1)}" x2="${x(k + 1)}" y1="${Tp}" y2="${H - B}"/><text class="axis" x="${x(k + 1)}" y="${H - 12}" text-anchor="middle">${esc(st.short || st.spot)}</text>`).join("")}
+  const svg = `<svg class="route-chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+    <line class="ideal" x1="${L}" x2="${x(n - 1)}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" x="${L - 10}" y="${y(0) + 5}" text-anchor="end">${esc(clockText(C, 0))}</text>
+    ${C.stops.map((_, k) => (k ? `<line class="tick" x1="${x(k)}" x2="${x(k)}" y1="${Tp}" y2="${H - B}"/>` : "")).join("")}
+    ${marks.join("")}
     ${R.map((r) => line(r, r.id)).join("")}${line(room, "room")}
+    <circle class="rt-dot" cx="${x(n - 1)}" cy="${y(T.minutes)}" r="6"/>
     ${ends.map(endText).join("")}
   </svg>`;
-  const cards = R.map((r) => {
-    const txt = filled(r.line) ? fmt(r.line, { saved: longText(C, r.saved), cost: longText(C, r.cost), rupees: rupeeText(r.costRupees) }) : "";
-    return `<article class="route-card ${r.id} ${same.has(r.id) ? "is-room" : ""}"><span class="nm">${esc(r.name)}</span>${same.has(r.id) ? `<span class="room-tag">${esc(C.routes.room)}</span>` : ""}<b class="rc-time">${esc(clockText(C, r.trip.minutes))}</b><span class="rc-meta mono-md">${esc(rupeeText(r.trip.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: r.trip.planted.length }))}</span>${txt ? `<p class="pretty">${esc(txt)}</p>` : ""}</article>`;
-  }).join("");
-  return `<div class="card routes" data-p="crew">
-    <div class="row between"><h1 class="headline-lg">${esc(C.routes.title)}</h1><span class="room-key label-lg"><i></i>${esc(C.routes.room)}: ${esc(clockText(C, T.minutes))} · ${esc(rupeeText(T.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: T.planted.length }))}</span></div>
-    ${svg}
-    <div class="route-cards">${cards}</div>
-    ${C.routes.foot ? `<p class="routes-foot balance">${esc(C.routes.foot)}</p>` : ""}
-  </div>`;
+  const key = [...R.map((r) => `<li class="${r.id}${same.has(r.id) ? " is-room" : ""}"><i></i>${esc(r.name)}${same.has(r.id) ? ` = ${esc(C.routes.room)}` : ""}</li>`), `<li class="room"><i></i>${esc(C.routes.room)}</li>`].join("");
+  return `${svg}<ul class="sy-key">${key}</ul>`;
 }
 function closingHTML(s) {
   const step = stepOf(C, s);
@@ -944,22 +919,17 @@ function statusHTML(s, ctx) {
     // The leading answer is named here (the answers themselves never change width)
     const lead = s.beat === "locked" ? roomChoice(ctx) : null;
     const who = byPresenter(ctx) ? C.ui.presenterPick : C.ui.leading;
-    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(who)}: ${esc(lead)}</span>` : ""}${voted}`;
+    // No choice at the lock: a tie or no votes, the presenter picks (in Live mode, once the server has decided)
+    const d = decisionOf(ctx);
+    const wait = s.beat === "locked" && !lead && (d || !live.on) ? `<span class="st-lead tie-note">${esc(d?.source === "tie-presenter" ? C.ui.tie : C.ui.noVotes)}</span>` : "";
+    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(who)}: ${esc(lead)}</span>` : wait}${voted}`;
   }
   return ""; // the reveal: the chosen answer, its outcome and its chips say it all
 }
-/** Under the answers: the tie note (LOCKED, no choice), the outcome (REVEAL), or who built the website (the guess). */
+/** Under the answers: who built the website (the guess's reveal). A question's reveal says it all on the answers
+ *  themselves (every answer's type and why; the room's chips on its choice); a tie note goes in the status row. */
 function afterHTML(s, ctx) {
   if (!ctx) return "";
-  if (s.beat === "locked" && !roomChoice(ctx)) {
-    const d = decisionOf(ctx);
-    if (live.on && !d) return ""; // the server is deciding (a moment)
-    return `<p class="tie-note">${esc(d?.source === "tie-presenter" ? C.ui.tie : C.ui.noVotes)}</p>`;
-  }
-  if (s.beat === "reveal" && movesClock(ctx)) {
-    const o = optionOf(ctx, roomChoice(ctx));
-    return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
-  }
   if (s.beat === "reveal" && ctx.type === "guess") return `<p class="reveal-note balance">${esc(ctx.revealNote || "")}</p>${ctx.revealLine ? `<p class="reveal-line balance">${esc(ctx.revealLine)}</p>` : ""}`;
   return "";
 }
@@ -1036,6 +1006,15 @@ function updateResults() {
     const tags = lead === id ? (tagPick ? pickTag : `<span class="tag lead">${esc(C.ui.leading)}</span>`) : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>${pickTag}` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
     const box = el.querySelector(".tags");
     if (box.dataset.html !== tags) box.innerHTML = box.dataset.html = tags;
+    // The trade-off row (its room is kept from the start): at the reveal, every answer's type and why; the room's
+    // choice also carries its time and fuel chips
+    const why = el.querySelector("[data-why]");
+    if (why) {
+      const oo = q && s.beat === "reveal" && choice ? optionOf(step, id) : null;
+      const html = oo ? `<span class="tag" data-t="${esc(oo.type)}">${esc(typeLabel(C, oo.type))}</span><span class="why-t">${esc(oo.why || "")}</span>${choice === id ? chipsHTML(effectChips(C, oo)) : ""}` : "";
+      if (why.dataset.html !== html) why.innerHTML = why.dataset.html = html;
+      el.dataset.wt = oo?.type || "";
+    }
   });
   // "X / Y voted": X from the same tally as the bars; Y never fewer than X (at the lock, the riders then)
   const total = s.beat !== "vote" || S.closed[s.slot] ? Math.max(d?.total || 0, t.n) : Math.max(live.riders, t.n);
@@ -1050,11 +1029,11 @@ const JOIN_BIG = ["guess", "q1"]; // the steps whose vote screen shows the mediu
 const LEFT = 48;
 let roadKey = "";
 
-/** The stop's persona waits by the road from their arrival until they join at the handover. */
+/** The stop's persona waits by the road from their arrival until they join on the Takeaway + Lead card. */
 function waitingAt(s, stop, joined) {
   const pid = stop?.persona;
   if (!pid || pid === "crew" || joined.includes(pid)) return null;
-  return ["arrive", "detour", "lead", "listen", "vote", "locked", "reveal", "takeaway", "card"].includes(s.beat) ? pid : null;
+  return ["arrive", "detour", "listen", "vote", "locked", "reveal"].includes(s.beat) ? pid : null;
 }
 const D = () => C.dashboard;
 function rider(pid) {
@@ -1561,7 +1540,9 @@ function notesOf(s, stop, step) {
   // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
   if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);
-  if (s.beat === "handover" && stop) add(stop.leadIns?.[roomChoice(ctxOf(s, stop))]);
+  // The reveal: the room's outcome in a sentence, to say aloud
+  if (s.beat === "reveal" && movesClock(step) && roomChoice(step)) add(`${roomChoice(step)}: ${optionOf(step, roomChoice(step)).outcome}`);
+  if (s.beat === "bridge" && stop) add(stop.bridge?.note);
   return out;
 }
 function renderDock(force) {

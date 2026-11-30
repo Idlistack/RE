@@ -15,8 +15,8 @@
 // No names, no IP addresses, no personal data.
 
 // The beat on screen (public/js/route.js → phaseOf): idle = lobby, open / closed = voting, and the story beats
-// phones show a status line for (cold open, arrive, listen, reveal, handover, ride, …).
-const PHASES = ["idle", "cold", "title", "crew", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "open", "closed", "reveal", "takeaway", "card", "dash", "night", "gather", "ledger", "routes", "handover", "lead", "closing", "signoff"];
+// phones show a status line for (cold open, arrive, listen, reveal, bridge, ride, …).
+const PHASES = ["idle", "cold", "title", "crew", "crewClose", "ignite", "fired", "rules", "ride", "arrive", "detour", "listen", "look", "open", "closed", "reveal", "bridge", "dash", "night", "system", "closing", "signoff"];
 const SLOT_RE = /^[A-Za-z0-9_-]{1,24}$/; // slots are step ids
 const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const MAX_CHOICES = 12;
@@ -148,7 +148,7 @@ export class Game {
   publicState(forPresenter) {
     const s = this.state;
     const tally = s.tallies[s.slot] || emptyTally();
-    // The decision this screen is about (the question's, on its reveal, takeaway and handover too)
+    // The decision this screen is about (the question's, on its reveal and its bridge card too)
     const d = s.decisions[s.ctx || s.slot] || null;
     const choices = { ...(s.choices || {}) };
     for (const k of Object.keys(choices)) if (s.decisions[k]?.winner) choices[k] = s.decisions[k].winner; // the server's record wins
@@ -160,7 +160,7 @@ export class Game {
       riders: this.riders(), // phones on board right now (the lobby's "riders joined")
       vote: this.voteView(),
       session: s.sessions[s.slot]?.id || null,
-      pick: ["reveal", "takeaway", "handover"].includes(s.phase) ? d?.winner || null : null,
+      pick: ["reveal", "bridge"].includes(s.phase) ? d?.winner || null : null,
       tie: s.phase === "closed" && !!d && !d.winner && d.source === "tie-presenter",
       decision: d,
       choices,
