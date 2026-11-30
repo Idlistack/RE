@@ -36,11 +36,12 @@ _Presenter note (not on screen): Three cards, face down. Turn one at a time and 
 
 _Presenter note (not on screen): About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click._
 
-Today's ride (same card, one line per click; earlier lines stay, dimmed):
-1. Today, we're riding to Delhi with a conservation team.
-2. Tigers are attacking cattle near forest villages.
-3. The team is exploring an early-warning system.
-_Presenter note (not on screen): One line per click. Let each one land before the next._
+Today's ride (one composed card, four clicks; nothing dims):
+1. TODAY'S RIDE · **Riding to Delhi with a conservation team.**
+2. THE PROBLEM (left panel): Tigers are attacking cattle near forest villages.
+3. THE IDEA (right panel): An early-warning system that tells families before dark.
+4. Mission strip: By Delhi, they need a plan. Every stop is one decision: Data · Delivery · Privacy · System (the same steps glow on the route bar)
+_Presenter note (not on screen): Four clicks on one card: the headline, the problem, the idea, then the mission (the four steps glow on the route bar)._
 
 ## Ignition
 
@@ -50,6 +51,7 @@ _Presenter note (not on screen): Ask the room if they're ready, then fire it up.
 ## Rules of the road
 
 **Reach Delhi by 6:00 PM.**
+- Tech systems behave like a bike on a long ride.
 - Every choice changes your time and fuel.
 - Play too safe, and you lose time now.
 - Take a shortcut, and there's a hidden cost later.

@@ -169,12 +169,24 @@
     "note": "About 60 seconds. Tech4Good started by helping organisations adopt technology. Today, we help them build, use and adopt meaningful technology. AI is changing who can build. Then today's ride, one line per click."
   },
   "prologue": {
-    "lines": [
-      "Today, we're riding to Delhi with a conservation team.",
-      "Tigers are attacking cattle near forest villages.",
-      "The team is exploring an early-warning system."
+    "label": "Today's ride",
+    "headline": "Riding to Delhi with a conservation team.",
+    "problem": {
+      "label": "The problem",
+      "text": "Tigers are attacking cattle near forest villages."
+    },
+    "idea": {
+      "label": "The idea",
+      "text": "An early-warning system that tells families before dark."
+    },
+    "mission": "By Delhi, they need a plan. Every stop is one decision:",
+    "steps": [
+      "Data",
+      "Delivery",
+      "Privacy",
+      "System"
     ],
-    "note": "One line per click. Let each one land before the next."
+    "note": "Four clicks on one card: the headline, the problem, the idea, then the mission (the four steps glow on the route bar)."
   },
   "ignition": {
     "prompt": "Ready to ride?",
@@ -184,6 +196,7 @@
   "rules": {
     "title": "Reach Delhi by 6:00 PM.",
     "lines": [
+      "Tech systems behave like a bike on a long ride.",
       "Every choice changes your time and fuel.",
       "Play too safe, and you lose time now.",
       "Take a shortcut, and there's a hidden cost later."

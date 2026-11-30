@@ -52,7 +52,8 @@ export function buildScreens(C) {
   add({ key: "title", slot: "title", beat: "title", enter: "Show the title" });
   add({ key: "crew", slot: "crew", beat: "crew", enter: "Who's riding" });
   // Today's ride: the prologue story, one line per click, on the same card (earlier lines stay, dimmed)
-  (C.prologue?.lines || []).forEach((_, k) => add({ key: `story${k + 1}`, slot: `story${k + 1}`, beat: "crewClose", line: k, enter: k ? "Next line" : "Today's ride" }));
+  // Today's ride: one composed card in four reveals (the headline, the problem, the idea, the mission)
+  if (C.prologue) ["Today's ride", "The problem", "The idea", "The mission"].forEach((enter, k) => add({ key: `story${k + 1}`, slot: `story${k + 1}`, beat: "crewClose", line: k, enter }));
   add({ key: "ignite", slot: "ignite", beat: "ignite", enter: "Start the engine" });
   add({ key: "fired", slot: "fired", beat: "fired", enter: "Fire it up", transient: true });
   if (C.rules) add({ key: "rules", slot: "rules", beat: "rules", enter: "The rules of the road" });

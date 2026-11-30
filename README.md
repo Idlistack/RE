@@ -151,7 +151,7 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 ## 3. Editing the content: `public/content/en.json`
 
 Every word on the projector and phones comes from this file: `lobby`, `coldOpen`, `crew`, `prologue` (`lines`: today's
-ride, one line per click on the prologue card), `ignition`,
+ride, one composed card: `label`, `headline`, `problem`, `idea`, `mission`, `steps`), `ignition`,
 `rules`, `dashboard`, `build` (the build steps: one `{ step, label }` per question, shown beside the question's place), `places` (the five route
 dots), `personas`, `bolts` (the hidden costs), `stops` in order and `routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
 `note` (the persona's intro, for the presenter), `meta` (the card's label/value rows, Q1 and Q2), `factsNote` (the

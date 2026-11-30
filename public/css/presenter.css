@@ -1017,3 +1017,27 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .ds-rows li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--d-outline-variant); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }
 .ds-l { font: 500 15px/22px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
 .ds-m { font: 500 24px/32px var(--f-ui); color: var(--d-on-surface); white-space: nowrap; }
+
+/* Today's ride: one composed card. Three sizes: the headline (Playfair 40), the panel and mission text (Poppins 22),
+   labels and chips (Red Hat Mono 14). Every part keeps its room, so nothing shifts as it appears; nothing dims. */
+.card.prologue.story { align-items: stretch; text-align: left; max-width: 1080px; padding: 36px 48px 0; gap: 0; overflow: hidden; }
+#main:has(.card.prologue.story) { align-items: center; padding-top: var(--g-md); }
+.card.prologue.story [data-title], .card.prologue.story [data-line], .card.prologue.story .meter { display: none; }
+.pro-story { display: flex; flex-direction: column; gap: 28px; }
+.pro-story.hidden { display: none; }
+.ps-part { visibility: hidden; opacity: 0; transition: opacity .6s ease; }
+.ps-part.on { visibility: visible; opacity: 1; animation: rise 600ms var(--glide-ease) both; }
+.ps-label { display: inline-flex; align-items: center; gap: 8px; font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.ps-ic { font-size: 16px; }
+svg.ps-ic { color: var(--crew-bright); }
+.ps-head { margin-top: 8px; font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.ps-panels { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 40px; align-items: start; }
+.ps-panels .ps-part { display: flex; flex-direction: column; gap: 10px; }
+.ps-div { align-self: stretch; background: var(--d-outline-variant); }
+.ps-text { font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); }
+.ps-mission { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 4px -48px 0; padding: 22px 48px 26px; background: rgb(255 246 230 / .06); border-top: 1px solid var(--d-outline-variant); }
+.ps-chips { display: inline-flex; gap: 8px; }
+.ps-chip { padding: 2px 12px; border-radius: var(--r-full); border: 1px solid rgb(255 246 230 / .35); font: 500 14px/22px var(--f-mono); color: #fff6e6; }
+/* The mission links to the bar: its four steps glow softly for a moment */
+#foot.glow .rs { animation: stepglow 1.5s ease both; border-radius: var(--r-full); }
+@keyframes stepglow { 0%, 100% { box-shadow: none; color: inherit; } 30%, 70% { box-shadow: 0 0 0 3px rgb(255 246 230 / .25), 0 0 14px rgb(255 246 230 / .45); color: #fff6e6; background: rgb(255 246 230 / .12); } }

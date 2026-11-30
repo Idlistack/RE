@@ -573,7 +573,7 @@ function scrollSite(dy) {
 }
 function rulesHTML() {
   const R = C.rules;
-  const ics = [clockFace(idealMinutes(C), "rule-ic"), icon("hourglass_top", "rule-ic"), warn("rule-ic")];
+  const ics = [icon("route", "rule-ic"), clockFace(idealMinutes(C), "rule-ic"), icon("hourglass_top", "rule-ic"), warn("rule-ic")];
   return `<div class="card rules" data-p="crew">
     <h1 class="display-md balance">${esc(R.title)}</h1>
     <ul class="rule-lines">${R.lines.map((l, k) => `<li style="--k:${k}">${ics[k] || ""}<span class="pretty">${esc(l)}</span></li>`).join("")}</ul>
@@ -587,12 +587,27 @@ function lobbyHTML() {
     : `<article class="qr-card hands">${icon("front_hand")}</article>`;
   return `<div class="lobby">${left}${right}</div>`;
 }
+/** Today's ride, one composed card: the label and headline; the problem and the idea side by side; the mission strip
+ *  with the four build steps. Every part keeps its room from the start (revealed one per click, nothing dims). */
+function storyHTML() {
+  const P = C.prologue;
+  if (!P) return "";
+  return `<div class="pro-story hidden">
+    <div class="ps-part" data-k="0"><span class="ps-label">${esc(P.label)}</span><h1 class="ps-head balance">${esc(P.headline)}</h1></div>
+    <div class="ps-panels">
+      <section class="ps-part" data-k="1"><span class="ps-label">${warn("ps-ic")}${esc(P.problem.label)}</span><p class="ps-text pretty">${esc(P.problem.text)}</p></section>
+      <i class="ps-div ps-part" data-k="2" aria-hidden="true"></i>
+      <section class="ps-part" data-k="2"><span class="ps-label">${icon("record_voice_over", "ps-ic")}${esc(P.idea.label)}</span><p class="ps-text pretty">${esc(P.idea.text)}</p></section>
+    </div>
+    <div class="ps-part ps-mission" data-k="3"><p class="ps-text">${esc(P.mission)}</p><span class="ps-chips">${P.steps.map((t) => `<span class="ps-chip">${esc(t)}</span>`).join("")}</span></div>
+  </div>`;
+}
 // The prologue: one quiet card for the title, who's riding and the ignition (patched per beat)
 function prologueHTML() {
   return `<div class="card prologue">
     <h1 class="display-lg balance" data-title></h1>
     <p class="headline-md pretty" data-line></p>
-    <ul class="story-lines hidden">${(C.prologue?.lines || []).map((l, k) => `<li data-k="${k}" class="${k > 1 ? "long" : ""}">${esc(l)}</li>`).join("")}</ul>
+    ${storyHTML()}
     <span class="meter rev"><i data-rev></i></span>
   </div>`;
 }
@@ -604,12 +619,17 @@ function patchPrologue(root, s) {
   // Today's ride: the story, one line per click; earlier lines stay, dimmed, the newest at full brightness
   const story = s.beat === "crewClose";
   root.querySelector(".card")?.classList.toggle("story", story);
-  root.querySelector(".story-lines")?.classList.toggle("hidden", !story);
-  root.querySelectorAll(".story-lines li").forEach((li) => {
-    const k = Number(li.dataset.k);
-    li.classList.toggle("on", story && k <= s.line);
-    li.classList.toggle("now", story && k === s.line);
-  });
+  root.querySelector(".pro-story")?.classList.toggle("hidden", !story);
+  root.querySelectorAll(".ps-part").forEach((el) => el.classList.toggle("on", story && Number(el.dataset.k) <= s.line));
+  // The mission: the four build steps on the route bar glow for a moment, linking the card to the bar
+  if (story && s.line === 3 && prevI === S.i - 1 && !reduceMotion()) {
+    const f = $("#foot");
+    f.classList.remove("glow");
+    void f.offsetWidth;
+    f.classList.add("glow");
+    clearTimeout(f._g);
+    f._g = setTimeout(() => f.classList.remove("glow"), 1600);
+  }
   if (s.beat === "ignite" || s.beat === "fired") line = C.ignition.prompt;
   root.querySelector("[data-title]").textContent = title;
   const l = root.querySelector("[data-line]");
