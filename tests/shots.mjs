@@ -51,7 +51,9 @@ async function walk(width, height, shots) {
   const page = await ctx.newPage();
   const logs = [];
   page.on("pageerror", (e) => logs.push(`error: ${e.message}`));
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && logs.push(`${m.type()}: ${m.text()}`));
+  // A missing file is reported by its address; public/lan.json is optional (only `npm run lan` writes it)
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Failed to load resource/.test(m.text()) && logs.push(`${m.type()}: ${m.text()}`));
+  page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/lan.json") && logs.push(`${r.status()}: ${r.url()}`));
   await page.goto(base + "/?mode=host");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
