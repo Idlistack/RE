@@ -219,6 +219,11 @@ function render(force) {
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
       return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul></div>`);
+    case "insight": {
+      const I = C.insightOut;
+      const label = (id) => C.build?.steps.find((b) => b.step === id)?.label || "";
+      return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(I.label)}</p><h2 class="headline-lg-m balance v-io-head">${esc(I.headline)}</h2><ul class="v-design">${I.rows.map((r) => `<li><span class="label-sm caps">${esc(label(r.step))}</span><p class="title-md">${esc(r.text)}</p></li>`).join("")}</ul>${I.footer ? `<p class="body-md muted v-line">${esc(I.footer)}</p>` : ""}`);
+    }
     case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
     case "rules": return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("route")}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(C.rules.title)}</h2><ul class="v-rules">${C.rules.lines.map((l) => `<li class="body-md">${esc(l)}</li>`).join("")}</ul></div></div>`);
     case "detour": {

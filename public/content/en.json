@@ -1076,6 +1076,30 @@
     ],
     "foot": "Nobody made it by 6:00. The best choices get you closest."
   },
+  "insightOut": {
+    "label": "Insight Out · by Tech4Good",
+    "headline": "Where does AI actually belong in your work?",
+    "rows": [
+      {
+        "step": "q1",
+        "text": "Where does AI work, and where does it fail?"
+      },
+      {
+        "step": "q2",
+        "text": "Is it correct, and is it fair to everyone?"
+      },
+      {
+        "step": "q3",
+        "text": "What safeguards does our data need?"
+      },
+      {
+        "step": "q4",
+        "text": "How do we bring scattered data into one place?"
+      }
+    ],
+    "footer": "Asking these questions too? Insight Out might be worth a look.",
+    "note": "Read the four questions; each is the question behind one stop. Then the QR on the next screen."
+  },
   "build": {
     "title": "Building an early-warning system",
     "steps": [

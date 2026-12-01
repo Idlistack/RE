@@ -233,3 +233,4 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-design { display: flex; flex-direction: column; gap: var(--g-sm); }
 .v-design li { padding: var(--g-sm) var(--g-md); border-radius: var(--r-md); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
 .v-design .label-sm { color: var(--l-on-surface-variant); }
+.v-io-head { text-align: center; }

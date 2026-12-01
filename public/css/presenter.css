@@ -1089,3 +1089,13 @@ svg.ps-ic { color: var(--crew-bright); }
 .signoff2 .io-code { width: 260px; height: 260px; }
 .signoff2 .io-qr { margin: 0 auto; }
 .signoff2 .so-text { align-self: center; } /* its middle level with the QR group's middle */
+
+/* Insight Out: the Takeaway + Lead card's style; the label, the headline, four question rows (build step on the left in
+   small mono, as on the route bar) fading in one by one, a quiet line under them */
+.card.insight { display: flex; flex-direction: column; gap: 14px; max-width: 1100px; justify-self: center; padding: 32px 44px; }
+.in-head { font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.io-rows { display: flex; flex-direction: column; }
+.io-rows li { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: baseline; gap: 20px; padding: 10px 0; border-top: 1px solid var(--d-outline-variant); animation: rise 600ms var(--glide-ease) both; animation-delay: calc(var(--k) * 600ms + 300ms); }
+.io-l { font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.io-t { font: 500 22px/30px var(--f-ui); color: var(--d-on-surface); }
+.io-foot { padding-top: 4px; font: 400 20px/28px var(--f-ui); color: var(--d-on-surface-variant); animation: rise 600ms 2.8s var(--glide-ease) both; }

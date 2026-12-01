@@ -457,7 +457,7 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "design", "routes", "closing", "signoff", "rules", "bridge"];
+const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "design", "routes", "insight", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
   if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
@@ -515,6 +515,7 @@ function cardHTML(s, stop) {
   if (s.beat === "night") return nightHTML(s);
   if (s.beat === "design") return designHTML(s);
   if (s.beat === "routes") return routesHTML();
+  if (s.beat === "insight") return insightHTML();
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
   if (s.beat === "bridge") return bridgeHTML(s, stop);
   if (s.beat === "intro") return introHTML(stop);
@@ -776,6 +777,18 @@ function designHTML(s) {
     return o ? `<li style="--k:${k}"><span class="ds-l">${esc(b.label)}</span><span class="ds-m">${esc(o.principle || "")}</span></li>` : "";
   }).join("");
   return `<div class="card design" data-p="crew"><h1 class="ds-title balance">${esc(step.title)}</h1><ul class="ds-rows">${rows}</ul></div>`;
+}
+/** Insight Out: the label, the headline, one question per stop (its build step in small mono, as on the route bar),
+ *  fading in one by one, and a quiet line under them. The QR comes on the next screen. */
+function insightHTML() {
+  const I = C.insightOut;
+  const label = (id) => C.build?.steps.find((b) => b.step === id)?.label || "";
+  return `<div class="card insight" data-p="crew">
+    <span class="sy-l sy-kicker">${esc(I.label)}</span>
+    <h1 class="in-head balance">${esc(I.headline)}</h1>
+    <ul class="io-rows">${I.rows.map((r, k) => `<li style="--k:${k}"><span class="io-l">${esc(label(r.step))}</span><span class="io-t">${esc(r.text)}</span></li>`).join("")}</ul>
+    ${I.footer ? `<p class="io-foot">${esc(I.footer)}</p>` : ""}
+  </div>`;
 }
 /** The four routes, worked out from the content, with the room's own line; one line under them. */
 function routesHTML() {
@@ -1595,6 +1608,7 @@ function notesOf(s, stop, step) {
   if (s.beat === "rules") add(C.rules.note);
   if (s.beat === "detour") add(C.bolts[s.bolt]?.note);
   if (stop && ["arrive", "intro", "listen"].includes(s.beat)) add(stop.note);
+  if (s.beat === "insight") add(C.insightOut?.note);
   // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
   if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);

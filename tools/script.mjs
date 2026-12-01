@@ -168,6 +168,13 @@ for (const st of C.stops) {
     if (step.type === "closing") {
       w("Closing:");
       step.lines.forEach((l) => w(`- **${l}**`));
+      if (C.insightOut) {
+        const I = C.insightOut;
+        w(`\n**Insight Out** (its own screen before the sign-off; the rows fade in, no QR): ${I.label.toUpperCase()} · **${I.headline}**`);
+        I.rows.forEach((r) => w(`- ${C.build.steps.find((b) => b.step === r.step).label.toUpperCase()} · ${r.text}`));
+        w(`\nUnder them: ${I.footer}`);
+        note(I.note);
+      }
       w(`\nSign-off (one scene): ${step.signoffLabel.toUpperCase()} · **${step.signoff}** · ${step.signoffLine}${C.config.insightOut?.qrUrl ? ` · on the right the “${C.config.insightOut.label}” QR, the only code on this screen (phones: the headline, then a tappable link)` : ""}`);
       note(step.note);
     }

@@ -10,7 +10,7 @@
 // A screen: { i, key, slot, beat, stop, step, enter, transient }
 //   slot   the id the server and phones know (votes are scoped to it); several beats can share one slot
 //   beat   lobby | cold | title | crew | crewClose | ignite | fired | rules | ride | arrive | detour | listen |
-//          intro | look | vote | locked | reveal | bridge | dash | night | design | routes | closing | signoff
+//          intro | look | vote | locked | reveal | bridge | dash | night | design | routes | insight | closing | signoff
 //   bolt   (detour screens) the hidden cost that comes due here
 //   enter  the presenter's button label that moves INTO this screen ("Open voting", "Ride to Nagpur")
 //   transient  plays by itself and moves on (the rides and the ignition)
@@ -102,6 +102,8 @@ export function buildScreens(C) {
           break;
         case "closing":
           add({ ...base, key: step.id, beat: "closing", enter: "Close the ride" });
+          // Insight Out: the questions behind the four stops, just before the sign-off (and its QR)
+          if (C.insightOut) add({ ...base, key: "insight", slot: "insight", beat: "insight", enter: "Insight Out" });
           if (step.signoff) add({ ...base, key: `${step.id}-signoff`, beat: "signoff", enter: "Sign off" });
           break;
       }
