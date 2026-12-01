@@ -396,7 +396,7 @@ function joinChip() {
 function renderHud(s, stop) {
   const right = s.beat === "lobby" && live.on
     ? `<span class="chip big"><i class="dot"></i><span class="label-lg muted">${esc(U("playersOnBoard"))}</span><b class="mono-lg" id="playersN">0</b></span>`
-    : `${live.on ? playersChip() : hostChip()}${live.on && s.beat !== "lobby" ? joinChip() : ""}`;
+    : `${live.on ? playersChip() : hostChip()}${live.on && !["lobby", "signoff"].includes(s.beat) ? joinChip() : ""}`; // the sign-off's only code is Insight Out
   const left = s.beat === "lobby" ? `<div class="hud-l row">${pill(C, "crew", U("brand"))}</div>` : `<div class="hud-l"><span class="mono-md caps chapter">${esc(chapterText(s, stop))}</span></div>`;
   const html = `${left}<div class="hud-r">${right}</div>`;
   if (html === hudHTML) return;
@@ -723,7 +723,7 @@ function bridgeHTML(s, stop) {
   const hl = B.highlight ? esc(B.highlight) : "";
   const insight = B.insight ? esc(B.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
   const np = nextPill(s.stop);
-  return `<div class="card bridge${insight && insightUrl() ? " with-qr" : ""}" data-p="${stopPersona(stop)}">
+  return `<div class="card bridge" data-p="${stopPersona(stop)}">
     <section class="br-col br-take">
       <span class="br-label">${esc(C.ui.takeaway)}</span>
       <h1 class="br-text balance">${esc(B.takeaway)}</h1>
@@ -735,7 +735,6 @@ function bridgeHTML(s, stop) {
       ${choice ? `<p class="br-choice pretty" data-p="${stopPersona(stop)}">${esc(choice)}</p>` : ""}
       <div class="br-next">${np ? `<div class="row">${np}</div>` : ""}<p class="pretty"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></div>
     </section>
-    ${insight && insightUrl() ? `<aside class="br-qr">${insightQR()}</aside>` : ""}
   </div>`;
 }
 /** The character intro: one centred card in the lead-in style, the persona's avatar (the team: its three dots), the

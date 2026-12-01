@@ -169,7 +169,7 @@ for (const st of C.stops) {
       w("Closing:");
       step.lines.forEach((l) => w(`- **${l}**`));
       w(`\nNext click: ${step.more}`);
-      w(`\nSign-off: **${step.signoff}**`);
+      w(`\nSign-off: **${step.signoff}**${C.config.insightOut?.qrUrl ? ` · beside it the “${C.config.insightOut.label}” QR, the only code on this screen (phones: a tappable link)` : ""}`);
       note(step.note);
     }
   }
@@ -177,7 +177,7 @@ for (const st of C.stops) {
     const B = st.bridge;
     const nx = C.stops.slice(C.stops.indexOf(st) + 1).find((x) => x.team || (x.persona && x.persona !== "crew"));
     w(`**Takeaway + Lead** (one card, two columns; the left fades in, then the right${st.persona && st.persona !== "crew" ? `; ${persona(st.persona).name} joins the convoy here` : ""}):`);
-    w(`- TAKEAWAY: **${B.takeaway}**${B.insight ? ` · under it: ${B.insight}${C.config.insightOut?.qrUrl ? ` (with the “${C.config.insightOut.label}” QR)` : " (optional QR: config.insightOut.qrUrl, empty, so none)"}` : ""}`);
+    w(`- TAKEAWAY: **${B.takeaway}**${B.insight ? ` · under it: ${B.insight}` : ""}`);
     if (B.lead) w(`- LEAD: “${B.lead}”`);
     if (B.byChoice) w(`- LEAD, the room's choice decides the line: ${Object.entries(B.byChoice).map(([k, v]) => `${k}: “${v}”`).join(" · ")}`);
     w(`- ${C.ui.next} ${B.next}${nx ? ` (pill: ${nx.team ? nx.teamName : persona(nx.persona).name})` : ""}`);

@@ -265,7 +265,7 @@ function bridgeHTML(s, stop) {
   const choice = (movesClock(q) && state.pick ? B.byChoice?.[state.pick] : "") || B.lead || "";
   const nx = nextPeople(C, s.stop);
   const who = nx ? (nx.team ? teamPill(C, nx.team, "label-sm", nx.name) : pill(C, nx.persona, undefined, "label-sm")) : "";
-  return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>${insightLink()}` : ""}</section>
+  return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>` : ""}</section>
     <section class="v-bridge" data-p="${esc(stopPersona(stop))}"><p class="mono-md caps v-kicker">${esc(C.ui.whatsNext)}</p>${choice ? `<p class="title-md v-choice">${esc(choice)}</p>` : ""}${who ? `<div>${who}</div>` : ""}<p class="body-md"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></section>`;
 }
 

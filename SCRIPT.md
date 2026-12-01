@@ -174,7 +174,7 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 | D | Nothing. We go through the records by hand | Too safe | +1 hr, +₹500 | Nothing exposed, but nothing found in time. |
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Arif joins the convoy here):
-- TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is what our Insight Out programme works on. (with the “Insight Out · Fill the form” QR)
+- TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is what our Insight Out programme works on.
 - LEAD, the room's choice decides the line: A: “Arif removes names and phones, and gives the rest to the AI.” · B: “Arif shares only what's needed, with labels.” · C: “Arif runs the AI on the team's own computer.” · D: “Arif keeps the AI out and checks by hand.”
 - Next: Now the team needs one system. Arif joins the convoy. (pill: Conservation team)
 _Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
@@ -250,5 +250,5 @@ Closing:
 
 Next click: Want to go further? Insight Out.
 
-Sign-off: **See you in the next convoy.**
+Sign-off: **See you in the next convoy.** · beside it the “Insight Out · Fill the form” QR, the only code on this screen (phones: a tappable link)
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data)._
