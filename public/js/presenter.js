@@ -682,7 +682,8 @@ function detourHTML(s) {
   // The leaked spreadsheet comes back with the hidden cost it caused (Location pulsing, "Still identifiable", "Shared")
   const sh = b.sheet ? boltHome(s.bolt)?.sheet : null;
   return `<div class="card detour${sh ? " with-sheet" : ""}" data-p="${esc(b.persona)}">
-    <div class="detour-top"><h1 class="display-md">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</h1>${detourWho(s.bolt)}${chipsHTML(boltChips(s.bolt), "big")}</div>
+    <div class="detour-top"><span class="dt-label">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</span>${chipsHTML(boltChips(s.bolt), "big")}</div>
+    <h1 class="dt-title balance"><span class="dt-who" data-p="${esc(boltRiders(s.bolt).length > 1 ? "crew" : boltRiders(s.bolt)[0])}">${esc(boltWho(s.bolt))}</span> · ${esc(b.label)}</h1>
     <p class="msg balance">${esc(b.message)}</p>
     ${sh ? `<div class="detour-sheet">${sheetHTML(C, sh, { mode: b.sheet })}</div>` : ""}
   </div>`;

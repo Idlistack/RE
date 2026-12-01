@@ -1049,3 +1049,12 @@ svg.ps-ic { color: var(--crew-bright); }
 .card.qcard:has(.situ.team) { padding-top: 10px; padding-bottom: 10px; row-gap: 6px; }
 .qcard:has(.situ.team) .col-q { gap: 6px; }
 .qcard .situ.team { gap: 14px; }
+
+/* A hidden cost: the small label and the chips, then the title (who pays · what broke, Playfair), then the text */
+.dt-label { display: inline-flex; align-items: center; gap: 10px; font: 600 16px/22px var(--f-mono); letter-spacing: 2px; text-transform: uppercase; color: #FBBF24; }
+.dt-label .dt-warn { font-size: 22px; }
+.dt-title { font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.dt-who { color: var(--pc-bright); }
+.card.detour .msg { font: 500 24px/34px var(--f-ui); color: var(--d-on-surface-variant); }
+.card.detour.with-sheet .dt-title { font-size: 32px; line-height: 40px; }
+.card.detour.with-sheet .msg { font-size: 20px; line-height: 28px; }

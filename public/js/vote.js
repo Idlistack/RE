@@ -219,7 +219,7 @@ function render(force) {
     case "detour": {
       // A hidden cost comes due: why, and what it costs
       const b = C.bolts[s.bolt];
-      return (app.innerHTML = `<div class="v-card detour"><span class="badge">${warn()}</span><div class="txt"><span class="mono-md caps">${esc(P("hiddenCost"))} · ${esc(boltWho(s.bolt))}</span><h2 class="headline-lg-m balance">${esc(b.message)}</h2><p class="title-md v-cost">${esc(effectPhrase(C, { minutes: b.minutes, rupees: b.rupees }))}</p></div></div>`);
+      return (app.innerHTML = `<div class="v-card detour"><span class="badge">${warn()}</span><div class="txt"><span class="mono-md caps">${esc(P("hiddenCost"))}</span><h2 class="headline-lg-m balance">${esc(boltWho(s.bolt))} · ${esc(b.label)}</h2><p class="body-md">${esc(b.message)}</p><p class="title-md v-cost">${esc(effectPhrase(C, { minutes: b.minutes, rupees: b.rupees }))}</p></div></div>`);
     }
     case "reveal": return (app.innerHTML = revealHTML(step, mem));
   }
