@@ -9,7 +9,7 @@
     "host": "node tools/serve.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node tests/shots.mjs && node tests/run.mjs && node tests/fallback.mjs",
+    "test": "node tests/shots.mjs && node tests/run.mjs && node tests/fallback.mjs && node tests/voting.mjs",
     "test:host": "node tests/shots.mjs",
     "test:live": "node tests/run.mjs",
     "test:fallback": "node tests/fallback.mjs",

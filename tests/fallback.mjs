@@ -1,31 +1,34 @@
-// Kill the Live server mid-step: the projector must switch to Host Mode by itself (within ~5 s),
-// show its small presenter badge, keep the game going, and the moderator view must offer "Return to Live"
-// when the server is back; returning keeps the game's place.
+// Kill the Live server mid-vote: the projector must switch to Host mode by itself (within ~5 s), say so in the HUD,
+// keep its place, keep going on the keyboard (the room's pick by show of hands, lock, back), and go back to Live by
+// itself when the server returns, at the same screen, with the pick made while it was away handed to the server.
 // (The browser logs network errors while the server is down; that is expected here and not counted.)
 //   node tests/fallback.mjs [port]        (starts and stops its own `wrangler dev`; needs .dev.vars)
+// Screenshots: tests/screenshots/fallback-*.png
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ROOT = new URL("../", import.meta.url).pathname;
+await mkdir(ROOT + "tests/screenshots/", { recursive: true });
 const PORT = Number(process.argv[2] || 8790);
 const BASE = `http://127.0.0.1:${PORT}`;
-const PIN = (await readFile(ROOT + ".dev.vars", "utf8")).match(/ADMIN_PIN=(\S+)/)?.[1] || "1234";
+const PIN = (await readFile(ROOT + ".dev.vars", "utf8").catch(() => "")).match(/ADMIN_PIN=(\S+)/)?.[1] || "1234";
 const persist = await mkdtemp(join(tmpdir(), "ride-fallback-"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
-const ok = (c, msg) => {
-  console.log(`${c ? "  ✓" : "  ✗"} ${msg}`);
+const ok = (c, msg, detail = "") => {
+  console.log(`${c ? "  ✓" : "  ✗"} ${msg}${!c && detail ? `\n      ${detail}` : ""}`);
   if (!c) failures++;
 };
 
 let server = null;
+const up = async () => { try { return (await fetch(`${BASE}/api/state`)).ok; } catch { return false; } };
 async function startServer() {
-  server = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--persist-to", persist], { cwd: ROOT, detached: true, stdio: "ignore" });
-  for (let k = 0; k < 60; k++) {
-    try { if ((await fetch(`${BASE}/api/state`)).ok) return; } catch {}
+  server = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--persist-to", persist], { cwd: ROOT, detached: true, stdio: "ignore", env: { ...process.env, CI: "1" } });
+  for (let k = 0; k < 90; k++) {
+    if (await up()) return;
     await sleep(1000);
   }
   throw new Error("wrangler dev did not start");
@@ -33,69 +36,76 @@ async function startServer() {
 function killServer() {
   try { process.kill(-server.pid, "SIGKILL"); } catch {}
 }
-const up = async () => { try { return (await fetch(`${BASE}/api/state`)).ok; } catch { return false; } };
+process.on("exit", killServer);
+const serverState = async () => (await fetch(`${BASE}/api/state?role=presenter`)).json();
 
 console.log(`Live server on :${PORT}`);
 await startServer();
+await fetch(`${BASE}/api/admin`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reset", pin: PIN }) });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || "chrome" });
-const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: "reduce" });
+await ctx.addInitScript((pin) => { try { localStorage.setItem("ride.pin", pin); } catch {} }, PIN);
 const page = await ctx.newPage();
 const pageErrors = [];
 page.on("pageerror", (e) => pageErrors.push(e.message));
-const state = () => page.evaluate(() => ({ live: __ride.live.on, screen: __ride.screenId(), badge: !document.querySelector("#modeBadge").classList.contains("hidden") && document.querySelector("#modeBadge").textContent }));
+const state = () => page.evaluate(() => ({
+  live: window.__ride.live.on,
+  key: window.__ride.screens[window.__ride.state.i].key,
+  host: document.querySelector("#hud .chip.host")?.textContent.trim() || "",
+}));
+async function press(k) {
+  await page.keyboard.press(k);
+  await sleep(250);
+}
 try {
   await page.goto(BASE + "/"); // Live is the default
-  await page.waitForSelector("#modalInput");
-  await page.fill("#modalInput", PIN);
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => window.__ride?.live.on === true);
-  await page.evaluate(() => localStorage.removeItem("ride.state.v5"));
-  const mod = await ctx.newPage(); // the moderator view on the same laptop
-  await mod.goto(BASE + "/moderator");
-  await mod.waitForSelector("#pin, #controls:not(.hidden)");
-  if (await mod.isVisible("#pin")) { await mod.fill("#pin", PIN); await mod.click("#gate .btn"); } // same profile as the projector: usually already unlocked
-  await page.bringToFront();
-  for (let k = 0; k < 4; k++) { await page.keyboard.press("ArrowRight"); await sleep(900); } // lobby → intro → Bengaluru → websites → Q1
-  await page.keyboard.press("p"); // hold the countdown
+  await page.waitForFunction(() => window.__ride?.live?.on === true, null, { timeout: 20000 });
+  // Lobby → … → Question 1 (voting opens with the situation; the question screen next)
+  for (let k = 0; k < 80; k++) {
+    const k0 = (await state()).key;
+    if (k0 === "q1-vote") break;
+    if (k0 === "guess-locked") { // no votes on the guess: the presenter picks (the reveal waits for it)
+      await press("Shift+D");
+      await page.waitForFunction(() => window.__ride.state.decisions.guess?.winner === "D", null, { timeout: 6000 });
+    }
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => !window.__ride.busy(), null, { timeout: 8000 });
+    await sleep(120);
+  }
+  await press("p"); // hold the countdown
   const before = await state();
-  const srv0 = await (await fetch(`${BASE}/api/state`)).json();
-  ok(before.live && before.screen === "q1:ask" && srv0.slot === "q1" && srv0.phase === "open", `Live, voting open at ${before.screen}`);
+  const srv0 = await serverState();
+  ok(before.live && before.key === "q1-vote" && srv0.slot === "q1" && srv0.phase === "open", `Live, voting open at ${before.key}`);
 
-  console.log("\nKill the Worker mid-step");
+  console.log("\nKill the Worker mid-vote");
   killServer();
   const t0 = Date.now();
   await page.waitForFunction(() => window.__ride.live.on === false, null, { timeout: 20000 }).catch(() => {});
   const secs = (Date.now() - t0) / 1000;
   const lost = await state();
-  ok(!lost.live && secs <= 7.5, `switched to Host Mode by itself after ${secs.toFixed(1)} s`);
-  ok(lost.badge === "Host mode", `projector shows only the small presenter badge: “${lost.badge}”`);
-  ok(lost.screen === before.screen, `game kept its place (${lost.screen})`);
-  await sleep(1500);
-  ok((await mod.textContent("#cStatus")).includes("Live lost"), "moderator view: “Host mode · Live lost”");
-  // The game keeps going in Host Mode: B is the room's pick, → locks, ← undoes it
-  await page.keyboard.press("b");
-  await page.keyboard.press("ArrowRight");
-  await sleep(500);
-  const locked = (await page.evaluate(() => __ride.state.phase)) === "locked";
-  await page.keyboard.press("ArrowLeft");
-  await sleep(500);
-  ok(locked && (await page.evaluate(() => __ride.state.phase)) === "ask", "Host Mode keys work while the server is down (→ locks, ← undoes)");
+  ok(!lost.live && secs <= 7.5, `switched to Host mode by itself after ${secs.toFixed(1)} s`);
+  ok(lost.host === "Host mode", `the HUD shows the small “Host mode” chip (“${lost.host}”)`);
+  ok(lost.key === before.key, `the game kept its place (${lost.key})`);
+  // The game keeps going in Host mode: Shift+B is the room's pick by show of hands, → locks, ← goes back
+  await press("Shift+B");
+  const pick = await page.evaluate(() => window.__ride.state.decisions.q1);
+  await press("ArrowRight");
+  const locked = (await state()).key === "q1-locked";
+  await press("ArrowLeft");
+  ok(pick?.winner === "B" && pick.offline && locked && (await state()).key === "q1-vote", "Host mode keys work while the server is down (pick B, → locks, ← goes back)");
   await page.screenshot({ path: ROOT + "tests/screenshots/fallback-host.png" });
 
   console.log("\nBring the Worker back");
   await startServer();
-  ok(await up(), "server is back");
-  await page.waitForFunction(() => window.__ride.live.canReturn === true, null, { timeout: 15000 }).catch(() => {});
-  ok(await page.evaluate(() => window.__ride.live.canReturn), "the projector knows the server is back");
-  await mod.waitForSelector('[data-c="returnLive"]', { timeout: 8000 }).catch(() => {});
-  ok(await mod.isVisible('[data-c="returnLive"]'), "moderator view offers “Return to Live”");
-  await mod.click('[data-c="returnLive"]');
-  await page.waitForFunction(() => window.__ride.live.on === true, null, { timeout: 10000 }).catch(() => {});
+  ok(await up(), "the server is back");
+  await page.waitForFunction(() => window.__ride.live.on === true, null, { timeout: 20000 }).catch(() => {});
   await sleep(1500);
   const back = await state();
-  const server = await (await fetch(`${BASE}/api/state`)).json();
-  ok(back.live && back.screen === before.screen, `back to Live at the same step (${back.screen})`);
-  ok(server.slot === "q1" && ["open", "closed"].includes(server.phase), `the server follows the projector again (${server.slot}, ${server.phase})`);
+  const srv = await serverState();
+  ok(back.live && !back.host, "back to Live by itself (the HUD shows the players again)");
+  ok(back.key === before.key, `at the same screen (${back.key})`);
+  ok(srv.slot === "q1", `the server follows the projector again (${srv.slot}, ${srv.phase})`);
+  ok(srv.decisions?.q1?.winner === "B", "the pick made in Host mode was handed to the server");
   ok(!pageErrors.length, "no script errors on the projector", pageErrors.join("; "));
   await page.screenshot({ path: ROOT + "tests/screenshots/fallback-back-live.png" });
 } finally {

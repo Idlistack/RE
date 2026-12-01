@@ -171,7 +171,16 @@ don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 "Join the ride" card's style) appears under the Insight Out line on Question 3's Takeaway + Lead card and beside the
 sign-off, and the phones get a tappable link at the same two moments. Empty: nothing shows.
 
-`npm run test:voting` is kept up to date with this flow; the other scripts in `tests/` were written for an earlier one.
+## Tests
+
+`npm test` runs all four, end to end, on the real pages (Playwright, Chrome); each starts its own server:
+
+| Script | What it checks |
+|---|---|
+| `npm run test:host` (`tests/shots.mjs`) | Host mode, offline: an all-shortcuts walk through every screen at 1920×1080 and 1440×810: every screen once and in order, every card fits above the road, no placeholder text, the dock names the next step, no console errors. Screenshots in `tests/screenshots/`. |
+| `npm run test:live` (`tests/run.mjs`) | Live: the API's refusals, the lobby QR, 150 riders on WebSockets plus 30 late joiners and 20 reconnects, a phone going offline and back, the countdown locking by itself, two real phones on every screen. |
+| `npm run test:fallback` (`tests/fallback.mjs`) | The Live server killed mid-vote: Host mode by itself within ~5 s, same place, the keys keep working, back to Live by itself with the Host-mode pick handed to the server. |
+| `npm run test:voting` (`tests/voting.mjs`) | Every voting rule on every voted step, Live and Host, five full runs and their end screens. |
 
 ## Project layout
 
@@ -191,7 +200,7 @@ design/stitch/          the Google Stitch export (visual source of truth; refere
 worker/index.js         Cloudflare Worker + Durable Object (no personal data)
 tools/serve.mjs         offline Host-mode server
 tools/lan.mjs           Live server supervisor: npm run lan (office Wi-Fi) and npm start (a server)
-tests/shots.mjs  tests/run.mjs  tests/fallback.mjs
+tests/shots.mjs  tests/run.mjs  tests/fallback.mjs  tests/voting.mjs
 ```
 
 Design: the Google Stitch export in design/stitch/ is the visual source of truth. The projector is a
