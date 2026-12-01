@@ -88,7 +88,8 @@ function cleanChoices(c) {
 function countdown(v, slot, max) {
   const left = Math.max(0, Math.min(900000, Number(v.remainingMs) || 0));
   const duration = Math.max(1, Math.min(900, Number(v.duration) || max));
-  return { slot, duration, left, paused: !!v.paused, locked: !!v.locked, endsAt: v.paused || v.locked ? null : Date.now() + left };
+  const waiting = !!v.waiting && !v.locked; // voting open, the countdown not started yet (the presenter starts it)
+  return { slot, duration, left, paused: !!v.paused, locked: !!v.locked, waiting, endsAt: v.paused || v.locked || waiting ? null : Date.now() + left };
 }
 
 const emptyTally = () => ({ n: 0, counts: {} });
@@ -117,7 +118,7 @@ export class Game {
   view(v) {
     if (!v || v.slot !== this.state.slot) return null;
     const remainingMs = v.locked ? 0 : v.paused || !v.endsAt ? v.left : Math.max(0, v.endsAt - Date.now());
-    return { duration: v.duration, remainingMs, paused: !!v.paused, locked: !!v.locked, running: !!v.endsAt && !v.paused && !v.locked };
+    return { duration: v.duration, remainingMs, paused: !!v.paused, locked: !!v.locked, waiting: !!v.waiting, running: !!v.endsAt && !v.paused && !v.locked && !v.waiting };
   }
   voteView() {
     return this.view(this.state.vote);
@@ -307,11 +308,11 @@ export class Game {
         const changed = before0 !== JSON.stringify([s.slot, s.phase, s.ctx, s.choices, s.decisions[ctx || slot]]);
         // The voting countdown, as the projector has it right now
         const before = this.voteView();
-        if (body.vote && typeof body.vote === "object") s.vote = countdown(body.vote, slot, 60);
+        if (body.vote && typeof body.vote === "object") s.vote = countdown(body.vote, slot, 120);
         else if (s.vote?.slot !== slot) s.vote = null;
         const after = this.voteView();
         // Phones hear about a countdown that started, paused, locked or jumped (extended); not about it ticking down
-        const timersChanged = !before !== !after || (!!after && (after.paused !== before.paused || after.locked !== before.locked || Math.abs(after.remainingMs - before.remainingMs) > 1500));
+        const timersChanged = !before !== !after || (!!after && (after.paused !== before.paused || after.locked !== before.locked || after.waiting !== before.waiting || Math.abs(after.remainingMs - before.remainingMs) > 1500));
         await this.ctx.storage.put("state", s);
         if (changed || timersChanged) this.scheduleBroadcast(true);
         return [{ ok: true, state: this.publicState(true) }, 200];

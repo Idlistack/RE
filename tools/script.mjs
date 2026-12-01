@@ -15,6 +15,8 @@ w("# The Ride: the full script");
 w();
 w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen order. Text marked _(not on screen)_ is for the presenter only.");
 w();
+w(`**Voting:** it opens when the question appears (the situation screen for Q1–Q4, the question screen for the warm-up); phones can vote, the status reads “${C.ui.votingOpenRead}” and no timer runs. The presenter's next press (→) starts the ${C.config.voteSeconds / 60}:00 countdown on the projector and phones (from a situation screen it also shows the question screen). The votes lock at 0 or when the presenter locks; the reveal always locks first. +15 s extends an open timer; V reopens a locked vote. Host mode: the timer starts with the question, as before.`);
+w();
 w("**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
 w();
 w(`**Build steps** (on the route bar, under their place): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
@@ -71,6 +73,7 @@ for (const st of C.stops) {
   const place = C.places.find((p) => p.id === st.place);
   w();
   if (st.type === "pump") w(`## Petrol pump · On the road to Nagpur (no question)`);
+  else if (st.warmup) (++stopN, w(`## ${C.ui.warmupChapter.replace("{name}", st.chapter)} (header: ${C.ui.warmupChapter.replace("{name}", st.chapter).toUpperCase()})`));
   else w(`## Stop ${++stopN} of ${stops} · ${place?.name}${st.chapter && st.chapter !== place?.name ? ` · ${st.chapter}` : ""}${st.team ? ` · ${st.team.map((p) => persona(p).name).join(", ").replace(/, ([^,]*)$/, " & $1")}` : st.persona && st.persona !== "crew" ? ` · ${persona(st.persona).name}, ${persona(st.persona).role}` : ""}`);
   w();
   for (const [id, b] of Object.entries(C.bolts)) if (b.breaksAt === st.id) {
@@ -110,9 +113,10 @@ for (const st of C.stops) {
       w();
     }
     if (step.type === "guess") {
-      w(`**Guess: ${step.question}**`);
+      w(`**${st.warmup ? `${C.ui.warmupQuestion} (phones: “${C.ui.phone.warmup}”)` : "Guess"}: ${step.question}**`);
       step.options.forEach((o) => w(`- ${o.id}. ${o.text}${o.id === step.answer ? " ← the answer" : ""}`));
       w(`\nReveal: **${step.revealNote}**`);
+      if (step.effect) w(`\nWhatever the room picks: ${effectPhrase(C, step.effect)} (chips under the answer) · “${step.effectLine}” The dashboard moves to ${clockText(C, step.effect.minutes || 0)} · ${rupeeText(C.trip.baseFuel + (step.effect.rupees || 0))}. No hidden cost.`);
       note(step.note);
       w();
     }
@@ -164,8 +168,7 @@ for (const st of C.stops) {
     if (step.type === "closing") {
       w("Closing:");
       step.lines.forEach((l) => w(`- **${l}**`));
-      w(`\nNext click: ${step.more}`);
-      w(`\nSign-off: **${step.signoff}**`);
+      w(`\nSign-off (one scene): ${step.signoffLabel.toUpperCase()} · **${step.signoff}** · ${step.signoffLine}${C.config.insightOut?.qrUrl ? ` · on the right the “${C.config.insightOut.label}” QR, the only code on this screen (phones: the headline, then a tappable link)` : ""}`);
       note(step.note);
     }
   }
@@ -173,7 +176,7 @@ for (const st of C.stops) {
     const B = st.bridge;
     const nx = C.stops.slice(C.stops.indexOf(st) + 1).find((x) => x.team || (x.persona && x.persona !== "crew"));
     w(`**Takeaway + Lead** (one card, two columns; the left fades in, then the right${st.persona && st.persona !== "crew" ? `; ${persona(st.persona).name} joins the convoy here` : ""}):`);
-    w(`- TAKEAWAY: **${B.takeaway}**${B.insight ? ` · under it: ${B.insight}${C.config.insightOut?.qrUrl ? ` (with the “${C.config.insightOut.label}” QR)` : " (optional QR: config.insightOut.qrUrl, empty, so none)"}` : ""}`);
+    w(`- TAKEAWAY: **${B.takeaway}**${B.insight ? ` · under it: ${B.insight}` : ""}`);
     if (B.lead) w(`- LEAD: “${B.lead}”`);
     if (B.byChoice) w(`- LEAD, the room's choice decides the line: ${Object.entries(B.byChoice).map(([k, v]) => `${k}: “${v}”`).join(" · ")}`);
     w(`- ${C.ui.next} ${B.next}${nx ? ` (pill: ${nx.team ? nx.teamName : persona(nx.persona).name})` : ""}`);

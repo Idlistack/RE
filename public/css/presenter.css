@@ -580,6 +580,12 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* The timer bar shows while voting; its room is kept after, so the answers never move */
 [data-beat="locked"] .q-meter, [data-beat="reveal"] .q-meter { visibility: hidden; }
 [data-beat="listen"] .q-meter, [data-beat="listen"] .opts, [data-beat="listen"] .q-top { display: none; }
+/* Voting open, the countdown not started: the situation screen shows the status row; no clock, no bar */
+[data-beat="listen"] .card.vote-on .q-top { display: flex; }
+[data-beat="listen"] .qcard.vote-on .q-status { visibility: visible; }
+.card.vote-waiting .q-meter { visibility: hidden; }
+/* The warm-up's cost under the reveal */
+.outcome.warmup { margin-top: var(--g-md); }
 
 /* Answers: the share of votes fills each card from the left */
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--g-sm); }
@@ -1058,3 +1064,28 @@ svg.ps-ic { color: var(--crew-bright); }
 .card.detour .msg { font: 500 24px/34px var(--f-ui); color: var(--d-on-surface-variant); }
 .card.detour.with-sheet .dt-title { font-size: 32px; line-height: 40px; }
 .card.detour.with-sheet .msg { font-size: 20px; line-height: 28px; }
+
+/* The Insight Out QR, large enough to scan from about 5 m: a white quiet zone around big squares */
+.io-wrap { flex: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.io-head { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.io-head .body-lg { color: var(--d-on-surface); }
+.io-qr { padding: 18px; }
+.io-code { width: 260px; height: 260px; }
+
+/* The sign-off, one scene: two columns (about 58 / 42) with the Takeaway + Lead card's hairline between them, equal
+   padding, the card as tall as its content. Left: the label, the headline (two lines), a rule, the line to Insight
+   Out; its top level with the top of the QR group. Right: INSIGHT OUT and Join now, left-aligned over the QR box. */
+.card.signoff2 { display: grid; grid-template-columns: minmax(0, 58fr) 1px minmax(0, 42fr); gap: 0 44px; align-items: start; padding: 36px; max-width: 1180px; justify-self: center; }
+.card.signoff2:not(.with-qr) { grid-template-columns: minmax(0, 1fr); }
+.so-text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; text-align: left; min-width: 0; }
+.so-head { font: 700 56px/66px var(--f-display); color: var(--crew-bright); }
+.so-rule { display: block; width: 100%; height: 1px; margin-top: 8px; background: var(--d-outline-variant); }
+.so-line { font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); }
+.signoff2 .br-div { align-self: stretch; }
+.signoff2 .io-wrap { align-items: center; gap: 16px; justify-self: center; align-self: center; }
+.signoff2 .io-head { align-items: center; text-align: center; gap: 12px; }
+.signoff2 .io-head .body-lg { line-height: 24px; }
+.signoff2 .io-qr { padding: 12px; }
+.signoff2 .io-code { width: 260px; height: 260px; }
+.signoff2 .io-qr { margin: 0 auto; }
+.signoff2 .so-text { align-self: center; } /* its middle level with the QR group's middle */

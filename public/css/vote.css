@@ -75,6 +75,8 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-card.outcome[data-t="over-cautious"] { border-color: #4338CA; } .v-card.outcome[data-t="over-cautious"] .badge { background: #4338CA; color: #fff; }
 .v-card.outcome[data-t="shortcut"] { border-color: #C2410C; } .v-card.outcome[data-t="shortcut"] .badge { background: #F59E0B; color: #1E1B18; }
 .v-yours { text-align: center; }
+.v-warmup { text-align: center; }
+.v-count.waiting .mono-md { align-self: flex-start; }
 
 /* Answers carry their letter, as on the big screen */
 .v-opt .key { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--l-surface-high); color: var(--l-on-surface-variant); flex: none; }

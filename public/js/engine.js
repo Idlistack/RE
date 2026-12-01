@@ -3,6 +3,7 @@
 //
 //   ARRIVAL CLOCK  starts at trip.idealArrival (6:00 PM); every chosen option adds or subtracts minutes.
 //   FUEL BILL      starts at trip.baseFuel (₹2,000); most options and every hidden cost add rupees.
+//   WARM-UP        the guess's fixed effect (step.effect) applies at its reveal, whatever the room picks.
 //   HIDDEN COSTS   a shortcut leaves a hidden cost (in the code, a "bolt": C.bolts[id]). It comes due at the stop
 //                  named in its breaksAt, on that stop's DETOUR screen, adding its minutes and rupees.
 //
@@ -37,6 +38,11 @@ export function tripAt(C, SCREENS, i, choiceOf) {
       }
     } else if (s.beat === "reveal") {
       const step = stepOf(C, s);
+      // The warm-up's fixed cost: whatever the room picks, it shows how every answer moves the clock and the fuel
+      if (step?.effect) {
+        T.minutes += step.effect.minutes || 0;
+        T.rupees += step.effect.rupees || 0;
+      }
       if (movesClock(step)) {
         const o = optionOf(step, choiceOf(step.id));
         if (o) {

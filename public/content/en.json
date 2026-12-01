@@ -2,10 +2,10 @@
   "title": "The Ride",
   "config": {
     "insightOut": {
-      "qrUrl": "",
-      "label": "Insight Out · Fill the form"
+      "qrUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfbe3fDPBzxH7LyI5T1LcgXOtmJVk0eQI-u_XPzS_rdiKPqMw/viewform",
+      "label": "Insight Out · Join now"
     },
-    "voteSeconds": 60,
+    "voteSeconds": 120,
     "extendSeconds": 15,
     "rideMs": 3000,
     "lowTurnout": 0.3,
@@ -74,6 +74,8 @@
       "theQuestion": "The question",
       "seconds": "{n} s left",
       "timesUp": "Time's up. Locking soon.",
+      "readQuestion": "Voting open · read the question",
+      "warmup": "Warm-up",
       "close": "Close",
       "theTeam": "The team",
       "listenTeam": "Listen to the team.",
@@ -85,6 +87,9 @@
     "onBoard": "On board",
     "scanToRide": "Scan to join the ride",
     "votingOpen": "Voting open",
+    "votingOpenRead": "Voting open · read the question",
+    "warmupChapter": "Warm-up · {name}",
+    "warmupQuestion": "Warm-up question",
     "voted": "{n} / {total} voted",
     "questionOf": "Question {n} of {total}",
     "fullConvoy": "Full convoy arrived",
@@ -321,6 +326,7 @@
       "spot": "Viewpoint",
       "short": "Bengaluru",
       "chapter": "Bengaluru",
+      "warmup": true,
       "scene": "workbench",
       "persona": "crew",
       "voice": "A friend shared this website with us for bird spotting.",
@@ -366,7 +372,12 @@
           ],
           "answer": "D",
           "revealNote": "A Financial Guy with AI.",
-          "note": "A quick guess, not one of the four questions. Lock it, then reveal who built it."
+          "effect": {
+            "minutes": 1,
+            "rupees": 10
+          },
+          "effectLine": "Every answer costs time and fuel. Watch the dashboard.",
+          "note": "The warm-up, not one of the four questions. Voting opens with the question; press → to start the 2:00 timer, then lock and reveal who built it. Whatever the room picks costs 1 minute and ₹10: point at the dashboard."
         }
       ],
       "bridge": {
@@ -1034,9 +1045,10 @@
             "Move fast where you can. Pause where it matters.",
             "Build with the people who know the problem. Nobody gets there alone."
           ],
-          "more": "Want to go further? Insight Out · IdliStack.",
+          "signoffLabel": "The ride ends here",
           "signoff": "See you in the next convoy.",
-          "note": "One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)."
+          "signoffLine": "Want to go further? Scan to join Insight Out.",
+          "note": "One line at a time. Then point people to Insight Out (AI and data)."
         }
       ]
     }

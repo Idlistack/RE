@@ -72,7 +72,8 @@ const tripHere = (s) => tripAt(C, SCREENS, s ? s.i : 0, choiceOf);
 /** A waiting cue in the status card: a round badge with an icon, a line, an optional sub-line. */
 const card = (ic, big, sub = "", cls = "") =>
   `<div class="v-card ${cls}"><span class="badge">${ic === "!" ? warn() : icon(ic)}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(big)}</h2>${sub ? `<p class="body-md muted">${esc(sub)}</p>` : ""}</div>${cls.includes("waiting") ? `<span class="wait"><i></i></span>` : ""}</div>`;
-const qHead = (step) => `<div class="q-head">${step.type === "question" ? `<span class="mono-md caps">${esc(questionOf(C, step.id))}</span>` : ""}<h1 class="headline-lg-m balance" id="qh">${esc(step.question)}</h1></div>`;
+const qLabel = (step) => (step.type === "question" ? questionOf(C, step.id) : step.type === "guess" && C.stops.find((st) => st.steps.includes(step))?.warmup ? P("warmup") : "");
+const qHead = (step) => `<div class="q-head">${qLabel(step) ? `<span class="mono-md caps">${esc(qLabel(step))}</span>` : ""}<h1 class="headline-lg-m balance" id="qh">${esc(step.question)}</h1></div>`;
 /** A real countdown: seconds left and a draining bar (updated four times a second). At 0, voting stays open until
  *  the presenter locks it: "Time's up. Locking soon." */
 const countdown = () => `<div class="v-count" data-count><span class="mono-md" data-left></span><span class="v-bar"><i data-bar></i></span></div>`;
@@ -135,6 +136,9 @@ function side() {
   } else if (!conn.ok) {
     el.className = "v-side bad";
     el.innerHTML = `${icon("wifi_off")}<span class="label-sm">${esc(P("reconnecting"))}</span>`;
+  } else if (state.phase === "open" && v && !v.locked && v.waiting) {
+    el.className = "v-side";
+    el.innerHTML = `<i class="dot" aria-hidden="true"></i><span class="label-sm">${esc(C.ui.votingOpen)}</span>`;
   } else if (state.phase === "open" && v && !v.locked) {
     const left = v.running ? Math.max(0, voteEnd - Date.now()) : v.remainingMs;
     el.className = "v-side";
@@ -150,9 +154,11 @@ function tickCountdowns() {
     const t = state?.vote;
     const left = !t ? 0 : t.locked ? 0 : t.running ? Math.max(0, voteEnd - Date.now()) : t.remainingMs;
     const frac = t?.duration ? left / (t.duration * 1000) : 0;
-    box.querySelector("[data-left]").textContent = left > 0 ? P("seconds", { n: Math.ceil(left / 1000) }) : P("timesUp");
-    box.querySelector("[data-bar]").style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
-    box.classList.toggle("low", left < 6000);
+    const wait = !!t?.waiting && !t.locked; // voting is open; the presenter hasn't started the countdown yet
+    box.querySelector("[data-left]").textContent = wait ? P("readQuestion") : left > 0 ? P("seconds", { n: Math.ceil(left / 1000) }) : P("timesUp");
+    box.querySelector("[data-bar]").style.transform = `scaleX(${wait ? 1 : Math.max(0, Math.min(1, frac))})`;
+    box.classList.toggle("low", !wait && left < 6000);
+    box.classList.toggle("waiting", wait);
   });
 }
 
@@ -212,7 +218,7 @@ function render(force) {
     case "routes":
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
-      return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul>${s.more && step.more ? `<p class="body-md muted">${esc(step.more)}</p>` : ""}</div>`);
+      return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul></div>`);
     case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
     case "rules": return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("route")}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(C.rules.title)}</h2><ul class="v-rules">${C.rules.lines.map((l) => `<li class="body-md">${esc(l)}</li>`).join("")}</ul></div></div>`);
     case "detour": {
@@ -243,7 +249,9 @@ function revealHTML(step, mem) {
   const yours = mem.v !== undefined ? `<p class="body-md muted v-yours">${esc(P("yourVote", { answer: pickText(mem.v) }))}</p>` : "";
   if (step.type === "guess") {
     const a = step.answer;
-    return `${qHead(step)}${card("check", P("guessAnswer", { answer: a ? pickText(a) : "" }), step.revealLine || step.revealNote || "")}${yours}`;
+    // The warm-up's cost, whatever the room picked: "+1 min, +₹10", and the line that points at the dashboard
+    const fx = step.effect ? `<p class="body-md v-warmup"><b>${esc(effectPhrase(C, step.effect))}</b>${step.effectLine ? ` · ${esc(step.effectLine)}` : ""}</p>` : "";
+    return `${qHead(step)}${card("check", P("guessAnswer", { answer: a ? pickText(a) : "" }), step.revealLine || step.revealNote || "")}${fx}${yours}`;
   }
   const o = state.pick ? optionOf(step, state.pick) : null;
   if (!o) return `${qHead(step)}${card("visibility", P("lookUp"))}${yours}`;
@@ -257,7 +265,7 @@ function bridgeHTML(s, stop) {
   const choice = (movesClock(q) && state.pick ? B.byChoice?.[state.pick] : "") || B.lead || "";
   const nx = nextPeople(C, s.stop);
   const who = nx ? (nx.team ? teamPill(C, nx.team, "label-sm", nx.name) : pill(C, nx.persona, undefined, "label-sm")) : "";
-  return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>${insightLink()}` : ""}</section>
+  return `<section class="v-bridge"><p class="mono-md caps v-kicker">${esc(C.ui.takeaway)}</p><h2 class="headline-lg-m balance">${esc(B.takeaway)}</h2>${B.insight ? `<p class="body-md muted">${esc(B.insight)}</p>` : ""}</section>
     <section class="v-bridge" data-p="${esc(stopPersona(stop))}"><p class="mono-md caps v-kicker">${esc(C.ui.whatsNext)}</p>${choice ? `<p class="title-md v-choice">${esc(choice)}</p>` : ""}${who ? `<div>${who}</div>` : ""}<p class="body-md"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></section>`;
 }
 
@@ -423,23 +431,24 @@ function connect() {
     wsOpen = false;
     setConn(false, "reconnecting");
     poll();
-    reconnectSoon(backoff + Math.random() * 1000); // jitter so a full room doesn't reconnect in lock-step
-    backoff = Math.min(backoff * 1.6, 6000);
+    reconnectSoon(backoff + Math.random() * 600); // jitter so a full room doesn't reconnect in lock-step
+    backoff = Math.min(backoff * 1.5, 2500); // a server back from a restart is reached within ~3 s
   };
 }
-// Ping every 10 s (keeps proxies from closing an idle socket); nothing heard for 25 s means the socket is dead
+// Ping every 4 s (keeps proxies from closing an idle socket; the server answers "pong"); nothing heard for 10 s means
+// the socket died silently (a phone that slept, a Wi-Fi blip): drop it, poll at once and reconnect
 setInterval(() => {
   if (!ws || ws.readyState !== 1) return;
-  if (Date.now() - lastHeard > 25000) {
+  if (Date.now() - lastHeard > 10000) {
     dropSocket();
     setConn(false, "reconnecting");
     poll();
     return reconnectSoon(200);
   }
   try { ws.send("ping"); } catch {}
-}, 10000);
+}, 4000);
 setInterval(() => C && side(), 250);
-setInterval(() => !wsOpen && poll(), 4000 + Math.random() * 1500);
+setInterval(() => !wsOpen && poll(), 2000 + Math.random() * 500); // while the socket is down, the screen still follows
 function wake() {
   if (!C) return;
   poll();

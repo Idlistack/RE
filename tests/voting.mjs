@@ -89,11 +89,22 @@ async function next(p = P) {
   await sleep(60);
   return !!moved;
 }
+/** On a question screen whose countdown hasn't started: → starts it (the screen stays). True when it did. */
+async function timerWaited(p = P) {
+  if (!(await p.evaluate(() => !!window.__ride.state.vote.waiting))) return false;
+  await p.keyboard.press("ArrowRight");
+  return !!(await until(() => p.evaluate(() => !window.__ride.state.vote.waiting && !!window.__ride.state.vote.endsAt), 3000));
+}
+/** Lock the votes on the question screen: start the countdown first if it's waiting, then →. */
+async function lockNow(p = P) {
+  await timerWaited(p);
+  return next(p);
+}
 const visited = [];
 async function advanceTo(key, p = P) {
   for (let k = 0; k < 120; k++) {
     if ((await screenKey(p)) === key) return true;
-    if (!(await next(p))) throw new Error(`stuck at ${await screenKey(p)} on the way to ${key}`);
+    if (!(await next(p)) && !((await timerWaited(p)) && (await next(p)))) throw new Error(`stuck at ${await screenKey(p)} on the way to ${key}`);
     visited.push(await screenKey(p));
   }
   throw new Error(`never reached ${key}`);
@@ -118,8 +129,9 @@ const QS = VOTED.filter((s) => s.type === "question");
 const NAME = (s) => (s.type === "guess" ? "Hakki" : s.id.toUpperCase());
 const opt = (s, id) => s.options.find((o) => o.id === id);
 /** Independent fold of the trip from the room's choices (q id → option id). */
+const WARM = VOTED.filter((s) => s.effect).reduce((a, s) => ({ minutes: a.minutes + (s.effect.minutes || 0), rupees: a.rupees + (s.effect.rupees || 0) }), { minutes: 0, rupees: 0 });
 function expectTrip(choices) {
-  let minutes = 0, rupees = Number(C.trip.baseFuel);
+  let minutes = WARM.minutes, rupees = Number(C.trip.baseFuel) + WARM.rupees;
   const planted = [];
   for (const q of QS) {
     const o = opt(q, choices[q.id]);
@@ -136,6 +148,7 @@ function clockOf(delta) {
   const h = Math.floor(t / 60), m = t % 60;
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
+const fmt0 = (str, vars) => String(str).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 const rupee = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 /** The routes' picks, from the option types (optimal: fewest minutes by the end, then rupees, then no hidden cost). */
 function routeChoices(route) {
@@ -203,11 +216,20 @@ for (const step of VOTED) {
   check(N, "A–D before the question screen: no pick", !(await dec(id)));
   if (step.type === "question") {
     const st = await serverState();
-    check(N, "situation screen: voting already open on the question, timer running", st.slot === id && st.phase === "open" && st.vote?.running && st.session);
+    check(N, "situation screen: voting already open on the question, the timer not started", st.slot === id && st.phase === "open" && st.vote?.waiting && !st.vote.running && st.session, JSON.stringify(st.vote));
+    check(N, `situation screen: status says "${C.ui.votingOpenRead}", no clock`, (await domText("[data-status]")).includes(C.ui.votingOpenRead) && !(await domText("[data-clock]")));
   }
   // Stale pick: the previous step's decision came from a presenter pick; it must not reach this step
   await next();
   check(N, "voting opens (server phase open, session with A–D)", await until(async () => { const st = await serverState(); return st.slot === id && st.phase === "open" && st.session; }));
+  const secs = C.config.voteSeconds;
+  const runs2 = async () => until(async () => { const st = await serverState(); return st.vote?.running && st.vote.duration === secs && st.vote.remainingMs > (secs - 5) * 1000 ? st : null; }, 3000);
+  if (step.type === "guess") {
+    const st = await serverState();
+    check(N, `question screen: voting open, the timer not started; "${C.ui.votingOpenRead}"`, st.vote?.waiting && !st.vote.running && (await domText("[data-status]")).includes(C.ui.votingOpenRead), JSON.stringify(st.vote));
+    await press("ArrowRight");
+    check(N, `→ starts the ${secs / 60}:00 countdown on the same screen (no lock)`, !!(await runs2()) && (await screenKey()) === voteKey && !(await dec(id)));
+  } else check(N, `situation → question: the ${secs / 60}:00 countdown starts`, !!(await runs2()));
   await press("c");
   check(N, "A–D while voting is open (Live): no pick", !(await dec(id)) && !(await serverState()).decisions[id]);
 
@@ -409,12 +431,14 @@ for (const [name, choices] of RUNS) {
   for (const step of VOTED) {
     const W = step.type === "guess" ? "B" : choices[step.id];
     await advanceTo(`${step.id}-vote`);
-    await castAll(step.id, majority(W));
+    const early = await castAll(step.id, majority(W));
     await until(async () => (await S()).tallies[step.id]?.n === 6);
-    await next();
+    if (step.type === "guess") check(name, "Hakki: votes count before the timer starts", early && (await S()).vote.waiting);
+    await lockNow();
     const d = await waitDecision(step.id);
     if (d?.winner !== W || d.source !== "votes") (ok = false), (why += `${step.id}:${JSON.stringify(d)} `);
     await next();
+    if (step.effect) (minutes += step.effect.minutes || 0), (rupees += step.effect.rupees || 0);
     if (step.type === "question") {
       const o = opt(step, W);
       minutes += o.minutes || 0;
@@ -466,10 +490,11 @@ await freshRide();
 await advanceTo("guess-vote");
 await castAll("guess", majority("D"));
 await until(async () => (await S()).tallies.guess?.n === 6);
-await next();
+await lockNow();
 await waitDecision("guess");
 await advanceTo("listen-adilabadA");
 const sess0 = await P.evaluate(() => window.__ride.state.vote.id);
+check("Q1 (phone)", "situation screen: voting open, the timer not started", (await S()).vote.waiting && (await serverState()).vote?.waiting);
 // The real phone (on the situation screen: voting is already open) taps B: one vote, locked in, no buttons left
 await phone.waitForSelector('[data-a="B"]', { timeout: 8000 });
 await phone.click('[data-a="B"]');
@@ -492,7 +517,7 @@ await next(); // to the question screen: same session, same votes, no lock
 const st1 = await S();
 const redrawn = await until(async () => { const t = (await S()).tallies.q1; const b = await bars(); return b.length === 4 && b.every((x) => x.pct === `${pct(t.counts[x.id] || 0, t.n)}%`) ? b : null; }, 3000);
 check("Q1 (phone)", "question screen: the bars show the same tally (A 4, B 3, C 1)", !!redrawn && st1.tallies.q1.counts.A === 4 && st1.tallies.q1.counts.B === 3 && st1.tallies.q1.counts.C === 1, JSON.stringify(st1.tallies.q1));
-check("Q1 (phone)", "situation → question: timer and votes kept, still open", st1.vote.id === sess0 && st1.tallies.q1?.n === 8 && !st1.closed.q1 && (await serverState()).phase === "open");
+check("Q1 (phone)", "situation → question: same session and votes, still open, the countdown now running", st1.vote.id === sess0 && !st1.vote.waiting && !!st1.vote.endsAt && st1.tallies.q1?.n === 8 && !st1.closed.q1 && (await serverState()).phase === "open");
 await press("l"); // the presenter switches to Host mode (as when the server is lost)
 await until(() => P.evaluate(() => !window.__ride.live.on), 4000);
 await next(); // lock in Host mode: no server decision, the presenter picks
@@ -503,6 +528,42 @@ await press("l"); // back to Live
 await until(() => P.evaluate(() => window.__ride.live.on), 12000);
 const sd = await until(async () => (await serverState()).decisions.q1, 5000);
 check("Q1 (fallback)", "back to Live: the server adopts the pick; phones see it", sd?.winner === "C" && (await dec("q1")).winner === "C");
+
+// ================================================================== 4b. The timer waits for the presenter; the warm-up's cost
+console.log("\n4b. Timer start (Hakki, Q1) and the warm-up's cost");
+await freshRide();
+const SECS = C.config.voteSeconds;
+const warm = VOTED.find((s) => s.type === "guess");
+async function timerFlow(N, id, voteKey) {
+  check(N, "voting open before the timer starts (server open, timer waiting)", !!(await until(async () => { const st = await serverState(); return st.slot === id && st.phase === "open" && st.vote?.waiting && !st.vote.running; })));
+  const early = await vote(700, id, "B");
+  check(N, "a phone votes before the timer starts: counted", early.status === 200 && early.data.ok && !!(await until(async () => (await S()).tallies[id]?.n === 1)));
+  await sleep(1200);
+  check(N, "the timer doesn't run on its own", (await S()).vote.waiting && (await S()).vote.left === SECS * 1000);
+  if ((await screenKey()) !== voteKey) await next(); // Q1: situation → question (and the timer starts)
+  else await press("ArrowRight"); // Hakki: same screen, the timer starts
+  const st = await until(async () => { const x = await serverState(); return x.vote?.running ? x : null; }, 3000);
+  check(N, `Next starts ${SECS / 60}:00 (projector and server), on the question screen, voting still open`, (await screenKey()) === voteKey && st?.vote.duration === SECS && st.vote.remainingMs > (SECS - 5) * 1000 && st.phase === "open" && !(await S()).closed[id]);
+  const ph = await until(async () => { const t = await phone.evaluate(() => document.querySelector("#side")?.textContent || ""); return /^0?[12]:\d\d$/.test(t.trim()) ? t : null; }, 4000);
+  check(N, "the phone shows the countdown", !!ph, ph);
+  await P.evaluate(() => { window.__ride.state.vote.endsAt = Date.now() + 600; });
+  const locked = await until(async () => (await screenKey()) === `${id}-locked` && (await serverState()).phase === "closed", 6000);
+  check(N, "at 0 the votes lock by themselves", !!locked);
+}
+await advanceTo("guess-vote");
+check("Hakki", `projector: header "${fmt0(C.ui.warmupChapter, { name: "Bengaluru" })}", label "${C.ui.warmupQuestion}"`, (await P.evaluate(() => document.querySelector("#hud .chapter, .chapter")?.textContent.trim() || "")).toLowerCase() === fmt0(C.ui.warmupChapter, { name: "Bengaluru" }).toLowerCase() && (await domText("[data-qn]")) === C.ui.warmupQuestion, await domText("[data-qn]"));
+const phWarm = await until(async () => { const t = await phone.evaluate(() => document.querySelector(".q-head .caps")?.textContent || ""); return t === C.ui.phone.warmup ? t : null; }, 5000);
+check("Hakki", `phone: "${C.ui.phone.warmup}" on the question`, !!phWarm);
+await timerFlow("Hakki timer", "guess", "guess-vote");
+await waitDecision("guess");
+await next(); // the reveal
+const fxChips = await domText(".outcome.warmup .fx");
+check("Hakki", `reveal: chips ${fxChips} and the line`, fxChips === "+1 min | +₹10" && (await domText(".outcome.warmup .outcome-line")) === warm.effectLine, fxChips);
+const T0 = await P.evaluate(() => window.__ride.trip());
+const dt0 = await until(async () => { const t = await P.evaluate(() => document.querySelector(".dt")?.textContent || ""); return t === clockOf(WARM.minutes) ? t : null; }, 3000);
+check("Hakki", `dashboard: ${clockOf(WARM.minutes)} · ${rupee(C.trip.baseFuel + WARM.rupees)}`, !!dt0 && T0.minutes === WARM.minutes && T0.rupees === C.trip.baseFuel + WARM.rupees && T0.broken.length === 0 && T0.planted.length === 0, JSON.stringify(T0));
+await advanceTo("listen-adilabadA");
+await timerFlow("Q1 timer", "q1", "q1-vote");
 
 // ================================================================== 5. Reset clears everything
 console.log("\n5. Reset");

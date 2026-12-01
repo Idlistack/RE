@@ -102,7 +102,6 @@ export function buildScreens(C) {
           break;
         case "closing":
           add({ ...base, key: step.id, beat: "closing", enter: "Close the ride" });
-          if (step.more) add({ ...base, key: `${step.id}-more`, slot: `${step.id}-more`, beat: "closing", more: true, enter: "Want to go further?" });
           if (step.signoff) add({ ...base, key: `${step.id}-signoff`, beat: "signoff", enter: "Sign off" });
           break;
       }

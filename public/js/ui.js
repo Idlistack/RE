@@ -113,7 +113,8 @@ export function optionCard(C, step, o, k) {
 export function qr(url) {
   if (!url || typeof qrcode === "undefined") return "";
   try {
-    const q = qrcode(0, "M");
+    // A long link (the Insight Out form) gets low error correction: fewer, bigger squares, readable from the back
+    const q = qrcode(0, url.length > 80 ? "L" : "M");
     q.addData(url);
     q.make();
     return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });

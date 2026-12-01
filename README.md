@@ -26,7 +26,7 @@ Lobby → Tech4Good Community → Today's ride (the prologue card) → cold open
 the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
 (Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3;
 the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
-Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Sign-off).
+Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Sign-off with the Insight Out QR).
 
 **Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
 (Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "LEAD", the
@@ -167,11 +167,20 @@ Step types: `look`, `guess`, `question`, `dash`, `night` (rows of cases matched 
 `design` (the system you designed: the room's `principle` per build step), `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
-`config.insightOut.qrUrl` (optional, empty by default): when set, a small QR card ("Insight Out · Fill the form", the
-"Join the ride" card's style) appears under the Insight Out line on Question 3's Takeaway + Lead card and beside the
-sign-off, and the phones get a tappable link at the same two moments. Empty: nothing shows.
+`config.insightOut.qrUrl` (the Insight Out form): its QR card ("Insight Out · Join now", large enough to scan from
+about 5 m) appears beside the sign-off, the only code on that screen (the "Join the ride" card steps aside; Q still
+shows the big join QR), and the phones get a tappable link there. Empty: nothing shows.
 
-`npm run test:voting` is kept up to date with this flow; the other scripts in `tests/` were written for an earlier one.
+## Tests
+
+`npm test` runs all four, end to end, on the real pages (Playwright, Chrome); each starts its own server:
+
+| Script | What it checks |
+|---|---|
+| `npm run test:host` (`tests/shots.mjs`) | Host mode, offline: an all-shortcuts walk through every screen at 1920×1080 and 1440×810: every screen once and in order, every card fits above the road, no placeholder text, the dock names the next step, no console errors. Screenshots in `tests/screenshots/`. |
+| `npm run test:live` (`tests/run.mjs`) | Live: the API's refusals, the lobby QR, 150 riders on WebSockets plus 30 late joiners and 20 reconnects, a phone going offline and back, the countdown locking by itself, two real phones on every screen. |
+| `npm run test:fallback` (`tests/fallback.mjs`) | The Live server killed mid-vote: Host mode by itself within ~5 s, same place, the keys keep working, back to Live by itself with the Host-mode pick handed to the server. |
+| `npm run test:voting` (`tests/voting.mjs`) | Every voting rule on every voted step, Live and Host, five full runs and their end screens. |
 
 ## Project layout
 
@@ -191,7 +200,7 @@ design/stitch/          the Google Stitch export (visual source of truth; refere
 worker/index.js         Cloudflare Worker + Durable Object (no personal data)
 tools/serve.mjs         offline Host-mode server
 tools/lan.mjs           Live server supervisor: npm run lan (office Wi-Fi) and npm start (a server)
-tests/shots.mjs  tests/run.mjs  tests/fallback.mjs
+tests/shots.mjs  tests/run.mjs  tests/fallback.mjs  tests/voting.mjs
 ```
 
 Design: the Google Stitch export in design/stitch/ is the visual source of truth. The projector is a
