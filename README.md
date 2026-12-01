@@ -167,7 +167,7 @@ Step types: `look`, `guess`, `question`, `dash`, `night` (rows of cases matched 
 `design` (the system you designed: the room's `principle` per build step), `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
-`config.insightOut.qrUrl` (the Insight Out form): its QR card ("Insight Out · Fill the form", large enough to scan from
+`config.insightOut.qrUrl` (the Insight Out form): its QR card ("Insight Out · Join now", large enough to scan from
 about 5 m) appears beside the sign-off, the only code on that screen (the "Join the ride" card steps aside; Q still
 shows the big join QR), and the phones get a tappable link there. Empty: nothing shows.
 

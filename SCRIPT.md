@@ -250,5 +250,5 @@ Closing:
 
 Next click: Want to go further? Insight Out.
 
-Sign-off: **See you in the next convoy.** · beside it the “Insight Out · Fill the form” QR, the only code on this screen (phones: a tappable link)
+Sign-off: **See you in the next convoy.** · beside it the “Insight Out · Join now” QR, the only code on this screen (phones: a tappable link)
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data)._
