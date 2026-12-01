@@ -218,7 +218,7 @@ function render(force) {
     case "routes":
       return (app.innerHTML = `<p class="mono-md caps v-kicker">${esc(C.routes.title)}</p>${dashHTML(T, true)}${card("route", P("lookUp"), "", "quiet")}`);
     case "closing":
-      return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul>${s.more && step.more ? `<p class="body-md muted">${esc(step.more)}</p>` : ""}</div>`);
+      return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("flag")}</span><ul class="v-closing">${step.lines.map((l) => `<li class="headline-lg-m">${esc(l)}</li>`).join("")}</ul></div>`);
     case "signoff": return (app.innerHTML = `${card("flag", step.signoff)}${insightLink()}`);
     case "rules": return (app.innerHTML = `<div class="v-card"><span class="badge">${icon("route")}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(C.rules.title)}</h2><ul class="v-rules">${C.rules.lines.map((l) => `<li class="body-md">${esc(l)}</li>`).join("")}</ul></div></div>`);
     case "detour": {

@@ -485,7 +485,6 @@ function renderCard(s, stop, forward) {
   root.dataset.beat = s.beat;
   if (s.beat === "cold") patchCold(root, s, forward);
   else if (PROLOGUE.includes(s.beat) && s.beat !== "rules") patchPrologue(root, s);
-  else if (s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
   else if (stop && !OWN_CARD.includes(s.beat) && !s.focus) patchStop(root, s, stop);
   if (s.beat === "ride" && forward) rideCounter(root, s);
   fitCard(root);
@@ -838,8 +837,13 @@ function routesChart(T) {
 }
 function closingHTML(s) {
   const step = stepOf(C, s);
-  if (s.beat === "signoff") return `<div class="card prologue signoff${insightUrl() ? " with-qr" : ""}" data-p="crew"><h1 class="display-lg balance">${esc(step.signoff)}</h1>${insightQR()}</div>`;
-  return `<div class="card prologue closing" data-p="crew"><ul class="closing-lines">${step.lines.map((l, k) => `<li style="--k:${k}" class="balance">${esc(l)}</li>`).join("")}</ul>${step.more ? `<p class="closing-more">${step.more.split(/(?<=[?.])\s+/).map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}</div>`;
+  // The sign-off, one scene: the label, the headline and the line to Insight Out on the left; the QR on the right
+  if (s.beat === "signoff")
+    return `<div class="card signoff2${insightUrl() ? " with-qr" : ""}" data-p="crew">
+      <section class="so-text">${step.signoffLabel ? `<span class="br-label">${esc(step.signoffLabel)}</span>` : ""}<h1 class="so-head">${esc(step.signoff)}</h1>${step.signoffLine && insightUrl() ? `<i class="so-rule" aria-hidden="true"></i><p class="so-line">${esc(step.signoffLine)}</p>` : ""}</section>
+      ${insightUrl() ? `<i class="br-div" aria-hidden="true"></i>${insightQR()}` : ""}
+    </div>`;
+  return `<div class="card prologue closing" data-p="crew"><ul class="closing-lines">${step.lines.map((l, k) => `<li style="--k:${k}" class="balance">${esc(l)}</li>`).join("")}</ul></div>`;
 }
 
 // ------------------------------------------------------------------ a question: the situation on the left, the question on the right

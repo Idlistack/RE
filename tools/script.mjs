@@ -168,8 +168,7 @@ for (const st of C.stops) {
     if (step.type === "closing") {
       w("Closing:");
       step.lines.forEach((l) => w(`- **${l}**`));
-      w(`\nNext click: ${step.more}`);
-      w(`\nSign-off: **${step.signoff}**${C.config.insightOut?.qrUrl ? ` · beside it the “${C.config.insightOut.label}” QR, the only code on this screen (phones: a tappable link)` : ""}`);
+      w(`\nSign-off (one scene): ${step.signoffLabel.toUpperCase()} · **${step.signoff}** · ${step.signoffLine}${C.config.insightOut?.qrUrl ? ` · on the right the “${C.config.insightOut.label}” QR, the only code on this screen (phones: the headline, then a tappable link)` : ""}`);
       note(step.note);
     }
   }

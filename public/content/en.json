@@ -1045,8 +1045,9 @@
             "Move fast where you can. Pause where it matters.",
             "Build with the people who know the problem. Nobody gets there alone."
           ],
-          "more": "Want to go further? Insight Out.",
+          "signoffLabel": "The ride ends here",
           "signoff": "See you in the next convoy.",
+          "signoffLine": "Want to go further? Scan to join Insight Out.",
           "note": "One line at a time. Then point people to Insight Out (AI and data)."
         }
       ]

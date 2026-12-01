@@ -248,7 +248,5 @@ Closing:
 - **Move fast where you can. Pause where it matters.**
 - **Build with the people who know the problem. Nobody gets there alone.**
 
-Next click: Want to go further? Insight Out.
-
-Sign-off: **See you in the next convoy.** · beside it the “Insight Out · Join now” QR, the only code on this screen (phones: a tappable link)
+Sign-off (one scene): THE RIDE ENDS HERE · **See you in the next convoy.** · Want to go further? Scan to join Insight Out. · on the right the “Insight Out · Join now” QR, the only code on this screen (phones: the headline, then a tappable link)
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data)._
