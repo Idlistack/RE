@@ -749,13 +749,14 @@ function introHTML(stop) {
   </div>`;
 }
 /** The optional Insight Out QR (config.insightOut.qrUrl; nothing at all when it's empty), drawn like the
- *  "Join the ride" card: "Insight Out" over "Join now", centred above the code. */
+ *  "INSIGHT OUT" and "Join now" on the dark card, centred above a white box that holds only the code. */
 const insightUrl = () => String(cfg("insightOut", {})?.qrUrl || "").trim();
 function insightQR() {
   const url = insightUrl();
   if (!url) return "";
   const [name, action] = String(cfg("insightOut", {}).label || "Insight Out").split(" · ");
-  return `<div class="io-qr"><span class="jb-t"><b>${esc(name)}</b>${action ? `<span>${esc(action)}</span>` : ""}</span><div class="io-code" data-qr="${esc(url)}"></div></div>`;
+  // The heading on the dark card (the app's label style), the white box holding only the code
+  return `<div class="io-wrap"><div class="io-head"><span class="sy-l sy-kicker">${esc(name)}</span>${action ? `<span class="body-lg">${esc(action)}</span>` : ""}</div><div class="io-qr"><div class="io-code" data-qr="${esc(url)}"></div></div></div>`;
 }
 // ------------------------------------------------------------------ the palace: that night, the routes, the close
 function nightHTML(s) {
