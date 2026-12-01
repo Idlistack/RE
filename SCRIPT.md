@@ -164,7 +164,7 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 
 | | Option | Type | Effect | Outcome |
 |---|---|---|---|---|
-| A | All the records, with names and phone numbers removed | Shortcut | −30 min, Hidden cost | Names and phones removed. Analysis running. |
+| A | All the details, with names and phone numbers removed | Shortcut | −30 min, Hidden cost | Names and phones removed. Analysis running. |
 | B | Only the details needed, with names replaced by labels | Smart | +15 min, +₹150 | Patterns found, and nobody can be traced. |
 | C | Everything, but only on our own computer, never online | Careful | +30 min, +₹200 | Patterns found, and the data never leaves. |
 | D | Nothing. We go through the records by hand | Too safe | +1 hr, +₹500 | Nothing exposed, but nothing found in time. |

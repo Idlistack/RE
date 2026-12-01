@@ -611,7 +611,7 @@
           "options": [
             {
               "id": "A",
-              "text": "All the records, with names and phone numbers removed",
+              "text": "All the details, with names and phone numbers removed",
               "why": "Locations can still identify people",
               "principle": "Hide names, keep exact places",
               "type": "shortcut",
