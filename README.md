@@ -29,7 +29,7 @@ the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broke
 Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Sign-off).
 
 **Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
-(Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "WHAT'S NEXT", the
+(Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "LEAD", the
 line for the room's choice (`byChoice`, from the stored decision; or a fixed `lead`, the Hakki stop) with a bar in the rider's colour, then "Next:" with
 the next persona's pill. The left column fades in, then the right; the rider joins the convoy on this card.
 

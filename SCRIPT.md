@@ -75,7 +75,7 @@ _Presenter note (not on screen): A quick guess, not one of the four questions. L
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
 - TAKEAWAY: **Anyone can build now.**
-- WHAT'S NEXT: “We leave Bengaluru for the forest.”
+- LEAD: “We leave Bengaluru for the forest.”
 - Next: Meet Meera. (pill: Meera)
 
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
@@ -102,7 +102,7 @@ _Presenter note (not on screen): The AI sees a pattern near homes. But Meera is 
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Meera joins the convoy here):
 - TAKEAWAY: **AI finds patterns. Local people tell you what's real.**
-- WHAT'S NEXT, the room's choice decides the line: A: “Meera tells Lakshmi to warn everyone, every day.” · B: “Meera and Lakshmi compare notes. The warning goes out.” · C: “Meera starts the ranger network with Lakshmi.” · D: “Meera studies the villages. Lakshmi waits.”
+- LEAD, the room's choice decides the line: A: “Meera tells Lakshmi to warn everyone, every day.” · B: “Meera and Lakshmi compare notes. The warning goes out.” · C: “Meera starts the ranger network with Lakshmi.” · D: “Meera studies the villages. Lakshmi waits.”
 - Next: Meet Lakshmi. Meera joins the convoy. (pill: Lakshmi)
 
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
@@ -130,7 +130,7 @@ _Presenter note (not on screen): The facts, to say aloud: 300 families to warn b
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Lakshmi joins the convoy here):
 - TAKEAWAY: **A warning only counts if people understand it.**
-- WHAT'S NEXT, the room's choice decides the line: A: “Lakshmi calls every farmer. She collects their data.” · B: “Lakshmi texts every farmer. She collects their data.” · C: “The village heads reach the farmers. Lakshmi collects the data.” · D: “Volunteers visit every farmer. Lakshmi collects the data.”
+- LEAD, the room's choice decides the line: A: “Lakshmi calls every farmer. She collects their data.” · B: “Lakshmi texts every farmer. She collects their data.” · C: “The village heads reach the farmers. Lakshmi collects the data.” · D: “Volunteers visit every farmer. Lakshmi collects the data.”
 - Next: Meera and Lakshmi send all the data to Arif. Lakshmi joins the convoy. (pill: Arif)
 
 ## Petrol pump · On the road to Nagpur (no question)
@@ -171,7 +171,7 @@ At the reveal: A wipes Name and Phone · B labels (Family 1…, phone removed, A
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Arif joins the convoy here):
 - TAKEAWAY: **Removing names isn't enough. Share only what's needed.** · under it: This is what our Insight Out programme works on. (optional QR: config.insightOut.qrUrl, empty, so none)
-- WHAT'S NEXT, the room's choice decides the line: A: “Arif removes names and phones, and gives the rest to the AI.” · B: “Arif shares only what's needed, with labels.” · C: “Arif runs the AI on the team's own computer.” · D: “Arif keeps the AI out and checks by hand.”
+- LEAD, the room's choice decides the line: A: “Arif removes names and phones, and gives the rest to the AI.” · B: “Arif shares only what's needed, with labels.” · C: “Arif runs the AI on the team's own computer.” · D: “Arif keeps the AI out and checks by hand.”
 - Next: Now the team needs one system. Arif joins the convoy. (pill: Conservation team)
 _Presenter note (not on screen): Replace names with labels (Lakshmi becomes Family 1). Make locations less exact where exact ones aren't needed (Adilabad becomes Area 1). Keep the list that links labels back to people locked away. Or keep the data on your own computer, so it never goes online. These reduce the risk, but none of them removes it entirely._
 
@@ -202,7 +202,7 @@ _Presenter note (not on screen): After the reveal (about 60 seconds): “We've s
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
 - TAKEAWAY: **Use the tools you have. Connect them through one place.**
-- WHAT'S NEXT, the room's choice decides the line: A: “The team links every tool to the AI.” · B: “The team brings all reports into one place.” · C: “The team checks every report by hand.” · D: “The team waits for the new app.”
+- LEAD, the room's choice decides the line: A: “The team links every tool to the AI.” · B: “The team brings all reports into one place.” · C: “The team checks every report by hand.” · D: “The team waits for the new app.”
 - Next: On to Delhi. Let's see how the night went.
 
 ## Stop 6 of 6 · Travancore Palace · The gathering
