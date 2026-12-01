@@ -196,7 +196,7 @@ Voices (the team card):
 | A | Connect the existing tools directly to AI | Shortcut | −30 min, Hidden cost | Reports flow straight into AI. |
 | B | Bring all reports together and connect them to AI | Smart | +15 min, +₹150 | AI gets reports from one shared place. |
 | C | Check each report before sending it to AI | Careful | +30 min, +₹200 | Every report is checked first. |
-| D | Build a new app to handle everything | Too safe | +1 hr, +₹500 | The app is still being built. |
+| D | Build an app to handle everything | Too safe | +1 hr, +₹500 | The app is still being built. |
 
 _Presenter note (not on screen): After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”_
 

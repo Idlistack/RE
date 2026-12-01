@@ -834,7 +834,7 @@
             },
             {
               "id": "D",
-              "text": "Build a new app to handle everything",
+              "text": "Build an app to handle everything",
               "why": "Neat, but months away",
               "principle": "Build new first",
               "type": "over-cautious",
