@@ -1,8 +1,8 @@
 // Writes SCRIPT.md (the scene-by-scene script) from public/content/en.json, so the two never drift apart.
 // Usage: node tools/script.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-import { routes, clockText, rupeeText, longText, effectPhrase } from "../public/js/engine.js";
-import { buildScreens, filled } from "../public/js/route.js";
+import { routes, clockText, rupeeText, effectPhrase } from "../public/js/engine.js";
+import { buildScreens } from "../public/js/route.js";
 
 const C = JSON.parse(readFileSync(new URL("../public/content/en.json", import.meta.url), "utf8"));
 const out = [];
@@ -17,6 +17,8 @@ w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen
 w();
 w("**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
 w();
+w(`**Build steps** (on the route bar, under their place): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
+w();
 w(`**Dashboard** (on the lead motorcycle from the rules on): ${C.dashboard.arrival} · ${C.dashboard.fuel} · ${C.dashboard.hiddenCosts}. ${C.dashboard.mission}. Start: ${clockText(C, 0)} · ${rupeeText(C.trip.baseFuel)} · ${C.dashboard.hiddenCosts}: 0.`);
 w();
 w("## Lobby");
@@ -25,6 +27,19 @@ w(`- **Title:** ${C.lobby.title}`);
 w(`- **Line:** ${C.lobby.line}`);
 w(`- **Host mode line:** ${C.lobby.hostLine}`);
 w(`- **Phones:** ${C.lobby.phone}`);
+w();
+w("## Who's riding");
+w();
+w(`**${C.crew.title}**: ${C.crew.line}`);
+w();
+note(C.crew.note);
+w();
+w("Today's ride (one composed card, four clicks; nothing dims):");
+w(`1. ${C.prologue.label.toUpperCase()} · **${C.prologue.headline}**`);
+w(`2. ${C.prologue.problem.label.toUpperCase()} (left panel): ${C.prologue.problem.text}`);
+w(`3. ${C.prologue.idea.label.toUpperCase()} (right panel): ${C.prologue.idea.text}`);
+w(`4. Mission strip: ${C.prologue.mission} ${C.prologue.steps.join(" · ")} (the same steps glow on the route bar)`);
+note(C.prologue?.note);
 w();
 w("## Cold open");
 w();
@@ -38,16 +53,6 @@ w();
 w("## Title");
 w();
 w(`**${C.coldOpen.title}** / ${C.coldOpen.from} → ${C.coldOpen.to}`);
-w();
-w("## Who's riding");
-w();
-w(`**${C.crew.title}**: ${C.crew.line}`);
-w();
-note(C.crew.note);
-w();
-w("Today's ride (same card, one line per click; earlier lines stay, dimmed):");
-(C.prologue?.lines || []).forEach((l, k) => w(`${k + 1}. ${l}`));
-note(C.prologue?.note);
 w();
 w("## Ignition");
 w();
@@ -74,8 +79,8 @@ for (const st of C.stops) {
     note(b.note);
     w();
   }
-  if (st.leadInBefore) w(`Lead-in (its own screen, before the situation; the handover card's style): **${st.leadInBefore}**\n`);
-  if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}\n`);
+  if (st.intro) w(`**Character intro** (its own screen before the situation; the rider waits by the road): ${st.team ? st.teamName : `${persona(st.persona).name} · ${persona(st.persona).role}`} · ${st.intro.lines.map((l) => `“${l}”`).join(" / ")}\n`);
+  if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}${st.teamLine ? ` · under it: ${st.teamLine}` : ""}\n`);
   if (st.voices) {
     w("Voices (the team card):");
     st.voices.forEach((v) => w(`- ${persona(v.persona).name}: “${v.line}”`));
@@ -122,19 +127,6 @@ for (const st of C.stops) {
       note(step.note);
       w();
     }
-    if (step.type === "takeaway") {
-      w(`Takeaway: **${step.text}**`);
-      note(step.note);
-      w();
-    }
-    if (step.type === "card") {
-      w(`Card: **${step.title}**`);
-      (step.bullets || []).forEach((b) => w(`- ${b}`));
-      if (step.foot) w(`\n${step.foot}`);
-      if (step.insight) w(`\nNext click: **${step.insight}**${C.config.insightOut?.qrUrl ? ` (with the “${C.config.insightOut.label}” QR)` : " (optional QR: config.insightOut.qrUrl, empty, so none)"}`);
-      note(step.note);
-      w();
-    }
     if (step.type === "dash") {
       w(`The dashboard, large (arrival, fuel, hidden costs), with the line on screen:`);
       w(`- With hidden costs: **${step.line}**`);
@@ -149,27 +141,23 @@ for (const st of C.stops) {
       note(step.note);
       w();
     }
-    if (step.type === "gather") {
-      w("Gathering:");
-      step.cards.forEach((g) => w(`- ${persona(g.persona).name}, ${persona(g.persona).role}: “${g.line}”`));
-      w(`\nLine: **${step.line}**`);
-      note(step.note);
+    if (step.type === "design") {
+      w(`**${step.title}** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):`);
       w();
-    }
-    if (step.type === "ledger") {
-      w(`**${step.title} · ${step.subtitle}**: the room's arrival time, fuel bill and hidden costs paid, then one row per choice and per hidden cost.`);
+      w(`| Step | ${["A", "B", "C", "D"].join(" | ")} |`);
+      w("|---|---|---|---|---|");
+      for (const b of C.build.steps) w(`| ${b.label} | ${C.stops.flatMap((x) => x.steps).find((x) => x.id === b.step).options.map((o) => o.principle).join(" | ")} |`);
       note(step.note);
       w();
     }
     if (step.type === "routes") {
-      w(`**${C.routes.title}** (worked out by the engine):`);
+      w(`**${C.routes.title}** (worked out by the engine), with the room's own line and its arrival, fuel and hidden costs:`);
       w();
-      w("| Route | Picks | Arrival | Fuel | Hidden costs | Line |");
-      w("|---|---|---|---|---|---|");
-      for (const r of routes(C, buildScreens(C)))
-        w(`| ${r.name} | ${Object.values(r.picks).join(", ")} | ${clockText(C, r.trip.minutes)} | ${rupeeText(r.trip.rupees)} | ${r.trip.planted.length} | ${filled(r.line) ? r.line.replace("{saved}", longText(C, r.saved)).replace("{cost}", longText(C, r.cost)).replace("{rupees}", rupeeText(r.costRupees)) : ""} |`);
+      w("| Route | Picks | Arrival | Fuel | Hidden costs |");
+      w("|---|---|---|---|---|");
+      for (const r of routes(C, buildScreens(C))) w(`| ${r.name} | ${Object.values(r.picks).join(", ")} | ${clockText(C, r.trip.minutes)} | ${rupeeText(r.trip.rupees)} | ${r.trip.planted.length} |`);
       if (C.routes.foot) w(`\nUnder the routes: **${C.routes.foot}**`);
-      w(`\nThe route that ends at the same time with the same fuel bill as the room is marked “${C.routes.room}”.`);
+      w(`\nA route that ends at the same time with the same fuel bill as the room is marked “= ${C.routes.room}” in the key.`);
       note(step.note);
       w();
     }
@@ -181,13 +169,17 @@ for (const st of C.stops) {
       note(step.note);
     }
   }
-  if (st.leadIns) {
-    w("Handover lead-in, for the presenter (the room's choice decides which):");
-    Object.entries(st.leadIns).forEach(([k, v]) => w(`- ${k}: ${v}`));
+  if (st.bridge) {
+    const B = st.bridge;
+    const nx = C.stops.slice(C.stops.indexOf(st) + 1).find((x) => x.team || (x.persona && x.persona !== "crew"));
+    w(`**Takeaway + Lead** (one card, two columns; the left fades in, then the right${st.persona && st.persona !== "crew" ? `; ${persona(st.persona).name} joins the convoy here` : ""}):`);
+    w(`- TAKEAWAY: **${B.takeaway}**${B.insight ? ` · under it: ${B.insight}${C.config.insightOut?.qrUrl ? ` (with the “${C.config.insightOut.label}” QR)` : " (optional QR: config.insightOut.qrUrl, empty, so none)"}` : ""}`);
+    if (B.lead) w(`- LEAD: “${B.lead}”`);
+    if (B.byChoice) w(`- LEAD, the room's choice decides the line: ${Object.entries(B.byChoice).map(([k, v]) => `${k}: “${v}”`).join(" · ")}`);
+    w(`- ${C.ui.next} ${B.next}${nx ? ` (pill: ${nx.team ? nx.teamName : persona(nx.persona).name})` : ""}`);
+    note(B.note);
     w();
   }
-  if (st.leadIn) w(`Handover lead-in: **${st.leadIn}**\n`);
-  if (st.handover) w(`Handover: **${st.handover}**\n`);
 }
 writeFileSync(new URL("../SCRIPT.md", import.meta.url), out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
 console.log("SCRIPT.md written");

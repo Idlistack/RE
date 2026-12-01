@@ -61,21 +61,22 @@ export function teamPill(C, team, cls = "label-lg", label) {
   return `<span class="pill persona team-pill" data-p="crew">${teamDots(team)}<span class="${cls}">${esc(label ?? team.map((p) => C.personas[p].name).join(" · "))}</span></span>`;
 }
 
-/** The route (bottom HUD): passed stops ticked, the current one a pill in its persona's colour (a team: three dots). */
-export function route(C, cur, { lobby = false, personaAt = () => "crew", teamAt = () => null, riding = false } = {}) {
-  const sep = `<span class="sep mono-md" aria-hidden="true">${lobby ? "→" : "──"}</span>`;
-  return C.places
-    .map((p, k) => {
-      const pid = personaAt(p);
-      const last = k === C.places.length - 1;
-      if (k === cur && !riding)
-        return lobby
-          ? `<span class="stopname now" data-p="${pid}"><i class="dot"></i><span class="label-lg">${esc(p.name)}</span></span>`
-          : `<span class="stopname now" data-p="${pid}">${teamAt(p) ? teamDots(teamAt(p)) : icon(last ? "flag" : personaIcon(C, pid))}<span class="label-lg">${esc(p.name)}</span></span>`;
-      if (k < cur || (riding && k === cur)) return `<span class="stopname done">${icon("check_circle")}<span class="label-lg">${esc(p.name)}</span></span>`;
-      return `<span class="stopname label-lg">${esc(p.name)}</span>`;
-    })
-    .join(sep);
+/** The route (bottom HUD): one two-line node per place, evenly spaced with equal connectors: the place name, and under
+ *  it its build steps (Red Hat Mono), each with ✓ done or ! shortcut in front (nothing while upcoming). The current
+ *  place is one filled pill in its rider's colour; a place is done (brighter) once all its steps are (or it's passed).
+ *  buildAt(place): the decided states of its steps (null before Question 1). */
+export function route(C, cur, { lobby = false, personaAt = () => "crew", riding = false, buildAt = () => null } = {}) {
+  const stepsOf = (p) => (C.build?.steps || []).filter((b) => C.stops.find((st) => st.steps.some((x) => x.id === b.step))?.place === p.id);
+  const nodes = C.places.map((p, k) => {
+    const st = buildAt(p) || [];
+    const steps = stepsOf(p).map((b) => ({ ...b, ...(st.find((x) => x.step === b.step) || { state: "todo" }) }));
+    const now = k === cur && !riding && !lobby;
+    const done = steps.length ? steps.every((b) => b.state === "done") : !lobby && (k < cur || (riding && k === cur));
+    const mark = (b) => (b.state !== "done" ? "" : `<i class="bi ${b.shortcut ? "cut" : "ok"}" aria-hidden="true">${b.shortcut ? "!" : "✓"}</i>`);
+    const line = steps.map((b) => `<span class="rs ${b.state === "done" ? "done" : ""}">${mark(b)}${esc(b.label)}</span>`).join(`<span class="rs-dot">·</span>`);
+    return `<span class="rnode${now ? " now" : done ? " done" : ""}"${now ? ` data-p="${esc(personaAt(p))}"` : ""}><span class="rn-name">${esc(p.name)}</span><span class="rn-steps">${line}</span></span>`;
+  });
+  return nodes.join(`<i class="rlink" aria-hidden="true"></i>`);
 }
 
 /** A hidden cost: a small amber warning badge with "!". */

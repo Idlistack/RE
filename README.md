@@ -15,14 +15,26 @@ the projector switches to **Host mode** by itself (a small "Host mode" badge; th
 room's pick on the screen) and keeps its place. When the Worker answers again, the dock offers
 **Return to Live**.
 
-## The route (v5)
+## The route (v6)
 
-Lobby → cold open (3 cards) → title → Who's riding → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
-the guess "Who built it?", then "Anyone can build now. Let's go where the problems are.") → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
-(Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3,
-the takeaway card and the Insight Out line) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
-Question 4) → Stop 6 Travancore
-Palace (That night → Gathering → Trip ledger → Routes → Closing → Sign-off).
+The ride is the team building an early-warning system; each question is one build decision: **Data** (Q1) ·
+**Delivery** (Q2) · **Privacy** (Q3) · **System** (Q4). The route bar at the bottom shows each place as a two-line
+node, the place and under it its steps (Adilabad: Data · Delivery, Nagpur: Privacy, Jhansi: System; Red Hat Mono),
+each with ✓ done or ! shortcut in front; the current place is one filled pill in its rider's colour.
+
+Lobby → Tech4Good Community → Today's ride (the prologue card) → cold open (3 cards) → title → Ignition → **Rules** → Stop 1 Bengaluru (the Hakki website,
+the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
+(Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3;
+the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
+Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Sign-off).
+
+**Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
+(Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "LEAD", the
+line for the room's choice (`byChoice`, from the stored decision; or a fixed `lead`, the Hakki stop) with a bar in the rider's colour, then "Next:" with
+the next persona's pill. The left column fades in, then the right; the rider joins the convoy on this card.
+
+**Four routes** at the palace: the four routes and the room's own line (with its arrival, fuel and hidden costs), and
+under them "Nobody made it by 6:00. The best choices get you closest." (No separate trip ledger.)
 
 A question is one card in two columns: on the left (about 38%) the rider's card, a quick-reference panel (avatar, name, "Role · Spot",
 then label/value rows; Q3: Arif's spreadsheet under its label; Q4: "Conservation team · Jhansi" and the three
@@ -30,9 +42,8 @@ voices); on the right "Question n of 4", the question, the status row (timer and
 answers stacked, each with its live share of the votes. Voting runs a 60 s countdown (`config.voteSeconds`); "+15 s"
 is only the dock's manual extend. LISTEN (the card with the place instead of the question) → VOTE (the question and the answers together;
 voting opens at once and stays open until the presenter locks it: the 60 s countdown is a guide, and at 0 it reads
-"Time's up. Locking soon.") → LOCK (the leading answer marked, or "Tie: the presenter will pick") → REVEAL (the
-choice coloured by its type, effect chips, one outcome line; the answers never move) → TAKEAWAY → HANDOVER (one
-short line). A hidden cost comes due as its own screen (HIDDEN COST, the message, the chips, the DETOUR road sign)
+"Time's up. Locking soon.") → LOCK (the leading answer marked, or "Tie: the presenter will pick" in the status row) →
+REVEAL (the choice coloured by its type, effect chips, one outcome line; the answers never move) → TAKEAWAY + LEAD. A hidden cost comes due as its own screen (HIDDEN COST, the message, the chips, the DETOUR road sign)
 at the stop named in its `breaksAt`; hidden cost 3 brings the leaked spreadsheet back.
 
 **Text on screen is short** (questions, answers, outcomes and takeaways up to 12 words, facts up to 8, hidden costs
@@ -46,8 +57,16 @@ offline" · D greys it out, "Checked by hand". Phones get three rows of it in th
 **The engine** (`public/js/engine.js`): the arrival clock starts at 6:00 PM (`trip.idealArrival`), the fuel bill
 at ₹2,000 (`trip.baseFuel`). Each option has a `type` (smart / careful / over-cautious / shortcut, hidden from the
 audience until the reveal), `minutes`, `rupees`, an optional hidden cost (`bolt`, an id in `bolts`) and an
-`outcome` sentence. The room's choice is the most-voted option; on a tie (or in Host mode) the presenter clicks
-the room's answer on the projector (or presses A–D); the reveal waits for it. The four routes (Best, Careful,
+`outcome` sentence. **The room's choice is decided once, on the server, at the lock**, from the same frozen tally
+the bars are drawn from, and stored per step (`{ stepId, round, tally, total, winner, source, lockedAt }`); the
+projector, the phones, the reveal, the effects, the Takeaway + Lead line, That night and the routes all read that record. In
+order: a presenter pick made in that step after its lock (A–D or a click; 0 takes it off; shown as "Presenter's
+pick"), else the most votes; a tie or no votes waits for the presenter, and so does the reveal. In Host mode the
+presenter's pick is the decision. One vote per phone per step: the first vote counts and the phone then shows it
+("Your vote: B. …") with no buttons until the reveal, also after a reload; a later vote from the same phone is ignored.
+New votes for another step, an old round or after the lock are refused.
+Reopening voting keeps the votes and takes the decision off. `npm run test:voting` checks all of it on every step.
+The four routes (Best, Careful,
 All shortcuts, Too safe) are worked out from the options, never typed in; a route is marked "This room" when it
 ends at the same time with the same fuel bill. ("Bolt" is only the code's name for a hidden cost; the screens
 never show it.)
@@ -116,8 +135,8 @@ Everything runs from the projector. Move the mouse to the **bottom 120 px** of t
 appears at the bottom right; move it away and it hides, so the audience sees only the story. Every
 presenter-only message (ties, low turnout, server news) shows inside the dock, never over the stage. The
 main button names the next action: **Begin**, **Turn the first card**, **Fire it up**, **Meet Meera**,
-**Show the question**, **Open voting**, **Lock votes**, **Reveal**, **Meera joins**, **Ride to Nagpur**,
-**Hidden cost**, **That night**. Beside it: Back, the vote timer (pause, add 15 s, reopen), Skip the
+**Show the question**, **Lock votes**, **Reveal**, **Takeaway**, **Ride to Nagpur**,
+**Hidden cost**, **That night**, **Compare the routes**. Beside it: Back, the vote timer (pause, add 15 s, reopen), Skip the
 pump, Live/Host, sound, **Notes** and reset. In Host mode, click
 the room's answer on the screen. A clicker or the keyboard works without the dock.
 
@@ -133,27 +152,26 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 ## 3. Editing the content: `public/content/en.json`
 
 Every word on the projector and phones comes from this file: `lobby`, `coldOpen`, `crew`, `prologue` (`lines`: today's
-ride, one line per click on the prologue card), `ignition`,
-`rules`, `dashboard`, `places` (the five route dots), `personas`, `bolts` (the hidden costs), `stops` in order and
-`routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
+ride, one composed card: `label`, `headline`, `problem`, `idea`, `mission`, `steps`), `ignition`,
+`rules`, `dashboard`, `build` (the build steps: one `{ step, label }` per question, shown beside the question's place), `places` (the five route
+dots), `personas`, `bolts` (the hidden costs), `stops` in order and `routes`. A persona stop has `place`, `spot`, `chapter` (the HUD's "Stop n of 6" name), `scene`, `persona`,
 `note` (the persona's intro, for the presenter), `meta` (the card's label/value rows, Q1 and Q2), `factsNote` (the
 same facts as sentences, in the presenter's notes), `summary` (the phones' one line under
 the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
-`handover` or `leadIn` (the one line on the handover screen after the stop), `leadInBefore` (a lead-in on its own
-screen right before the stop's situation, in the handover card's style: the leads to Arif and to the team), `leadIns` (one line per option, in the presenter's
-notes), and for a team stop `teamName` and `teamRole` (the card's header). Steps and hidden costs can carry a `note`
+`intro` (`lines`: the character intro, one short centred card before the situation; the rider waits by the road), `bridge` (the Takeaway + Lead card after the stop: `takeaway`, `byChoice` { A–D } for the room's choice, `next`, and
+optionally `insight` / `highlight` and a presenter `note`), and for a team stop `teamName` and `teamLine` (the card's header and the muted line under it). Each
+question option has `text`, `type`, `minutes`, `rupees`, an optional `bolt`, an `outcome` (the reveal's line), a `principle` (its plain meaning on the end scene) and a
+`why` (its one-line trade-off; kept in the file, not shown yet). Steps and hidden costs can carry a `note`
 too; a hidden cost's `riders` are the riders whose bikes carry its marker (Q4's: all three; never the Tech4Good crew).
-`storySoFar` is kept in the file but no longer shown: the header shows only "Stop n of 6 · Place".
-Step types: `look`, `guess`, `question`, `takeaway`, `card` (title, `bullets`, `foot`, and an optional `insight`
-line on the next click), `dash`, `night` (rows of cases matched against the room's choices), `gather`, `ledger`,
-`routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
+Step types: `look`, `guess`, `question`, `dash`, `night` (rows of cases matched against the room's choices),
+`design` (the system you designed: the room's `principle` per build step), `routes`, `closing`. Votes are stored by step id and option id, never by text, so wording can change freely;
 don't rename ids during a session. `SCRIPT.md` follows this file scene by scene.
 
 `config.insightOut.qrUrl` (optional, empty by default): when set, a small QR card ("Insight Out · Fill the form", the
-"Join the ride" card's style) appears beside the Insight Out line after Question 3 and beside the sign-off, and the
-phones get a tappable link at the same two moments. Empty: nothing shows.
+"Join the ride" card's style) appears under the Insight Out line on Question 3's Takeaway + Lead card and beside the
+sign-off, and the phones get a tappable link at the same two moments. Empty: nothing shows.
 
-The scripts in `tests/` were written for the previous flow and have not been updated for this one.
+`npm run test:voting` is kept up to date with this flow; the other scripts in `tests/` were written for an earlier one.
 
 ## Project layout
 

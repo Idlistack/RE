@@ -601,6 +601,7 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 .opt.lead .fill { background: color-mix(in srgb, var(--pc-bright) 18%, transparent); }
 .tag.lead { background: var(--pc-bright); color: var(--pc-on); }
 [data-p="lakshmi"] .tag.lead { color: #161310; }
+.tag.pick { background: var(--d-on-surface); color: rgb(30 27 24); margin-left: 6px; }
 .opt.tie { border: 2px dashed var(--lakshmi-bright); }
 .tie-note { font: 600 20px/28px var(--f-ui); color: var(--lakshmi-bright); }
 /* Reveal: the room's choice, coloured by its type (smart green, careful teal, over-cautious indigo, shortcut orange) */
@@ -942,3 +943,118 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* The cold-open hooks stay at two lines (the longer Meera and Arif lines) */
 .coldcards.n3 { max-width: 1300px; }
 .cc-line { font-size: 24px; line-height: 32px; }
+
+/* ================================================================ v6 · building an early-warning system */
+/* The route bar: five two-line nodes (place; its build steps in Red Hat Mono), evenly spaced with equal connectors,
+   all the same height so nothing shifts as the highlight moves; the current one is a filled pill in its rider's colour */
+#foot { padding-top: 8px; padding-bottom: 8px; }
+#route { flex: 1; }
+#route .stops { flex: 1; display: flex; align-items: center; gap: 0; }
+.rnode { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 22px; color: var(--d-on-surface-variant); white-space: nowrap; opacity: .7; }
+.rnode.done { color: var(--crew-bright); opacity: 1; }
+.rnode.now { background: var(--pc); color: var(--pc-on); opacity: 1; }
+.rn-name { font: 600 14px/20px var(--f-ui); }
+.rn-steps { display: flex; align-items: center; gap: 5px; min-height: 16px; font: 500 12px/16px var(--f-mono); opacity: .85; }
+.rs { display: inline-flex; align-items: center; gap: 4px; }
+.rs-dot { opacity: .6; }
+.bi { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; font: 800 8px/1 var(--f-ui); font-style: normal; color: #161310; }
+.bi.ok { background: #4ADE80; }
+.bi.cut { background: #F59E0B; }
+.rlink { flex: 1 1 0; height: 1px; margin: 0 8px; background: var(--d-outline); }
+.st-lead.tie-note { color: var(--lakshmi-bright); }
+
+/* Takeaway + Lead: one card, two columns about half each, top-aligned, a thin divider; the takeaway (Playfair) is the
+   largest text. The left column fades in, then the right. */
+.card.bridge { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 40px; align-items: start; padding: 36px 44px; max-width: 1240px; justify-self: center; }
+.br-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; animation: rise 700ms var(--glide-ease) both; }
+.br-take { animation-delay: 150ms; }
+.br-lead { animation-delay: 900ms; }
+.br-div { align-self: stretch; background: var(--d-outline-variant); }
+.br-label { font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.br-text { font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.br-io { display: flex; align-items: center; gap: 20px; padding-top: 8px; }
+.br-ins { flex: 1; font: 500 20px/28px var(--f-ui); color: var(--d-on-surface-variant); }
+.br-io .io-code { width: 84px; height: 84px; }
+.br-choice { position: relative; padding-left: 20px; font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); }
+.br-choice::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: var(--pc-bright); }
+.br-next { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 4px; }
+.br-next p { font: 400 20px/30px var(--f-ui); color: var(--d-on-surface-variant); }
+.br-next b { font-weight: 600; color: var(--d-on-surface); }
+
+/* The routes at the palace: the chart full width, the room's line and totals, one line under it */
+.card.routes-only { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 24px 32px; }
+.sy-l { font: 500 14px/20px var(--f-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.sy-kicker { color: var(--pc-bright); }
+.routes-only .route-chart { width: auto; max-width: 100%; max-height: none; height: auto; align-self: center; }
+.route-chart .axis, .route-chart .rt-end { font-size: 14px; }
+.route-chart .rt-dot { fill: #fff8ec; animation: chipin 500ms 1.8s var(--glide-ease) both; }
+.sy-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font: 500 14px/20px var(--f-ui); color: var(--d-on-surface-variant); }
+.sy-key li { display: inline-flex; align-items: center; gap: 6px; }
+.sy-key i { width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+.sy-key .optimal i { background: var(--meera-bright); }
+.sy-key .careful i { background: #80D5CB; }
+.sy-key .shortcut i { background: #fb8a5a; }
+.sy-key .over-cautious i { background: var(--arif-bright); }
+.sy-key .room { color: #fff8ec; font-weight: 600; }
+.sy-key .room i { height: 6px; background: #fff8ec; box-shadow: 0 0 6px rgb(255 255 255 / .5); }
+.sy-key .is-room { color: #fff8ec; font-weight: 600; }
+.sy-foot { text-align: center; font: 600 20px/28px var(--f-display); color: var(--d-on-surface); }
+
+/* The character intro: one centred card in the lead-in style (avatar, name in the persona's colour, role, 1–2 lines) */
+.card.intro { gap: 14px; max-width: 980px; padding: 36px 48px; }
+.in-av { width: 72px; height: 72px; font-size: 36px; }
+.in-dots .tdots { gap: 8px; } .in-dots .tdots i { width: 18px; height: 18px; }
+.in-who { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.in-who b { font: 700 40px/48px var(--f-display); color: var(--pc-bright); }
+.in-who span { font: 500 18px/24px var(--f-ui); color: var(--d-on-surface-variant); }
+.in-lines { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.card.intro .lead-in { font: 600 28px/38px var(--f-display); color: var(--d-on-surface); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }
+
+/* The early-warning system you designed: one calm card, four rows (label, the room's meaning), fading in one by one */
+.card.design { display: flex; flex-direction: column; gap: 24px; max-width: 1000px; justify-self: center; padding: 36px 56px; }
+.ds-title { font: 700 36px/44px var(--f-display); color: var(--d-on-surface); }
+.ds-rows { display: flex; flex-direction: column; gap: 14px; }
+.ds-rows li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--d-outline-variant); animation: rise 700ms var(--glide-ease) both; animation-delay: calc(var(--k) * 700ms + 300ms); }
+.ds-l { font: 500 15px/22px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.ds-m { font: 500 24px/32px var(--f-ui); color: var(--d-on-surface); white-space: nowrap; }
+
+/* Today's ride: one composed card. Three sizes: the headline (Playfair 40), the panel and mission text (Poppins 22),
+   labels and chips (Red Hat Mono 14). Every part keeps its room, so nothing shifts as it appears; nothing dims. */
+.card.prologue.story { align-items: stretch; text-align: left; max-width: 1080px; padding: 36px 48px 0; gap: 0; overflow: hidden; }
+#main:has(.card.prologue.story) { align-items: center; padding-top: var(--g-md); }
+.card.prologue.story [data-title], .card.prologue.story [data-line], .card.prologue.story .meter { display: none; }
+.pro-story { display: flex; flex-direction: column; gap: 28px; }
+.pro-story.hidden { display: none; }
+.ps-part { visibility: hidden; opacity: 0; transition: opacity .6s ease; }
+.ps-part.on { visibility: visible; opacity: 1; animation: rise 600ms var(--glide-ease) both; }
+.ps-label { display: inline-flex; align-items: center; gap: 8px; font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
+.ps-ic { font-size: 16px; }
+svg.ps-ic { color: var(--crew-bright); }
+.ps-head { margin-top: 8px; font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.ps-panels { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 40px; align-items: start; }
+.ps-panels .ps-part { display: flex; flex-direction: column; gap: 10px; }
+.ps-div { align-self: stretch; background: var(--d-outline-variant); }
+.ps-text { font: 500 22px/32px var(--f-ui); color: var(--d-on-surface); }
+.ps-mission { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 4px -48px 0; padding: 22px 48px 26px; background: rgb(255 246 230 / .06); border-top: 1px solid var(--d-outline-variant); }
+.ps-chips { display: inline-flex; gap: 8px; }
+.ps-chip { padding: 2px 12px; border-radius: var(--r-full); border: 1px solid rgb(255 246 230 / .35); font: 500 14px/22px var(--f-mono); color: #fff6e6; }
+/* The mission links to the bar: its four steps glow softly for a moment */
+#foot.glow .rs { animation: stepglow 1.5s ease both; border-radius: var(--r-full); }
+@keyframes stepglow { 0%, 100% { box-shadow: none; color: inherit; } 30%, 70% { box-shadow: 0 0 0 3px rgb(255 246 230 / .25), 0 0 14px rgb(255 246 230 / .45); color: #fff6e6; background: rgb(255 246 230 / .12); } }
+/* Rider card rows: the label column fits the longest label; a long value may take a second line (never more) */
+.meta > div { grid-template-columns: 136px minmax(0, 1fr); gap: 16px; }
+.meta dd { white-space: normal; }
+.qcard .situ-who .situ-line { margin-top: 6px; white-space: normal; }
+/* Q4 (a two-line question beside the team card): tighter gaps in the question column so the card stays clear of the road */
+.card.qcard:has(.situ.team) { padding-top: 10px; padding-bottom: 10px; row-gap: 6px; }
+.qcard:has(.situ.team) .col-q { gap: 6px; }
+.qcard .situ.team { gap: 14px; }
+
+/* A hidden cost: the small label and the chips, then the title (who pays · what broke, Playfair), then the text */
+.dt-label { display: inline-flex; align-items: center; gap: 10px; font: 600 16px/22px var(--f-mono); letter-spacing: 2px; text-transform: uppercase; color: #FBBF24; }
+.dt-label .dt-warn { font-size: 22px; }
+.dt-title { font: 700 40px/50px var(--f-display); color: var(--d-on-surface); }
+.dt-who { color: var(--pc-bright); }
+.card.detour .msg { font: 500 24px/34px var(--f-ui); color: var(--d-on-surface-variant); }
+.card.detour.with-sheet .dt-title { font-size: 32px; line-height: 40px; }
+.card.detour.with-sheet .msg { font-size: 20px; line-height: 28px; }

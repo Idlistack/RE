@@ -4,8 +4,8 @@
  * Everything is saved in localStorage, so a reload resumes exactly.
  * Live is the default: the Worker relays votes from phones. If it is silent for 5 s, Host mode takes over.
  */
-import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, filled, fmt, esc, km, isVoteStep, stopNumber, nightLines } from "./route.js";
-import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, longText, idealMinutes, sameEnd } from "./engine.js";
+import { buildScreens, nextLabel, convoyAt, routeAt, stepOf, stopOf, placeOf, phaseOf, pumpSkip, fmt, esc, km, isVoteStep, stopNumber, nightLines, nextPeople, buildAt } from "./route.js";
+import { tripAt, routes, movesClock, optionOf, clockText, deltaText, rupeeText, vsIdeal, effectChips, typeLabel, idealMinutes, sameEnd } from "./engine.js";
 import { PAL, lightOf, groundOf, vergeSVG } from "./scenes.js";
 import { icon } from "./icons.js";
 import { pill, personaIcon, stopPersona, bike, milestone, route, optionCard, qr, clock, warn, clockFace, chipsHTML, detourSign, avatar, questionOf, teamPill, teamDots, sheetHTML } from "./ui.js";
@@ -45,7 +45,13 @@ const live = { on: false, ws: null, wsOpen: false, pollTimer: null, pingTimer: n
 const openedAt = {};
 let lastToast = { text: "", at: 0 };
 
-const fresh = () => ({ i: 0, closed: {}, final: {}, tallies: {}, manual: {}, vote: { slot: null }, round: null });
+// decisions: the room's decision per voted step, { stepId, round, session, options, tally, total, top, winner,
+// source: "votes" | "presenter" | "tie-presenter" | "no-votes", pick, lockedAt }. In Live mode they are the server's
+// records, made at lock time from the frozen tally (the projector only mirrors them); in Host mode the presenter's
+// pick makes one here (offline: true), handed to the server when Live comes back. Everything that needs the room's
+// choice (bars, reveal, effects, lead-ins, That night, the ledger, the routes, the phones) reads them; nothing
+// recomputes a winner.
+const fresh = () => ({ i: 0, closed: {}, tallies: {}, decisions: {}, vote: { slot: null }, round: null });
 const U = (k, v) => fmt(C.ui[k], v);
 const cfg = (k, d) => C?.config?.[k] ?? d;
 const scr = (i = S.i) => SCREENS[i];
@@ -174,43 +180,30 @@ function toggleMute() {
 }
 
 // ------------------------------------------------------------------ the trip: arrival clock, fuel bill, loose bolts (engine.js)
-/** The room's choice at a question: the presenter's pick (Host mode, or a tie broken), else the one answer with
- *  the most votes. A tie, or no votes at all, is no choice yet: the presenter picks. */
-function roomChoice(step) {
-  if (!step) return null;
-  const m = S.manual[step.id] || {};
-  if (m.choice) return m.choice;
-  const top = tiedIds(step);
-  return top.length === 1 ? top[0] : null;
-}
-/** The answers sharing the most votes (one when there's a clear winner). */
-function tiedIds(step) {
-  const t = tallyOf(step.id);
-  const ids = step.options.map((o) => o.id);
-  const max = Math.max(0, ...ids.map((id) => t.counts[id] || 0));
-  return max ? ids.filter((id) => (t.counts[id] || 0) === max) : [];
-}
+/** The stored decision for a voted step (null before its lock). */
+const decisionOf = (step) => (step && S.decisions[step.id]) || null;
+/** The room's choice at a voted step: the stored decision's winner. A tie or no votes is no choice yet. */
+const roomChoice = (step) => decisionOf(step)?.winner || null;
+/** The answers tied at the top of the frozen tally (for the tie note). */
+const tiedIds = (step) => decisionOf(step)?.top || [];
+/** The presenter's pick made the decision (not the votes alone): tagged on the projector. */
+const byPresenter = (step) => !!decisionOf(step)?.winner && decisionOf(step).source !== "votes";
+/** The tally the bars show: once locked, the decision's frozen tally (the one the winner came from). */
+const barsTally = (step) => decisionOf(step)?.tally || tallyOf(step.id);
 const choiceOf = (id) => roomChoice(STEP[id]);
 const trip = (i = S.i) => tripAt(C, SCREENS, i, choiceOf);
 /** A DETOUR screen is passed over when its bolt isn't loose by then. */
 const skipAt = (t) => SCREENS[t]?.beat === "detour" && !trip(t - 1).loose.includes(SCREENS[t].bolt);
 const nextFrom = (t) => { while (t <= last && skipAt(t)) t++; return t; };
 const stopById = (id) => C.stops.find((x) => x.id === id);
-/** "Adilabad · Village square", "Petrol pump", "Travancore Palace". */
-function stopLabel(st) {
-  if (!st) return "";
-  const p = placeOf(C, st);
-  if (!p) return st.spot;
-  return C.stops.filter((x) => x.place === st.place).length > 1 ? `${p.name} · ${st.spot}` : p.name;
-}
 /** Where a bolt was planted (the stop whose option carries it). */
 const boltHome = (id) => C.stops.find((st) => st.steps.some((x) => x.options?.some((o) => o.bolt === id)));
 const boltChips = (id) => effectChips(C, { minutes: C.bolts[id].minutes, rupees: C.bolts[id].rupees });
 function lowTurnout() {
   const s = scr();
   if (!live.on || !live.riders || !["vote", "locked"].includes(s.beat)) return false;
-  const fin = S.final[s.slot];
-  if (fin) return fin.ratio < cfg("lowTurnout", 0.3);
+  const fin = S.closed[s.slot] && S.decisions[s.slot];
+  if (fin) return (fin.total ? fin.tally.n / fin.total : 1) < cfg("lowTurnout", 0.3);
   const at = openedAt[s.slot];
   return !!at && Date.now() - at > 10000 && tallyOf(s.slot).n / Math.max(live.riders, tallyOf(s.slot).n) < cfg("lowTurnout", 0.3);
 }
@@ -219,7 +212,11 @@ function lowTurnout() {
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
-    if (s && Number.isInteger(s.i) && s.i >= 0 && s.i <= last) return { ...fresh(), ...s };
+    if (s && Number.isInteger(s.i) && s.i >= 0 && s.i <= last) {
+      delete s.manual; // presenter picks from before the decision records: never carried over
+      delete s.final;
+      return { ...fresh(), ...s };
+    }
   } catch {}
   return fresh();
 }
@@ -255,15 +252,8 @@ async function init() {
 const wantLive = () => new URLSearchParams(location.search).get("mode") !== "host" && location.protocol.startsWith("http");
 
 // ------------------------------------------------------------------ results
-/** The answer the room leans to (the first on a tie): for the guess, which has no tie-break. */
-function roomTop(step) {
-  const t = tallyOf(step.id);
-  const m = S.manual[step.id] || {};
-  const ids = step.options.map((o) => o.id);
-  if (m.choice) return [m.choice];
-  const max = Math.max(0, ...ids.map((id) => t.counts[id] || 0));
-  return max ? [ids.find((id) => (t.counts[id] || 0) === max)] : [];
-}
+/** The room's answer as a list (none until decided): the guess's "The room guessed". */
+const roomTop = (step) => (roomChoice(step) ? [roomChoice(step)] : []);
 
 // ------------------------------------------------------------------ render (Stitch projector: HUD, stage card, road)
 const PROLOGUE = ["cold", "title", "crew", "crewClose", "ignite", "fired", "rules"];
@@ -416,6 +406,13 @@ function renderHud(s, stop) {
   h.querySelectorAll("[data-qr]").forEach((q) => (q.innerHTML = qr(q.dataset.qr)));
   setCount($("#playersN"), live.riders, true);
 }
+/** The build steps (Data · Delivery · Privacy · System) of each place on the route bar, from Question 1 on. */
+function buildByPlace() {
+  const B = buildAt(C, SCREENS, S.i, choiceOf, (id, o) => optionOf(STEP[id], o)?.type);
+  if (!B) return () => null;
+  const placeOfStep = (id) => C.stops.find((st) => st.steps.some((x) => x.id === id))?.place;
+  return (p) => B.filter((b) => placeOfStep(b.step) === p.id);
+}
 function updatePlayers() {
   setCount($("#playersN"), live.riders);
 }
@@ -443,13 +440,13 @@ function setCount(el, n, instant) {
 }
 
 // ------------------------------------------------------------------ the stage card
-/** The question a stop screen is about: the one being asked, or the last one answered (takeaway, handover). */
+/** The question a stop screen is about: the one being asked, or the last one answered (its Takeaway + Lead card). */
 function ctxOf(s, stop) {
   if (!stop) return null;
   const votes = stop.steps.filter(isVoteStep);
   if (s.beat === "look" || (s.beat === "listen" && stop.steps.some((x) => x.sites))) return null;
   if (s.beat === "listen") return votes[0] || null;
-  if (s.beat === "handover") return votes[votes.length - 1] || null;
+  if (s.beat === "bridge") return votes[votes.length - 1] || null;
   const step = stepOf(C, s);
   if (!step) return null;
   if (isVoteStep(step)) return step;
@@ -459,12 +456,11 @@ function ctxOf(s, stop) {
 /** The beats of a question, all on one card (the persona's situation on the left, the question on the right). */
 const QBEATS = ["listen", "vote", "locked", "reveal"];
 /** Screens with a card of their own. */
-const OWN_CARD = ["arrive", "ride", "detour", "lead", "dash", "night", "gather", "ledger", "routes", "closing", "signoff", "rules", "takeaway", "handover", "card"];
+const OWN_CARD = ["arrive", "ride", "detour", "intro", "dash", "night", "design", "routes", "closing", "signoff", "rules", "bridge"];
 function cardKeyOf(s, stop) {
   if (s.beat === "lobby") return `lobby|${live.on}|${voteUrl()}`;
-  if (s.beat === "card") return `card|${s.step}`; // the card and its last line (Insight Out) share one card
-  if (s.beat === "closing") return "closing"; // so does the closing and "Want to go further?"
-  if (s.beat === "handover") return `${s.key}|${roomChoice(ctxOf(s, stop))}`;
+  if (s.beat === "closing") return "closing"; // the closing and "Want to go further?" share one card
+  if (s.beat === "bridge") return `${s.key}|${roomChoice(ctxOf(s, stop))}`;
   if (OWN_CARD.includes(s.beat)) return s.key;
   if (s.beat === "cold") return "cold"; // one scene: the cards, then the line under them
   if (s.focus) return s.key;
@@ -488,7 +484,7 @@ function renderCard(s, stop, forward) {
   root.dataset.beat = s.beat;
   if (s.beat === "cold") patchCold(root, s, forward);
   else if (PROLOGUE.includes(s.beat) && s.beat !== "rules") patchPrologue(root, s);
-  else if (s.beat === "card" || s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
+  else if (s.beat === "closing") root.querySelector(".card")?.classList.toggle("more", !!s.more);
   else if (stop && !OWN_CARD.includes(s.beat) && !s.focus) patchStop(root, s, stop);
   if (s.beat === "ride" && forward) rideCounter(root, s);
   fitCard(root);
@@ -517,14 +513,11 @@ function cardHTML(s, stop) {
   if (s.beat === "detour") return detourHTML(s);
   if (s.beat === "dash") return dashHTML(s);
   if (s.beat === "night") return nightHTML(s);
-  if (s.beat === "gather") return gatherHTML(s);
-  if (s.beat === "ledger") return ledgerHTML(s);
-  if (s.beat === "routes") return routesHTML(s);
+  if (s.beat === "design") return designHTML(s);
+  if (s.beat === "routes") return routesHTML();
   if (s.beat === "closing" || s.beat === "signoff") return closingHTML(s);
-  if (s.beat === "card") return cardStepHTML(s, stop);
-  if (s.beat === "takeaway") return takeawayHTML(s, stop);
-  if (s.beat === "handover") return handoverHTML(s, stop);
-  if (s.beat === "lead") return leadHTML(stop);
+  if (s.beat === "bridge") return bridgeHTML(s, stop);
+  if (s.beat === "intro") return introHTML(stop);
   if (stop.steps.some((x) => x.sites)) return sitesCardHTML(s, stop);
   return stopCardHTML(s, stop);
 }
@@ -580,7 +573,7 @@ function scrollSite(dy) {
 }
 function rulesHTML() {
   const R = C.rules;
-  const ics = [clockFace(idealMinutes(C), "rule-ic"), icon("hourglass_top", "rule-ic"), warn("rule-ic")];
+  const ics = [icon("route", "rule-ic"), clockFace(idealMinutes(C), "rule-ic"), icon("hourglass_top", "rule-ic"), warn("rule-ic")];
   return `<div class="card rules" data-p="crew">
     <h1 class="display-md balance">${esc(R.title)}</h1>
     <ul class="rule-lines">${R.lines.map((l, k) => `<li style="--k:${k}">${ics[k] || ""}<span class="pretty">${esc(l)}</span></li>`).join("")}</ul>
@@ -594,12 +587,27 @@ function lobbyHTML() {
     : `<article class="qr-card hands">${icon("front_hand")}</article>`;
   return `<div class="lobby">${left}${right}</div>`;
 }
+/** Today's ride, one composed card: the label and headline; the problem and the idea side by side; the mission strip
+ *  with the four build steps. Every part keeps its room from the start (revealed one per click, nothing dims). */
+function storyHTML() {
+  const P = C.prologue;
+  if (!P) return "";
+  return `<div class="pro-story hidden">
+    <div class="ps-part" data-k="0"><span class="ps-label">${esc(P.label)}</span><h1 class="ps-head balance">${esc(P.headline)}</h1></div>
+    <div class="ps-panels">
+      <section class="ps-part" data-k="1"><span class="ps-label">${warn("ps-ic")}${esc(P.problem.label)}</span><p class="ps-text pretty">${esc(P.problem.text)}</p></section>
+      <i class="ps-div ps-part" data-k="2" aria-hidden="true"></i>
+      <section class="ps-part" data-k="2"><span class="ps-label">${icon("record_voice_over", "ps-ic")}${esc(P.idea.label)}</span><p class="ps-text pretty">${esc(P.idea.text)}</p></section>
+    </div>
+    <div class="ps-part ps-mission" data-k="3"><p class="ps-text">${esc(P.mission)}</p><span class="ps-chips">${P.steps.map((t) => `<span class="ps-chip">${esc(t)}</span>`).join("")}</span></div>
+  </div>`;
+}
 // The prologue: one quiet card for the title, who's riding and the ignition (patched per beat)
 function prologueHTML() {
   return `<div class="card prologue">
     <h1 class="display-lg balance" data-title></h1>
     <p class="headline-md pretty" data-line></p>
-    <ul class="story-lines hidden">${(C.prologue?.lines || []).map((l, k) => `<li data-k="${k}" class="${k > 1 ? "long" : ""}">${esc(l)}</li>`).join("")}</ul>
+    ${storyHTML()}
     <span class="meter rev"><i data-rev></i></span>
   </div>`;
 }
@@ -611,12 +619,17 @@ function patchPrologue(root, s) {
   // Today's ride: the story, one line per click; earlier lines stay, dimmed, the newest at full brightness
   const story = s.beat === "crewClose";
   root.querySelector(".card")?.classList.toggle("story", story);
-  root.querySelector(".story-lines")?.classList.toggle("hidden", !story);
-  root.querySelectorAll(".story-lines li").forEach((li) => {
-    const k = Number(li.dataset.k);
-    li.classList.toggle("on", story && k <= s.line);
-    li.classList.toggle("now", story && k === s.line);
-  });
+  root.querySelector(".pro-story")?.classList.toggle("hidden", !story);
+  root.querySelectorAll(".ps-part").forEach((el) => el.classList.toggle("on", story && Number(el.dataset.k) <= s.line));
+  // The mission: the four build steps on the route bar glow for a moment, linking the card to the bar
+  if (story && s.line === 3 && prevI === S.i - 1 && !reduceMotion()) {
+    const f = $("#foot");
+    f.classList.remove("glow");
+    void f.offsetWidth;
+    f.classList.add("glow");
+    clearTimeout(f._g);
+    f._g = setTimeout(() => f.classList.remove("glow"), 1600);
+  }
   if (s.beat === "ignite" || s.beat === "fired") line = C.ignition.prompt;
   root.querySelector("[data-title]").textContent = title;
   const l = root.querySelector("[data-line]");
@@ -669,7 +682,8 @@ function detourHTML(s) {
   // The leaked spreadsheet comes back with the hidden cost it caused (Location pulsing, "Still identifiable", "Shared")
   const sh = b.sheet ? boltHome(s.bolt)?.sheet : null;
   return `<div class="card detour${sh ? " with-sheet" : ""}" data-p="${esc(b.persona)}">
-    <div class="detour-top"><h1 class="display-md">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</h1>${detourWho(s.bolt)}${chipsHTML(boltChips(s.bolt), "big")}</div>
+    <div class="detour-top"><span class="dt-label">${warn("dt-warn")}${esc(C.ui.hiddenCostTitle)}</span>${chipsHTML(boltChips(s.bolt), "big")}</div>
+    <h1 class="dt-title balance"><span class="dt-who" data-p="${esc(boltRiders(s.bolt).length > 1 ? "crew" : boltRiders(s.bolt)[0])}">${esc(boltWho(s.bolt))}</span> · ${esc(b.label)}</h1>
     <p class="msg balance">${esc(b.message)}</p>
     ${sh ? `<div class="detour-sheet">${sheetHTML(C, sh, { mode: b.sheet })}</div>` : ""}
   </div>`;
@@ -691,35 +705,46 @@ function dashHTML(s) {
   </div>`;
 }
 
-// ------------------------------------------------------------------ after a question: takeaway, handover, the stop's own cards
-function stopPill(stop) {
-  if (stop.team) return teamPill(C, stop.team, "label-lg", stop.teamName); // the three dots and "Conservation team"
-  return stop.persona ? pill(C, stopPersona(stop)) : `<span class="pill persona" data-p="crew">${icon("explore")}<span class="label-lg">${esc(stopLabel(stop))} · ${esc(stop.spot)}</span></span>`;
+// ------------------------------------------------------------------ after a question: Takeaway + Lead, one card
+/** The pill of the people we meet next (a persona, or the team's three dots); none after the last stop. */
+function nextPill(si) {
+  const nx = nextPeople(C, si);
+  if (!nx) return "";
+  return nx.team ? teamPill(C, nx.team, "label-lg", nx.name) : pill(C, nx.persona);
 }
-function takeawayHTML(s, stop) {
-  const step = stepOf(C, s);
-  return `<div class="card solo takeaway" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <span class="kicker mono-md caps pcb">${esc(C.ui.takeaway)}</span>
-    <h1 class="solo-text balance">${esc(step.text)}</h1>
+/** Takeaway + Lead: the takeaway on the left (Q3: the Insight Out line and its optional QR under it); on the right
+ *  what the room's choice set going (from the stored decision), with a bar in the stop's rider's colour, then
+ *  "Next:" with the next persona's pill. The left column fades in, then the right. */
+function bridgeHTML(s, stop) {
+  const B = stop.bridge;
+  const q = ctxOf(s, stop);
+  const choice = (q && movesClock(q) ? B.byChoice?.[roomChoice(q)] : "") || B.lead || "";
+  const hl = B.highlight ? esc(B.highlight) : "";
+  const insight = B.insight ? esc(B.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
+  const np = nextPill(s.stop);
+  return `<div class="card bridge" data-p="${stopPersona(stop)}">
+    <section class="br-col br-take">
+      <span class="br-label">${esc(C.ui.takeaway)}</span>
+      <h1 class="br-text balance">${esc(B.takeaway)}</h1>
+      ${insight ? `<div class="br-io"><p class="br-ins pretty">${insight}</p>${insightQR()}</div>` : ""}
+    </section>
+    <i class="br-div" aria-hidden="true"></i>
+    <section class="br-col br-lead">
+      <span class="br-label">${esc(C.ui.whatsNext)}</span>
+      ${choice ? `<p class="br-choice pretty" data-p="${stopPersona(stop)}">${esc(choice)}</p>` : ""}
+      <div class="br-next">${np ? `<div class="row">${np}</div>` : ""}<p class="pretty"><b>${esc(C.ui.next)}</b> ${esc(B.next)}</p></div>
+    </section>
   </div>`;
 }
-/** The handover: what the room's choice set going (the lead-in), and the persona joining the convoy. */
-function handoverHTML(s, stop) {
-  const lead = stop.leadIn || "";
-  const line = stop.handover || (lead || !C.personas[stop.persona] || stop.persona === "crew" ? "" : fmt(C.ui.phone.joins, { name: C.personas[stop.persona].name }));
-  return `<div class="card solo handover" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    ${lead ? `<p class="lead-in pcb balance">${esc(lead)}</p>` : ""}
-    ${line ? `<h1 class="solo-text balance">${esc(line)}</h1>` : ""}
-  </div>`;
-}
-/** The lead-in to the people we ride with next: the handover card, its pill in their colour (the team: the three
- *  dots, in teal), the line in the lead-in style. */
-function leadHTML(stop) {
-  return `<div class="card solo handover lead" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <p class="lead-in pcb balance">${esc(stop.leadInBefore)}</p>
+/** The character intro: one centred card in the lead-in style, the persona's avatar (the team: its three dots), the
+ *  name in their colour with the role under it, and one or two short lines. The rider waits by the road. */
+function introHTML(stop) {
+  const p = stop.team ? null : C.personas[stop.persona];
+  const mark = stop.team ? `<span class="in-dots">${teamDots(stop.team)}</span>` : avatar(C, stop.persona, "in-av");
+  return `<div class="card solo intro" data-p="${stop.team ? "crew" : esc(stop.persona)}">
+    ${mark}
+    <div class="in-who"><b>${esc(p ? p.name : stop.teamName)}</b>${p ? `<span>${esc(p.role)}</span>` : ""}</div>
+    <div class="in-lines">${stop.intro.lines.map((l, k) => `<p class="lead-in balance" style="--k:${k}">${esc(l)}</p>`).join("")}</div>
   </div>`;
 }
 /** The optional Insight Out QR (config.insightOut.qrUrl; nothing at all when it's empty), drawn like the
@@ -731,26 +756,7 @@ function insightQR() {
   const [name, action] = String(cfg("insightOut", {}).label || "Insight Out").split(" · ");
   return `<div class="io-qr"><div class="io-code" data-qr="${esc(url)}"></div><span class="jb-t"><b>${esc(name)}</b>${action ? `<span>${esc(action)}</span>` : ""}</span></div>`;
 }
-/** "Lakshmi → Family 1": the swap drawn as two tokens. */
-function bulletHTML(text) {
-  return esc(text).replace(/([A-Z][\w]*) → ([A-Z][\w]*(?: \d+)?)/g, `<span class="tok from">$1</span><span class="tok-arrow">→</span><span class="tok to">$2</span>`);
-}
-/** A stop's card: a title and short bullets (the checkpost's takeaway, the broken bridge), and an optional last
- *  line on the next click (Insight Out). */
-function cardStepHTML(s, stop) {
-  const step = stepOf(C, s);
-  const hl = step.highlight ? esc(step.highlight) : "";
-  const insight = step.insight ? esc(step.insight).replace(hl || "\u0000", `<mark class="ins-mark">${hl}</mark>`) : "";
-  return `<div class="card info" data-p="${stopPersona(stop)}">
-    <div class="row">${stopPill(stop)}</div>
-    <h1 class="info-title balance">${esc(step.title)}</h1>
-    ${step.bullets?.length ? `<ul class="info-bullets">${step.bullets.map((b, k) => `<li style="--k:${k}">${bulletHTML(b)}</li>`).join("")}</ul>` : ""}
-    ${step.foot ? `<p class="info-foot pretty">${esc(step.foot)}</p>` : ""}
-    ${insight ? `<div class="info-more"><p class="ins-line balance">${insight}</p>${insightQR()}</div>` : ""}
-  </div>`;
-}
-
-// ------------------------------------------------------------------ the palace: that night, the gathering, the ledger, the routes, the close
+// ------------------------------------------------------------------ the palace: that night, the routes, the close
 function nightHTML(s) {
   const step = stepOf(C, s);
   const rows = nightLines(step, choiceOf);
@@ -760,52 +766,50 @@ function nightHTML(s) {
     ${step.line ? `<p class="night-line balance">${esc(step.line)}</p>` : ""}
   </div>`;
 }
-function gatherHTML(s) {
+/** The early-warning system you designed: one row per build step, the room's choice as a plain meaning
+ *  (option.principle, from the stored decision). The rows fade in one by one. */
+function designHTML(s) {
   const step = stepOf(C, s);
-  return `<div class="card gather" data-p="crew">
-    <div class="travellers">${step.cards.map((g, k) => `<div class="trav" data-p="${esc(g.persona)}" style="--k:${k}"><span class="who">${avatar(C, g.persona, "t-av")}<span><b>${esc(C.personas[g.persona].name)}</b><span class="t-role">${esc(C.personas[g.persona].role)}</span></span></span><p class="t-line">“${esc(g.line)}”</p></div>`).join("")}</div>
-    ${step.line ? `<p class="gather-line balance">${esc(step.line)}</p>` : ""}
+  const rows = (C.build?.steps || []).map((b, k) => {
+    const o = optionOf(STEP[b.step], choiceOf(b.step));
+    return o ? `<li style="--k:${k}"><span class="ds-l">${esc(b.label)}</span><span class="ds-m">${esc(o.principle || "")}</span></li>` : "";
+  }).join("");
+  return `<div class="card design" data-p="crew"><h1 class="ds-title balance">${esc(step.title)}</h1><ul class="ds-rows">${rows}</ul></div>`;
+}
+/** The four routes, worked out from the content, with the room's own line; one line under them. */
+function routesHTML() {
+  const T = trip();
+  return `<div class="card routes-only" data-p="crew">
+    <div class="row between"><span class="sy-l sy-kicker">${esc(C.routes.title)}</span><span class="room-key label-lg"><i></i>${esc(C.routes.room)}: ${esc(clockText(C, T.minutes))} · ${esc(rupeeText(T.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: T.planted.length }))}</span></div>
+    ${routesChart(T)}
+    ${C.routes.foot ? `<p class="sy-foot balance">${esc(C.routes.foot)}</p>` : ""}
   </div>`;
 }
-/** This room's run: arrival, fuel bill, hidden costs paid, then each choice and each hidden cost with its effect. */
-function ledgerHTML(s) {
-  const step = stepOf(C, s);
-  const T = trip();
-  const rows = [];
-  for (const sc of SCREENS) {
-    if (sc.i > S.i) break;
-    const ch = T.choices.find((c) => c.screen === sc.i);
-    if (ch) {
-      const st = C.stops[ch.stop];
-      const o = optionOf(st.steps.find((x) => x.id === ch.step), ch.option);
-      rows.push(`<li data-p="${esc(stopPersona(st))}"><span class="where pcb">${esc(st.short || st.spot)}</span><span class="what"><b>${esc(o.id)}</b> ${esc(o.text)}</span>${chipsHTML(effectChips(C, o))}</li>`);
-    }
-    const br = T.broken.find((b) => b.screen === sc.i);
-    if (br) rows.push(`<li class="broke" data-p="${esc(C.bolts[br.id].persona)}"><span class="where">${warn()} ${esc(C.ui.hiddenCost)}</span><span class="what muted">${esc(C.bolts[br.id].label)}</span>${chipsHTML(boltChips(br.id))}</li>`);
-  }
-  return `<div class="card ledger" data-p="crew">
-    <div class="ledger-head">
-      <div><span class="mono-md caps pcb">${esc(step.title)} · ${esc(step.subtitle || "")}</span><h1 class="display-md">${esc(clockText(C, T.minutes))}</h1><span class="mono-md ${T.minutes > 0 ? "warn" : "ok"}">${esc(vsIdeal(C, T.minutes))} · ${esc(fmt(C.ui.vsIdeal, { time: clockText(C, 0) }))}</span></div>
-      <div class="stat"><span class="r-label">${esc(C.dashboard.fuel)}</span><b class="headline-lg">${esc(rupeeText(T.rupees))}</b></div>
-      <div class="stat"><span class="r-label">${esc(C.dashboard.hiddenCosts)}</span><b class="headline-lg">${esc(fmt(C.ui.paidN, { n: T.broken.length }))}</b></div>
-    </div>
-    <ul class="ledger-rows">${rows.join("")}</ul>
-  </div>`;
-}
-/** The four routes (worked out from the content) and the room's own, as lines along the route. A route that
- *  ends the same way as the room (same arrival time, same fuel bill) is marked "This room". */
-function routesHTML(s) {
-  const T = trip();
+/** The four routes (worked out from the content) and the room's own, as lines from Bengaluru to the palace, and a
+ *  key under them. A route that ends the same way as the room (same arrival time, same fuel bill) is marked in the
+ *  key as "This room". */
+function routesChart(T) {
   const R = routes(C, SCREENS);
   const room = { id: "room", name: C.routes.room, trip: T };
-  const pts = (trip) => [0, ...C.stops.map((_, si) => trip.atStop[si] ?? 0)];
+  const pts = (trip) => C.stops.map((_, si) => trip.atStop[si] ?? 0);
   const all = [...R, room].map((r) => pts(r.trip));
   const lo = Math.min(-60, ...all.flat()), hi = Math.max(120, ...all.flat());
-  const W = 1240, H = 160, L = 90, Rr = 200, Tp = 10, B = 26; // wide and flat: the card must fit at full size
-  const x = (k) => L + (k * (W - L - Rr)) / C.stops.length;
+  const W = 1200, H = 250, L = 80, Rr = 96, Tp = 12, B = 30;
+  const n = C.stops.length;
+  const x = (k) => L + (k * (W - L - Rr)) / (n - 1);
   const y = (m) => Tp + ((hi - m) * (H - Tp - B)) / (hi - lo);
   const line = (r, cls) => `<polyline class="rt ${cls}" points="${pts(r.trip).map((m, k) => `${x(k).toFixed(1)},${y(m).toFixed(1)}`).join(" ")}"/>`;
   const same = new Set(R.filter((r) => sameEnd(r.trip, T)).map((r) => r.id));
+  // The places along the bottom, each under its first stop (the start is the 6:00 PM line itself; a place with two
+  // stops sits between them)
+  const marks = [];
+  C.stops.forEach((st, k) => {
+    const p = placeOf(C, st);
+    if (!p || k === 0) return;
+    const ks = C.stops.map((x2, j) => (x2.place === st.place ? j : -1)).filter((j) => j >= 0);
+    if (ks[0] !== k) return;
+    marks.push(`<text class="axis" x="${((x(ks[0]) + x(ks[ks.length - 1])) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(st.arrival ? st.short : p.name)}</text>`);
+  });
   // End labels can collide: one label per end time, nudged apart
   const byEnd = new Map();
   for (const r of [...R, room]) {
@@ -816,25 +820,19 @@ function routesHTML(s) {
   const ends = [...byEnd].map(([m, rs]) => ({ rs, yy: y(m), m })).sort((a, b) => a.yy - b.yy);
   for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 18) ends[k].yy = ends[k - 1].yy + 18;
   const endText = (e) => {
-    const r = e.rs.find((x) => x.id === "room") || e.rs[0];
-    return `<text class="rt-end ${r.id}" x="${x(C.stops.length) + 10}" y="${(e.yy + 5).toFixed(1)}">${esc(e.rs.some((x) => x.id === "room") ? `${C.routes.room} ${clockText(C, e.m)}` : clockText(C, e.m))}</text>`;
+    const r = e.rs.find((x2) => x2.id === "room") || e.rs[0];
+    return `<text class="rt-end ${r.id}" x="${x(n - 1) + 10}" y="${(e.yy + 5).toFixed(1)}">${esc(clockText(C, e.m))}</text>`;
   };
-  const svg = `<svg class="route-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <line class="ideal" x1="${L}" x2="${x(C.stops.length)}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" x="${L - 10}" y="${y(0) + 4}" text-anchor="end">${esc(clockText(C, 0))}</text>
-    ${C.stops.map((st, k) => `<line class="tick" x1="${x(k + 1)}" x2="${x(k + 1)}" y1="${Tp}" y2="${H - B}"/><text class="axis" x="${x(k + 1)}" y="${H - 12}" text-anchor="middle">${esc(st.short || st.spot)}</text>`).join("")}
+  const svg = `<svg class="route-chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+    <line class="ideal" x1="${L}" x2="${x(n - 1)}" y1="${y(0)}" y2="${y(0)}"/><text class="axis" x="${L - 10}" y="${y(0) + 5}" text-anchor="end">${esc(clockText(C, 0))}</text>
+    ${C.stops.map((_, k) => (k ? `<line class="tick" x1="${x(k)}" x2="${x(k)}" y1="${Tp}" y2="${H - B}"/>` : "")).join("")}
+    ${marks.join("")}
     ${R.map((r) => line(r, r.id)).join("")}${line(room, "room")}
+    <circle class="rt-dot" cx="${x(n - 1)}" cy="${y(T.minutes)}" r="6"/>
     ${ends.map(endText).join("")}
   </svg>`;
-  const cards = R.map((r) => {
-    const txt = filled(r.line) ? fmt(r.line, { saved: longText(C, r.saved), cost: longText(C, r.cost), rupees: rupeeText(r.costRupees) }) : "";
-    return `<article class="route-card ${r.id} ${same.has(r.id) ? "is-room" : ""}"><span class="nm">${esc(r.name)}</span>${same.has(r.id) ? `<span class="room-tag">${esc(C.routes.room)}</span>` : ""}<b class="rc-time">${esc(clockText(C, r.trip.minutes))}</b><span class="rc-meta mono-md">${esc(rupeeText(r.trip.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: r.trip.planted.length }))}</span>${txt ? `<p class="pretty">${esc(txt)}</p>` : ""}</article>`;
-  }).join("");
-  return `<div class="card routes" data-p="crew">
-    <div class="row between"><h1 class="headline-lg">${esc(C.routes.title)}</h1><span class="room-key label-lg"><i></i>${esc(C.routes.room)}: ${esc(clockText(C, T.minutes))} · ${esc(rupeeText(T.rupees))} · ${esc(fmt(C.dashboard.hiddenCostsN, { n: T.planted.length }))}</span></div>
-    ${svg}
-    <div class="route-cards">${cards}</div>
-    ${C.routes.foot ? `<p class="routes-foot balance">${esc(C.routes.foot)}</p>` : ""}
-  </div>`;
+  const key = [...R.map((r) => `<li class="${r.id}${same.has(r.id) ? " is-room" : ""}"><i></i>${esc(r.name)}${same.has(r.id) ? ` = ${esc(C.routes.room)}` : ""}</li>`), `<li class="room"><i></i>${esc(C.routes.room)}</li>`].join("");
+  return `${svg}<ul class="sy-key">${key}</ul>`;
 }
 function closingHTML(s) {
   const step = stepOf(C, s);
@@ -859,9 +857,9 @@ function situationHTML(stop) {
 function cardHead(stop) {
   const place = placeOf(C, stop);
   if (stop.team)
-    return `<div class="situ-head"><div class="situ-who"><b>${esc(stop.teamName)}</b><span>${esc(place?.name || stop.spot)}</span></div></div>`;
+    return `<div class="situ-head"><div class="situ-who"><b>${esc(stop.teamName)}</b><span>${esc(place?.name || stop.spot)}</span>${stop.teamLine ? `<span class="situ-line">${esc(stop.teamLine)}</span>` : ""}</div></div>`;
   const p = C.personas[stop.persona];
-  return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(stop.spot)}</span></div></div>`;
+  return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(stop.tag || stop.spot)}</span></div></div>`;
 }
 /** A three-voice stop: the header, then one row per persona (avatar, name, their line). */
 function teamHTML(stop) {
@@ -945,15 +943,19 @@ function statusHTML(s, ctx) {
       : `<span class="st-label pcb st-open">${icon("front_hand")}${esc(U("showOfHands"))}</span><span class="st-label st-up">${esc(U("timesUp"))}</span><span class="st-clock pcb" data-clock></span>`;
   if (s.beat === "vote" || s.beat === "locked") {
     // The leading answer is named here (the answers themselves never change width)
-    const lead = s.beat === "locked" ? (movesClock(ctx) ? roomChoice(ctx) : roomTop(ctx)[0]) : null;
-    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(C.ui.leading)}: ${esc(lead)}</span>` : ""}${voted}`;
+    const lead = s.beat === "locked" ? roomChoice(ctx) : null;
+    const who = byPresenter(ctx) ? C.ui.presenterPick : C.ui.leading;
+    // No choice at the lock: a tie or no votes, the presenter picks (in Live mode, once the server has decided)
+    const d = decisionOf(ctx);
+    const wait = s.beat === "locked" && !lead && (d || !live.on) ? `<span class="st-lead tie-note">${esc(d?.source === "tie-presenter" ? C.ui.tie : C.ui.noVotes)}</span>` : "";
+    return `<span class="st-label muted">${icon("lock")}${esc(U("votesLocked"))}</span>${lead ? `<span class="st-lead">${esc(who)}: ${esc(lead)}</span>` : wait}${voted}`;
   }
   return ""; // the reveal: the chosen answer, its outcome and its chips say it all
 }
-/** Under the answers: the tie note (LOCKED, no choice), the outcome (REVEAL), or who built the website (the guess). */
+/** Under the answers: the outcome (REVEAL: its type, effect chips, one line), or who built the website (the guess).
+ *  A tie note goes in the status row. */
 function afterHTML(s, ctx) {
   if (!ctx) return "";
-  if (s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx)) return `<p class="tie-note">${esc(tiedIds(ctx).length > 1 ? C.ui.tie : C.ui.noVotes)}</p>`;
   if (s.beat === "reveal" && movesClock(ctx)) {
     const o = optionOf(ctx, roomChoice(ctx));
     return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
@@ -989,7 +991,7 @@ function guessHTML(stop) {
   const guess = stop.steps.find((x) => x.type === "guess");
   const top = guess && roomTop(guess)[0];
   if (!top) return "";
-  const t = tallyOf(guess.id);
+  const t = barsTally(guess);
   return `<span class="muted">${esc(U("roomGuessed"))}</span> <b>${esc(top)}. ${esc(guess.options.find((x) => x.id === top).text)}</b>${t.n ? ` <span class="mono-md pcb">${pct(t.counts[top] || 0, t.n)}%</span>` : ""}`;
 }
 
@@ -1002,21 +1004,23 @@ function updateResults() {
   const step = ctxOf(s, stop);
   if (!step || !isVoteStep(step)) return;
   if (s.beat === "locked" || s.beat === "vote") refreshStatus(root, s, step);
-  const t = tallyOf(step.id);
-  const m = S.manual[step.id] || {};
+  // Open voting: the live tally. Locked and after: the decision's frozen tally, the same one the winner came from.
+  const t = s.beat === "vote" && !S.closed[s.slot] ? tallyOf(step.id) : barsTally(step);
+  const d = decisionOf(step);
   const q = movesClock(step);
   const pre = s.beat === "listen";
-  const choice = q ? roomChoice(step) : null;
-  // LOCKED: the leading answer is marked (or, on a tie, the tied ones); REVEAL: the room's choice (or the guess's answer)
-  const lead = s.beat === "locked" ? (q ? choice : roomTop(step)[0]) : null;
+  const choice = roomChoice(step);
+  // LOCKED: the room's choice is marked (or, on a tie, the tied ones); REVEAL: the room's choice (or the guess's answer)
+  const lead = s.beat === "locked" ? choice : null;
   const chosen = s.beat === "reveal" ? (q ? choice : step.answer) : null;
-  const tie = s.beat === "locked" && q && !choice ? tiedIds(step) : [];
+  const tie = s.beat === "locked" && !choice ? tiedIds(step) : [];
+  const tagPick = byPresenter(step);
   root.querySelectorAll(".opt[data-o]").forEach((el) => {
     const id = el.dataset.o;
     let p = pct(t.counts[id] || 0, t.n);
     let txt = t.n ? `${p}%` : "";
-    if (!t.n && m.choice) {
-      p = m.choice === id ? 100 : 0; // Host mode: the room's pick, entered by hand
+    if (!t.n && d?.winner && !pre) {
+      p = d.winner === id ? 100 : 0; // Host mode: the room's pick, entered by hand
       txt = "";
     }
     el.style.setProperty("--p", `${pre ? 0 : p}%`);
@@ -1024,14 +1028,18 @@ function updateResults() {
     el.classList.toggle("lead", lead === id);
     el.classList.toggle("chosen", chosen === id);
     el.classList.toggle("tie", tie.length > 1 && tie.includes(id));
-    el.classList.toggle("picked", s.beat === "vote" && m.choice === id);
+    el.classList.toggle("picked", s.beat === "vote" && d?.winner === id);
     const o = chosen === id && q ? optionOf(step, id) : null;
     el.dataset.t = o?.type || (chosen === id ? "answer" : "");
-    const tags = lead === id ? `<span class="tag lead">${esc(C.ui.leading)}</span>` : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
+    // "Presenter's pick" on the room's choice whenever the presenter's pick decided it (locked and reveal)
+    const pickTag = tagPick && choice === id && s.beat !== "listen" ? `<span class="tag pick">${esc(C.ui.presenterPick)}</span>` : "";
+    const tags = lead === id ? (tagPick ? pickTag : `<span class="tag lead">${esc(C.ui.leading)}</span>`) : o ? `<span class="tag" data-t="${esc(o.type)}">${esc(typeLabel(C, o.type))}</span>${pickTag}` : chosen === id ? `<span class="tag" data-t="answer">${esc(C.ui.answer)}</span>` : "";
     const box = el.querySelector(".tags");
     if (box.dataset.html !== tags) box.innerHTML = box.dataset.html = tags;
   });
-  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total: Math.max(live.riders, t.n) })));
+  // "X / Y voted": X from the same tally as the bars; Y never fewer than X (at the lock, the riders then)
+  const total = s.beat !== "vote" || S.closed[s.slot] ? Math.max(d?.total || 0, t.n) : Math.max(live.riders, t.n);
+  root.querySelectorAll("[data-voted]").forEach((v) => (v.textContent = U("voted", { n: t.n, total })));
   const g = root.querySelector("[data-guessed]");
   if (g && s.beat === "reveal") g.innerHTML = guessHTML(stop);
 }
@@ -1042,11 +1050,11 @@ const JOIN_BIG = ["guess", "q1"]; // the steps whose vote screen shows the mediu
 const LEFT = 48;
 let roadKey = "";
 
-/** The stop's persona waits by the road from their arrival until they join at the handover. */
+/** The stop's persona waits by the road from their arrival until they join on the Takeaway + Lead card. */
 function waitingAt(s, stop, joined) {
   const pid = stop?.persona;
   if (!pid || pid === "crew" || joined.includes(pid)) return null;
-  return ["arrive", "detour", "lead", "listen", "vote", "locked", "reveal", "takeaway", "card"].includes(s.beat) ? pid : null;
+  return ["arrive", "detour", "intro", "listen", "vote", "locked", "reveal"].includes(s.beat) ? pid : null;
 }
 const D = () => C.dashboard;
 function rider(pid) {
@@ -1251,11 +1259,11 @@ function renderRoad(s, stop, forward, T) {
     if (stop && stop.place === p.id) return stopPersona(stop);
     return stopPersona(C.stops.find((x) => x.place === p.id && x.persona)) || "crew";
   };
-  const rk = JSON.stringify([s.beat === "lobby", cur, s.beat === "ride", stop?.id]);
+  const buildOf = buildByPlace();
+  const rk = JSON.stringify([s.beat === "lobby", cur, s.beat === "ride", stop?.id, C.places.map(buildOf)]);
   if (rk !== roadKey) {
     roadKey = rk;
-    const teamAt = (p) => C.stops.find((x) => x.place === p.id && x.team)?.team || null;
-    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, teamAt, riding: s.beat === "ride" })}</nav>`;
+    $("#route").innerHTML = `<nav class="stops">${route(C, cur, { lobby: s.beat === "lobby", personaAt, riding: s.beat === "ride", buildAt: buildOf })}</nav>`;
     $("#foot").classList.toggle("lobby", s.beat === "lobby");
   }
 }
@@ -1276,11 +1284,26 @@ function showClock(root, ms, frac, paused, up = false) {
   });
   root.querySelectorAll("[data-meter]").forEach((m) => (m.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`));
 }
+/** The voted step whose voting runs on this screen: the question screen, and the situation screen before it. */
+function voteStepAt(s) {
+  if (s?.beat === "vote") return stepOf(C, s);
+  if (s?.beat === "listen") return ctxOf(s, stopOf(C, s));
+  return null;
+}
 function updateTimers() {
   const s = scr();
   const root = current();
   if (!root) return;
-  // Voting stays open until the presenter locks it: the countdown is a guide, and at 0 it says so
+  // Voting locks when the countdown ends (or when the presenter locks or moves on to the reveal)
+  const vs = voteStepAt(s);
+  if (vs && !busy && !modalOpen) {
+    const v = voteView();
+    if (v.slot === vs.id && v.running && v.remainingMs <= 0 && !S.closed[vs.id]) {
+      if (s.beat === "vote") return next();
+      lockVotes(vs.id);
+      return commit();
+    }
+  }
   if (s.beat === "vote") {
     const v = voteView();
     const on = v.slot === s.slot && !v.locked && !S.closed[s.slot];
@@ -1296,21 +1319,21 @@ function updateTimers() {
   }
 }
 
+const newId = () => Math.random().toString(36).slice(2, 10);
+/** Open (or reopen) voting on a step: a new session, and the step's decision (with any presenter pick) comes off.
+ *  Votes already in stay (one per phone per step; the first vote counts). */
 function startVote(slot, seconds) {
   const d = seconds || cfg("voteSeconds", 60);
-  S.vote = { slot, duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
+  S.vote = { slot, id: newId(), duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
   delete S.closed[slot];
-  delete S.final[slot];
+  delete S.decisions[slot];
   lastTick = 0;
 }
+/** Lock: voting stops. In Live mode the server makes the decision from its frozen tally (the next sync brings it
+ *  back); in Host mode the decision is the presenter's pick (already made, or still to come). */
 function lockVotes(slot) {
-  const t = tallyOf(slot);
   S.vote = { ...S.vote, locked: true, endsAt: null, left: 0, paused: false };
   S.closed[slot] = true;
-  // Host mode can't count phones: the room answers by show of hands, so it counts as everyone on board.
-  const total = Math.max(live.riders, t.n); // phones can drop off after voting: never fewer phones than votes
-  const ratio = live.on ? (total ? t.n / total : 0) : 1;
-  S.final[slot] = { n: t.n, riders: live.on ? total : null, ratio };
   sound.lock();
 }
 
@@ -1321,18 +1344,20 @@ function go(t) {
   const from = S.i;
   const s = SCREENS[t];
   const fwd = t > from;
-  // The reveal needs the room's choice: a tie (or, in Host mode, no pick yet) waits for the presenter
-  if (fwd && s.beat === "reveal" && movesClock(stepOf(C, s)) && !roomChoice(stepOf(C, s))) {
+  // The reveal needs the room's decision: a tie or no votes (or, in Host mode, no pick yet) waits for the presenter
+  if (fwd && s.beat === "reveal" && isVoteStep(stepOf(C, s)) && !roomChoice(stepOf(C, s))) {
+    const d = decisionOf(stepOf(C, s));
+    if (live.on && !d) return toast("Counting the votes. Try again in a moment.");
     const tie = tiedIds(stepOf(C, s));
     toast(tie.length > 1 ? `Tie between ${tie.join(" and ")}. Pick the room's answer: click it or press its letter.` : "Pick the room's answer first: click it or press its letter.");
     return;
   }
   S.i = t;
-  if (s.beat === "vote") {
-    if (fwd && S.vote.slot !== s.slot && !S.closed[s.slot]) startVote(s.slot);
-    if (!fwd) delete S.final[s.slot]; // back from LOCK: the result comes off; votes stay closed until reopened
-  }
-  if (s.beat === "locked" && !S.final[s.slot]) lockVotes(s.slot);
+  // Voting opens with the question: on the situation screen or the question screen, whichever comes first (moving
+  // between them keeps the countdown and the votes)
+  const vs = voteStepAt(s);
+  if (vs && S.vote.slot !== vs.id && !S.closed[vs.id] && !S.decisions[vs.id]) startVote(vs.id);
+  if (s.beat === "locked" && !S.closed[s.slot]) lockVotes(s.slot);
   if (s.beat === "reveal") sound.reveal();
   if (s.beat === "fired") sound.roar();
   // The engine rev plays once: the kick-start ("Fire it up")
@@ -1393,20 +1418,44 @@ function extendTimer(sec = cfg("extendSeconds", 15)) {
   S.vote = { ...v, left, endsAt: v.paused ? null : Date.now() + left, duration: Math.max(v.duration, Math.ceil(left / 1000)) };
   commit();
 }
-/** Host mode (or overriding Live): the room's pick, by letter or number. index -1 clears. */
-function enterPick(index) {
+/** The presenter's pick for the step on screen, by letter, number or click; index -1 (key 0) takes it off.
+ *  Live: only once its votes are locked, and the server records it in the step's decision. Host mode: on the
+ *  question (show of hands) or once locked; it makes the decision here. Never before voting opens, never after the
+ *  reveal, never for another step. */
+// Clicker safety: plain B never picks (a clicker's blank-screen key); in Live mode a plain letter (or a click) picks
+// only on a tie or no votes, and Shift + letter overrides a clear vote winner.
+function enterPick(index, { force = false, key = false } = {}) {
   const s = scr();
   const step = stepOf(C, s);
   if (!step || !isVoteStep(step) || !["vote", "locked"].includes(s.beat)) return;
-  if (index === -1) {
-    delete S.manual[step.id];
-    return commit();
+  const o = index === -1 ? null : step.options[index];
+  if (index !== -1 && !o) return;
+  if (key && index === 1 && !force) return toast("B alone never picks. Shift + B picks B.");
+  if (live.on) {
+    if (!S.closed[s.slot]) return toast("Lock the votes first (→), then pick.");
+    const d = decisionOf(step);
+    if (o && !force && d && !["tie-presenter", "no-votes"].includes(d.source)) return toast("The votes have a clear winner. Shift + letter overrides it.");
+    return sendPick(step.id, o ? o.id : null);
   }
-  const o = step.options[index];
-  if (!o) return;
-  const m = (S.manual[step.id] = { ...(S.manual[step.id] || {}) });
-  m.choice = m.choice === o.id ? undefined : o.id;
+  if (!o) delete S.decisions[step.id];
+  else {
+    const t = tallyOf(step.id);
+    const opts = step.options.map((x) => x.id);
+    S.decisions[step.id] = { stepId: step.id, round: S.round, session: S.vote.slot === step.id && S.vote.id ? S.vote.id : "host", options: opts, tally: { n: t.n, counts: { ...t.counts } }, total: t.n, top: [], winner: o.id, source: "presenter", pick: o.id, lockedAt: Date.now(), offline: true };
+  }
   commit();
+}
+function sendPick(stepId, option) {
+  live.chain = live.chain.then(async () => {
+    if (!live.on) return;
+    try {
+      const r = await adminCall({ action: "pick", slot: stepId, option });
+      if (r.ok) applyServerState(r.data.state);
+      else toast("The server didn't take the pick. Lock the votes, then pick again.");
+    } catch {
+      toast("Couldn't reach the server. Pick again in a moment.");
+    }
+  });
 }
 
 function commit() {
@@ -1508,11 +1557,11 @@ function notesOf(s, stop, step) {
   if (s.beat === "ignite") add(C.ignition.note);
   if (s.beat === "rules") add(C.rules.note);
   if (s.beat === "detour") add(C.bolts[s.bolt]?.note);
-  if (stop && ["arrive", "listen"].includes(s.beat)) add(stop.note);
+  if (stop && ["arrive", "intro", "listen"].includes(s.beat)) add(stop.note);
   // The facts in full sentences, for the presenter to say aloud (the card shows labels and values)
   if (stop?.factsNote && ["listen", "vote", "locked"].includes(s.beat)) add(stop.factsNote.join(" "));
   add(step?.note);
-  if (s.beat === "handover" && stop) add(stop.leadIns?.[roomChoice(ctxOf(s, stop))]);
+  if (s.beat === "bridge" && stop) add(stop.bridge?.note);
   return out;
 }
 function renderDock(force) {
@@ -1532,8 +1581,9 @@ function renderDock(force) {
   if (lowTurnout()) flags.push("Low turnout. Ask the room to join.");
   if (live.on && isPrivateHost(new URL(voteUrl()).hostname) && ["lobby", "vote"].includes(s.beat)) flags.push("Phones can't reach localhost. Open the projector from this computer's Wi-Fi address instead.");
   if (!sound.muted && !(sound.ctx && sound.ctx.state === "running") && ["cold", "title", "ignite"].includes(s.beat)) flags.push("Sound is waiting: press any key once.");
-  if (voting && !live.on && movesClock(step)) flags.push("Click the room's answer on the screen (or A–D).");
-  if (s.beat === "locked" && movesClock(step) && !roomChoice(step) && live.on) flags.push(tiedIds(step).length > 1 ? `Tie: ${tiedIds(step).join(" · ")}. Click the room's answer (or press its letter).` : "No votes yet. Click the room's answer (or press its letter).");
+  if (voting && !live.on) flags.push("Click the room's answer on the screen (or A–D).");
+  if (s.beat === "locked" && live.on && decisionOf(step) && !roomChoice(step)) flags.push(tiedIds(step).length > 1 ? `Tie: ${tiedIds(step).join(" · ")}. Click the room's answer (or press its letter).` : "No votes. Click the room's answer (or press its letter).");
+  if (s.beat === "locked" && byPresenter(step) && decisionOf(step).source === "presenter") flags.push("Presenter's pick. Press 0 to go back to the votes.");
   if (s.beat === "reveal" && step?.type === "guess" && step.answer) flags.push(`The answer is ${step.answer}.`);
   const toastOn = lastToast.text && Date.now() - lastToast.at < TOAST_MS;
 
@@ -1603,7 +1653,7 @@ function runCommand(c) {
     case "closeVote": return toggleVote();
     case "pause": return pauseTimer();
     case "extend": return extendTimer(Number(c.arg) || cfg("extendSeconds", 15));
-    case "key": return typeof c.key === "string" && handleKey(c.key);
+    case "key": return typeof c.key === "string" && handleKey(c.key, !!c.shift);
     case "pick": return enterPick(Number(c.arg));
     case "mute": return toggleMute();
     case "joinQr": return toggleJoinQr();
@@ -1661,11 +1711,10 @@ async function enableLive(silent) {
     }
     if (!r.ok) return fallbackToHost("The live server isn't ready. Staying in Host mode.");
     try { localStorage.setItem(PIN_KEY, pin ?? ""); } catch {}
-    if (S.round && S.round !== r.data.state.round) {
-      S.tallies = {};
-      S.closed = {};
-    }
-    S.round = r.data.state.round;
+    // A different round (the server was reset, or this projector has never been live with it): nothing from before
+    // carries over (tallies, locks, decisions, picks, the countdown)
+    if (S.round !== r.data.state.round) wipeRound(r.data.state.round);
+    else adoptOffline();
     const wasLost = live.lost;
     Object.assign(live, { on: true, lost: false, canReturn: false, lastOk: Date.now() });
     cardKey = hudHTML = "";
@@ -1764,18 +1813,32 @@ function startPolling() {
     } catch {}
   }, 1000);
 }
+function wipeRound(round) {
+  Object.assign(S, { round, closed: {}, tallies: {}, decisions: {}, vote: { slot: null } });
+}
+/** Decisions made in Host mode while the server was away go to the server (same round only). */
+function adoptOffline() {
+  const off = Object.fromEntries(Object.entries(S.decisions).filter(([, d]) => d.offline && d.winner));
+  if (!Object.keys(off).length) return;
+  live.chain = live.chain.then(async () => {
+    try {
+      const r = await adminCall({ action: "adopt", round: S.round, decisions: off });
+      if (r.ok) applyServerState(r.data.state);
+    } catch {}
+  });
+}
 function applyServerState(st) {
   if (!st || !live.on) return;
-  if (st.round !== S.round) {
-    S.round = st.round;
-    S.closed = {};
-    S.final = {};
-    S.tallies = {};
-    S.manual = {};
-    S.vote = { slot: null };
+  if (st.round !== S.round) wipeRound(st.round);
+  // The live tally for the step on screen (the bars while voting is open)
+  const here = voteStepAt(scr())?.id || scr().slot;
+  if (st.tally && st.slot === here && !S.closed[st.slot]) S.tallies[st.slot] = st.tally;
+  // The decisions are the server's records: mirrored as they are (Host-mode ones not yet adopted stay until they are)
+  if (st.decisions) {
+    const keep = Object.fromEntries(Object.entries(S.decisions).filter(([k, d]) => d.offline && !st.decisions[k]));
+    S.decisions = { ...keep, ...st.decisions };
+    if (st.slot === here && S.decisions[st.slot]) S.tallies[st.slot] = S.decisions[st.slot].tally;
   }
-  // Tallies only for the step on screen, and only until its votes lock
-  if (st.tally && st.slot === scr().slot && !S.final[st.slot]) S.tallies[st.slot] = st.tally;
   if (typeof st.riders === "number") live.riders = st.riders;
   save();
   updateResults();
@@ -1784,23 +1847,32 @@ function applyServerState(st) {
 function desired() {
   const s = scr();
   const ctx = ctxOf(s, stopOf(C, s));
-  // Phones show the room's choice and its effect after the reveal; a tie while locked; and the trip so far (the
-  // room's choice at each question revealed up to here), from which they work out the dashboard themselves
-  const pick = ["reveal", "takeaway", "handover"].includes(s.beat) && movesClock(ctx) ? roomChoice(ctx) : null;
-  const tie = s.beat === "locked" && movesClock(ctx) && !roomChoice(ctx) && tiedIds(ctx).length > 1; // no votes is not a tie
+  // The server tells phones the room's choice and a tie from its own decision for ctx (the voted step this screen is
+  // about). choices: the room's choice at each question revealed up to here (the server's records), for the phones'
+  // dashboard. session: the voting session while it's open, with the step's option ids (no other answer counts).
   const choices = Object.fromEntries(trip().choices.map((c) => [c.step, c.option]));
-  return { slot: s.slot, phase: phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot)), pick, tie, choices };
+  const vs = voteStepAt(s);
+  // The situation screen with voting open: the server and phones are on the question (its slot, phase open)
+  if (s.beat === "listen" && vs && S.vote.slot === vs.id && !S.closed[vs.id]) {
+    if (!S.vote.id) S.vote.id = newId();
+    return { slot: vs.id, phase: "open", ctx: vs.id, session: { id: S.vote.id, options: vs.options.map((o) => o.id) }, choices };
+  }
+  const phase = phaseOf(s, !!S.closed[s.slot] || (s.beat === "vote" && S.vote.slot !== s.slot));
+  const step = stepOf(C, s);
+  if (phase === "open" && !S.vote.id) S.vote.id = newId(); // a countdown saved before sessions had ids
+  const session = phase === "open" && isVoteStep(step) ? { id: S.vote.id, options: step.options.map((o) => o.id) } : null;
+  return { slot: s.slot, phase, ctx: isVoteStep(ctx) ? ctx.id : null, session, choices };
 }
 let seqN = 0;
 function syncServer() {
   const want = { ...desired(), seq: Date.now() * 1000 + (seqN++ % 1000) };
   const s = scr();
   const v = voteView();
-  const vote = s.beat === "vote" && v.slot === s.slot ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, locked: v.locked || !!S.closed[s.slot] } : null;
+  const vote = v.slot === want.slot && (s.beat === "vote" || s.beat === "listen") ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, locked: v.locked || !!S.closed[s.slot] } : null;
   live.chain = live.chain.then(async () => {
     if (!live.on) return;
     try {
-      const r = await adminCall({ action: "set", slot: want.slot, phase: want.phase, seq: want.seq, vote, pick: want.pick, tie: want.tie, choices: want.choices });
+      const r = await adminCall({ action: "set", slot: want.slot, phase: want.phase, seq: want.seq, vote, ctx: want.ctx, session: want.session, choices: want.choices });
       if (r.status === 401 || r.status === 403) return fallbackToHost(r.status === 403 ? "The server didn't accept this projector's key. Staying in Host mode." : "The server didn't accept the PIN. Staying in Host mode.");
       if (!r.ok) throw new Error(r.status);
       live.lastOk = Date.now();
@@ -1851,7 +1923,7 @@ function toggleJoinQr(on = !joinQrOn) {
 }
 
 // ------------------------------------------------------------------ keyboard (and clickers)
-function handleKey(k) {
+function handleKey(k, shift = false) {
   if (scr().focus && (k === "ArrowDown" || k === "ArrowUp")) return scrollSite(k === "ArrowDown" ? 320 : -320), true;
   if (["ArrowRight", " ", "PageDown", "Enter"].includes(k)) return next(), true;
   if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) return back(), true;
@@ -1863,7 +1935,7 @@ function handleKey(k) {
   if (k === "l" || k === "L") return runCommand({ cmd: "mode" }), true;
   if (/^[1-9]$/.test(k)) return enterPick(Number(k) - 1), true;
   if (k === "0") return enterPick(-1), true;
-  if (/^[a-dA-D]$/.test(k)) return enterPick(k.toUpperCase().charCodeAt(0) - 65), true;
+  if (/^[a-dA-D]$/.test(k)) return enterPick(k.toUpperCase().charCodeAt(0) - 65, { force: shift, key: true }), true;
   return false;
 }
 addEventListener("keydown", (e) => {
@@ -1872,8 +1944,8 @@ addEventListener("keydown", (e) => {
   if (k === "q" || k === "Q") return e.preventDefault(), toggleJoinQr();
   if (k === "Escape" && joinQrOn) return e.preventDefault(), toggleJoinQr(false);
   if (k === "f" || k === "F") return e.preventDefault(), document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {});
-  if (handleKey(k)) e.preventDefault();
+  if (handleKey(k, e.shiftKey)) e.preventDefault();
 });
 
-window.__ride = { get state() { return S; }, get screens() { return SCREENS; }, nextLabel: () => nextLabel(SCREENS, S.i) };
+window.__ride = { get state() { return S; }, get screens() { return SCREENS; }, get live() { return live; }, nextLabel: () => nextLabel(SCREENS, S.i), trip: () => trip(), busy: () => busy };
 init();
