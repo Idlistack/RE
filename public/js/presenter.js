@@ -1744,11 +1744,14 @@ function fallbackToHost(msg) {
   if (msg) toast(msg);
 }
 let lastHealth = 0;
+let healthBusy = false;
 function watchdog() {
   const now = Date.now();
   if (live.on && document.visibilityState === "visible" && now - live.lastOk > LOST_AFTER_MS) return fallbackToHost("Lost the live server for 5 seconds. Switched to Host mode; answers so far are kept.");
-  if (!live.on && !live.hostOnly && S && wantLive() && now - lastHealth > 3000) {
+  // While the server is away, look for it every second (one check at a time), so Live comes back quickly
+  if (!live.on && !live.hostOnly && S && wantLive() && !healthBusy && now - lastHealth > (live.lost ? 1000 : 3000)) {
     lastHealth = now;
+    healthBusy = true;
     serverUp(2000)
       .then((ok) => {
         if (ok && live.lost && !live.manual) return enableLive(true); // it dropped by itself: go back to Live by itself
@@ -1763,7 +1766,8 @@ function watchdog() {
           live.canReturn = false;
           announce();
         }
-      });
+      })
+      .finally(() => (healthBusy = false));
   }
 }
 document.addEventListener("visibilitychange", () => {

@@ -3,7 +3,7 @@
 //   node tools/lan.mjs --server   (or: npm start)      a server behind a domain / reverse proxy: no lan.json
 // - Runs `wrangler dev` on every network interface (0.0.0.0), port 8787 by default (PORT to change it).
 // - Passes ADMIN_PIN and PRESENTER_KEY from the environment to the Worker when they are set (else .dev.vars applies).
-// - Restarts it if it exits, or if it stops answering /api/state for ~15 s (a stuck or crashed server).
+// - Restarts it as soon as it exits (once the port is free), or when it stops answering /api/state (3 checks, ~8–11 s).
 // - npm run lan only: every 10 s, finds this laptop's current Wi-Fi/Ethernet address and writes public/lan.json. The
 //   projector reads it and puts that address in the QR code, so the join link stays right when the Wi-Fi hands out
 //   a new address. Open the projector at http://localhost:8787/ on this laptop: that address never changes.
@@ -11,6 +11,7 @@
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { readFileSync, writeFileSync, rmSync, watch } from "node:fs";
+import { createConnection } from "node:net";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -65,14 +66,21 @@ function start() {
     setTimeout(() => killTree(me, "SIGKILL"), 2000);
     child = null;
     if (stopping) return;
-    log(`The server stopped (code ${code}). Restarting in 3 s.`);
-    setTimeout(start, 3000);
+    log(`The server stopped (code ${code}). Restarting as soon as the port is free.`);
+    whenPortFree(start);
   });
+}
+/** Start again as soon as the old server has let go of the port (checked every 150 ms, at most 4 s): every second
+ *  here is a second of phones waiting. */
+function whenPortFree(fn, until = Date.now() + 4000) {
+  const sock = createConnection({ host: "127.0.0.1", port: PORT });
+  sock.once("connect", () => { sock.destroy(); Date.now() > until ? fn() : setTimeout(() => whenPortFree(fn, until), 150); });
+  sock.once("error", () => fn());
 }
 async function health() {
   if (!child || Date.now() - startedAt < 20000) return; // still booting
   try {
-    const r = await fetch(`http://127.0.0.1:${PORT}/api/state`, { signal: AbortSignal.timeout(5000) });
+    const r = await fetch(`http://127.0.0.1:${PORT}/api/state`, { signal: AbortSignal.timeout(3000) });
     fails = r.ok ? 0 : fails + 1;
   } catch {
     fails++;
@@ -82,7 +90,7 @@ async function health() {
     fails = 0;
     const c = child;
     killTree(c, "SIGTERM");
-    setTimeout(() => killTree(c, "SIGKILL"), 5000);
+    setTimeout(() => killTree(c, "SIGKILL"), 1000); // a hung server won't stop by itself; votes are already on disk
   }
 }
 const removeLan = () => { if (!SERVER) try { rmSync(LAN_FILE, { force: true }); } catch {} };
@@ -96,7 +104,9 @@ if (SERVER) {
   setInterval(updateLan, 10000);
 }
 start();
-setInterval(health, 5000);
+// A hung server is restarted after 3 missed checks, 2 s apart, each waiting at most 3 s: ~8–11 s (was ~15 s)
+let checking = false;
+setInterval(async () => { if (checking) return; checking = true; try { await health(); } finally { checking = false; } }, 2000);
 // A long-running wrangler dev can stop picking up edits to the Worker (it once kept serving a days-old build):
 // restart the server whenever worker/index.js changes, so the game always runs the code on disk.
 let restartTimer = null;
@@ -111,4 +121,4 @@ try {
       setTimeout(() => killTree(c, "SIGKILL"), 5000);
     }, 1000);
   });
-} catch {} // 3 misses in a row (~15 s) restart it
+} catch {}

@@ -423,23 +423,24 @@ function connect() {
     wsOpen = false;
     setConn(false, "reconnecting");
     poll();
-    reconnectSoon(backoff + Math.random() * 1000); // jitter so a full room doesn't reconnect in lock-step
-    backoff = Math.min(backoff * 1.6, 6000);
+    reconnectSoon(backoff + Math.random() * 600); // jitter so a full room doesn't reconnect in lock-step
+    backoff = Math.min(backoff * 1.5, 2500); // a server back from a restart is reached within ~3 s
   };
 }
-// Ping every 10 s (keeps proxies from closing an idle socket); nothing heard for 25 s means the socket is dead
+// Ping every 4 s (keeps proxies from closing an idle socket; the server answers "pong"); nothing heard for 10 s means
+// the socket died silently (a phone that slept, a Wi-Fi blip): drop it, poll at once and reconnect
 setInterval(() => {
   if (!ws || ws.readyState !== 1) return;
-  if (Date.now() - lastHeard > 25000) {
+  if (Date.now() - lastHeard > 10000) {
     dropSocket();
     setConn(false, "reconnecting");
     poll();
     return reconnectSoon(200);
   }
   try { ws.send("ping"); } catch {}
-}, 10000);
+}, 4000);
 setInterval(() => C && side(), 250);
-setInterval(() => !wsOpen && poll(), 4000 + Math.random() * 1500);
+setInterval(() => !wsOpen && poll(), 2000 + Math.random() * 500); // while the socket is down, the screen still follows
 function wake() {
   if (!C) return;
   poll();
