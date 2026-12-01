@@ -144,7 +144,7 @@
       {
         "persona": "meera",
         "place": "The forest edge",
-        "hook": "Ten years of data. Which village is at risk of the next tiger attack?"
+        "hook": "New to the forest. Can AI show her where the tiger strikes next?"
       },
       {
         "persona": "lakshmi",
@@ -267,13 +267,13 @@
   },
   "bolts": {
     "bolt1": {
-      "label": "A village wasn't warned",
+      "label": "Families stopped listening",
       "persona": "meera",
       "breaksAt": "adilabadB",
       "minutes": 60,
       "rupees": 1500,
-      "message": "A village missing from the list saw a tiger. Nobody warned them.",
-      "note": "A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them.",
+      "message": "Daily warnings for weeks. Families stopped taking them seriously.",
+      "note": "Warnings went out every day for weeks. Families stopped taking them seriously, so when a tiger really came near, few moved their cattle in.",
       "riders": [
         "meera"
       ]
@@ -383,93 +383,92 @@
       "spot": "Forest edge",
       "short": "Forest edge",
       "chapter": "Forest edge",
+      "tag": "Newly stationed",
       "scene": "forest",
       "persona": "meera",
       "intro": {
         "lines": [
-          "Meera has 10 years of tiger and cattle data.",
-          "Tonight, the AI flags three villages."
+          "Meera is new to this forest.",
+          "Her AI tracks tiger sightings in three villages."
         ]
       },
       "steps": [
         {
           "id": "q1",
           "type": "question",
-          "question": "AI flags three villages. What should Meera do?",
+          "question": "Sightings near homes are rising. What should Meera do next?",
           "options": [
             {
               "id": "A",
-              "text": "Alert the three villages right away",
-              "why": "Fast, but trusts old data blindly",
-              "principle": "Trust the AI as it is",
+              "text": "Alert Lakshmi to warn villagers to stay indoors every day",
+              "why": "Fast, but daily alerts wear people out",
+              "principle": "Warn everyone, every day",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt1",
-              "outcome": "Alerts are out in minutes."
+              "outcome": "Warnings go out to every home, every day."
             },
             {
               "id": "B",
-              "text": "Ask the forest guards about recent attacks first",
-              "why": "People on the ground fill the gaps",
+              "text": "Ask Lakshmi and local people for recent sightings to compare",
+              "why": "Local people know what the data can't",
               "principle": "Check the AI with local knowledge",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "The guards add a village the data missed."
+              "outcome": "Local reports show where the risk really is."
             },
             {
               "id": "C",
-              "text": "Check every village on the map against the records",
-              "why": "Thorough, but slow as dusk nears",
-              "principle": "Verify every prediction",
+              "text": "Set up a community ranger network to report sightings first",
+              "why": "Strong long-term, but slow to start",
+              "principle": "Build reporting before warning",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "A thorough list, but it takes longer."
+              "outcome": "The ranger network starts. Reports will take time."
             },
             {
               "id": "D",
-              "text": "Wait for an expert to confirm the AI",
-              "why": "Waiting costs the daylight families need",
-              "principle": "Wait for certainty",
+              "text": "Study tiger behaviour in each village before any alert",
+              "why": "Thorough, but no warning tonight",
+              "principle": "Study first, warn later",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "Still being checked, and dusk is coming."
+              "outcome": "The study begins. Dusk is coming."
             }
           ],
-          "note": "The AI has identified a pattern. But has it seen the whole picture?"
+          "note": "The AI sees a pattern near homes. But Meera is new here: who knows the ground?"
         }
       ],
-      "note": "Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's.",
-      "summary": "AI flags three villages at risk tonight.",
+      "note": "Meera is newly stationed at the forest edge. Her AI has analysed data from three nearby villages, one of them Lakshmi's: sightings near homes, every other day, and rising.",
+      "summary": "Sightings near homes, every other day.",
       "factsNote": [
-        "10 years of tiger and cattle-attack data",
-        "AI flags three villages at risk tonight",
-        "Most old records come from old patrol routes"
+        "Meera is new here. The AI sees a pattern, but she doesn't know the ground yet. Who does?"
       ],
       "meta": [
         {
-          "label": "Data",
-          "value": "10 years of attacks"
+          "label": "AI analysed",
+          "value": "Data from 3 nearby villages"
         },
         {
-          "label": "AI flags",
-          "value": "3 villages, tonight"
+          "label": "Finding",
+          "value": "Sightings near homes, every other day"
         },
         {
-          "label": "Source",
-          "value": "Old patrol routes"
+          "label": "Month",
+          "value": "December"
         }
       ],
       "bridge": {
-        "takeaway": "AI only sees what was recorded.",
+        "takeaway": "AI finds patterns. Local people tell you what's real.",
         "byChoice": {
-          "A": "Meera alerts three villages. One is Lakshmi's.",
-          "B": "Meera checks with the guards, then alerts Lakshmi's village.",
-          "C": "Meera checks the map, then alerts Lakshmi's village.",
-          "D": "The expert confirms. Meera alerts Lakshmi's village, late."
+          "A": "Meera tells Lakshmi to warn everyone, every day.",
+          "B": "Meera and Lakshmi compare notes. The warning goes out.",
+          "C": "Meera starts the ranger network with Lakshmi.",
+          "D": "Meera studies the villages. Lakshmi waits."
         },
         "next": "Meet Lakshmi. Meera joins the convoy."
       }
@@ -886,7 +885,7 @@
                       ]
                     }
                   ],
-                  "text": "A village lost cattle; it wasn't warned.",
+                  "text": "Families ignored the warning. Cattle were lost.",
                   "tone": "bad"
                 },
                 {

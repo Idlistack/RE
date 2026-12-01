@@ -32,7 +32,7 @@ _Presenter note (not on screen): Four clicks on one card: the headline, the prob
 
 3 cards face down (a blank avatar, “???” and the place). Each click turns one over: the person, their role (highlighted) and their hook.
 
-1. **The forest edge** → **Meera**, Field researcher: **“Ten years of data. Which village is at risk of the next tiger attack?”**
+1. **The forest edge** → **Meera**, Field researcher: **“New to the forest. Can AI show her where the tiger strikes next?”**
 2. **The village square** → **Lakshmi**, Community worker: **“300 families to warn, before dark.”**
 3. **The checkpost** → **Arif**, Tech lead: **“Protecting family's personal records or risk exposing them.”**
 
@@ -80,35 +80,35 @@ _Presenter note (not on screen): A quick guess, not one of the four questions. L
 
 ## Stop 2 of 6 · Adilabad · Forest edge · Meera, Field researcher
 
-**Character intro** (its own screen before the situation; the rider waits by the road): Meera · Field researcher · “Meera has 10 years of tiger and cattle data.” / “Tonight, the AI flags three villages.”
+**Character intro** (its own screen before the situation; the rider waits by the road): Meera · Field researcher · “Meera is new to this forest.” / “Her AI tracks tiger sightings in three villages.”
 
-_Presenter note (not on screen): Meera has spent 10 years studying tiger movements and cattle attacks. AI flags three villages at risk tonight, one of them Lakshmi's._
-Card (label · value; phones: “AI flags three villages at risk tonight.” under the question):
-- DATA · 10 years of attacks
-- AI FLAGS · 3 villages, tonight
-- SOURCE · Old patrol routes
+_Presenter note (not on screen): Meera is newly stationed at the forest edge. Her AI has analysed data from three nearby villages, one of them Lakshmi's: sightings near homes, every other day, and rising._
+Card (label · value; phones: “Sightings near homes, every other day.” under the question):
+- AI ANALYSED · Data from 3 nearby villages
+- FINDING · Sightings near homes, every other day
+- MONTH · December
 
-_Presenter note (not on screen): The facts, to say aloud: 10 years of tiger and cattle-attack data. AI flags three villages at risk tonight. Most old records come from old patrol routes._
-**Question 1 of 4: AI flags three villages. What should Meera do?**
+_Presenter note (not on screen): The facts, to say aloud: Meera is new here. The AI sees a pattern, but she doesn't know the ground yet. Who does?._
+**Question 1 of 4: Sightings near homes are rising. What should Meera do next?**
 
 | | Option | Type | Effect | Outcome |
 |---|---|---|---|---|
-| A | Alert the three villages right away | Shortcut | −30 min, Hidden cost | Alerts are out in minutes. |
-| B | Ask the forest guards about recent attacks first | Smart | +15 min, +₹150 | The guards add a village the data missed. |
-| C | Check every village on the map against the records | Careful | +30 min, +₹200 | A thorough list, but it takes longer. |
-| D | Wait for an expert to confirm the AI | Too safe | +1 hr, +₹500 | Still being checked, and dusk is coming. |
+| A | Alert Lakshmi to warn villagers to stay indoors every day | Shortcut | −30 min, Hidden cost | Warnings go out to every home, every day. |
+| B | Ask Lakshmi and local people for recent sightings to compare | Smart | +15 min, +₹150 | Local reports show where the risk really is. |
+| C | Set up a community ranger network to report sightings first | Careful | +30 min, +₹200 | The ranger network starts. Reports will take time. |
+| D | Study tiger behaviour in each village before any alert | Too safe | +1 hr, +₹500 | The study begins. Dusk is coming. |
 
-_Presenter note (not on screen): The AI has identified a pattern. But has it seen the whole picture?_
+_Presenter note (not on screen): The AI sees a pattern near homes. But Meera is new here: who knows the ground?_
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right; Meera joins the convoy here):
-- TAKEAWAY: **AI only sees what was recorded.**
-- WHAT'S NEXT, the room's choice decides the line: A: “Meera alerts three villages. One is Lakshmi's.” · B: “Meera checks with the guards, then alerts Lakshmi's village.” · C: “Meera checks the map, then alerts Lakshmi's village.” · D: “The expert confirms. Meera alerts Lakshmi's village, late.”
+- TAKEAWAY: **AI finds patterns. Local people tell you what's real.**
+- WHAT'S NEXT, the room's choice decides the line: A: “Meera tells Lakshmi to warn everyone, every day.” · B: “Meera and Lakshmi compare notes. The warning goes out.” · C: “Meera starts the ranger network with Lakshmi.” · D: “Meera studies the villages. Lakshmi waits.”
 - Next: Meet Lakshmi. Meera joins the convoy. (pill: Lakshmi)
 
 ## Stop 3 of 6 · Adilabad · Village square · Lakshmi, Community worker
 
-**Hidden cost** from Forest edge (only if that shortcut was taken; marker on Meera): +1 hr, +₹1,500 · “A village missing from the list saw a tiger. Nobody warned them.”
-_Presenter note (not on screen): A village with fresh attacks wasn't on the list. A tiger was seen near its cattle sheds, and nobody warned them._
+**Hidden cost** from Forest edge (only if that shortcut was taken; marker on Meera): +1 hr, +₹1,500 · “Daily warnings for weeks. Families stopped taking them seriously.”
+_Presenter note (not on screen): Warnings went out every day for weeks. Families stopped taking them seriously, so when a tiger really came near, few moved their cattle in._
 
 **Character intro** (its own screen before the situation; the rider waits by the road): Lakshmi · Community worker · “Lakshmi works with 300 farming families.” / “She has to warn them before dark.”
 
@@ -210,7 +210,7 @@ _Presenter note (not on screen): After the reveal (about 60 seconds): “We've s
 **Hidden cost** from The broken bridge (only if that shortcut was taken; marker on the team: Meera, Lakshmi, Arif): +1 hr, +₹1,500 · “One link broke. New sightings never reached the AI. Warnings used old data.”
 
 **That night** (only the one line per row that matches the room's choices):
-- Cattle: Q1 = A → “A village lost cattle; it wasn't warned.” · Q1 = D or Q2 = B → “Some cattle were left out at dusk.” · otherwise → “All cattle brought in safe.”
+- Cattle: Q1 = A → “Families ignored the warning. Cattle were lost.” · Q1 = D or Q2 = B → “Some cattle were left out at dusk.” · otherwise → “All cattle brought in safe.”
 - Families: Q2 = A → “Every family heard the warning in time.” · Q2 = B → “Many couldn't read the text.” · Q2 = C or D → “Some heard the warning too late.”
 - The tiger: Q3 = A → “Its movements were exposed.” · otherwise → “Its movements stayed protected.”
 - Warnings: Q4 = A → “Warnings ran on old data.” · Q4 = D → “Warnings waited for the new system.” · otherwise → “Warnings stayed up to date.”
@@ -220,7 +220,7 @@ _Presenter note (not on screen): Read the four lines slowly. They follow from th
 
 | Step | A | B | C | D |
 |---|---|---|---|---|
-| Data | Trust the AI as it is | Check the AI with local knowledge | Verify every prediction | Wait for certainty |
+| Data | Warn everyone, every day | Check the AI with local knowledge | Build reporting before warning | Study first, warn later |
 | Delivery | Reach people the way they listen | Send fast, even if some miss it | Go through people they trust | Reach everyone, however long it takes |
 | Privacy | Hide names, keep exact places | Share only what's needed | Keep all data in-house | Keep AI out of it |
 | System | Patch existing tools together | One simple, shared system | Check every step separately | Plan for every case first |

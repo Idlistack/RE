@@ -1041,3 +1041,6 @@ svg.ps-ic { color: var(--crew-bright); }
 /* The mission links to the bar: its four steps glow softly for a moment */
 #foot.glow .rs { animation: stepglow 1.5s ease both; border-radius: var(--r-full); }
 @keyframes stepglow { 0%, 100% { box-shadow: none; color: inherit; } 30%, 70% { box-shadow: 0 0 0 3px rgb(255 246 230 / .25), 0 0 14px rgb(255 246 230 / .45); color: #fff6e6; background: rgb(255 246 230 / .12); } }
+/* Rider card rows: the label column fits the longest label; a long value may take a second line (never more) */
+.meta > div { grid-template-columns: 136px minmax(0, 1fr); gap: 16px; }
+.meta dd { white-space: normal; }
