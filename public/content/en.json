@@ -1085,10 +1085,6 @@
         "text": "Where does AI work, and where does it fail?"
       },
       {
-        "step": "q2",
-        "text": "Is it correct, and is it fair to everyone?"
-      },
-      {
         "step": "q3",
         "text": "What safeguards does our data need?"
       },
@@ -1098,7 +1094,7 @@
       }
     ],
     "footer": "Asking these questions too? Insight Out might be worth a look.",
-    "note": "Read the four questions; each is the question behind one stop. Then the QR on the next screen."
+    "note": "Read the three questions; each is the question behind a stop. Then the QR on the next screen."
   },
   "build": {
     "title": "Building an early-warning system",

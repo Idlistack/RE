@@ -26,7 +26,7 @@ Lobby → Tech4Good Community → Today's ride (the prologue card) → cold open
 the guess "Who built it?", then its Takeaway + Lead card) → Stop 2 Adilabad · Forest edge (Meera, Question 1) → Stop 3 Adilabad · Village square
 (Lakshmi, Question 2) → petrol pump (the dashboard, no question) → Stop 4 Nagpur · The checkpost (Arif, Question 3;
 the Insight Out line on its Takeaway + Lead card) → Stop 5 Jhansi · The broken bridge (Meera, Lakshmi & Arif together,
-Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Insight Out (the questions behind the four stops) → Sign-off with the Insight Out QR).
+Question 4) → Stop 6 Travancore Palace (That night → Early warning system: the room's design → Four routes → Closing → Insight Out (the questions behind three stops) → Sign-off with the Insight Out QR).
 
 **Takeaway + Lead** is one two-column card after each reveal (`stop.bridge`): on the left "TAKEAWAY" and the takeaway
 (Playfair, the largest text; Q3: the Insight Out line and its optional QR under it); on the right "LEAD", the

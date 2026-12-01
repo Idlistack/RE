@@ -250,12 +250,11 @@ Closing:
 
 **Insight Out** (its own screen before the sign-off; the rows fade in, no QR): INSIGHT OUT · BY TECH4GOOD · **Where does AI actually belong in your work?**
 - DATA · Where does AI work, and where does it fail?
-- DELIVERY · Is it correct, and is it fair to everyone?
 - PRIVACY · What safeguards does our data need?
 - SYSTEM · How do we bring scattered data into one place?
 
 Under them: Asking these questions too? Insight Out might be worth a look.
-_Presenter note (not on screen): Read the four questions; each is the question behind one stop. Then the QR on the next screen._
+_Presenter note (not on screen): Read the three questions; each is the question behind a stop. Then the QR on the next screen._
 
 Sign-off (one scene): THE RIDE ENDS HERE · **See you in the next convoy.** · Want to go further? Scan to join Insight Out. · on the right the “Insight Out · Join now” QR, the only code on this screen (phones: the headline, then a tappable link)
 _Presenter note (not on screen): One line at a time. Then point people to Insight Out (AI and data)._
