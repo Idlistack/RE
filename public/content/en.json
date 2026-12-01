@@ -2,7 +2,7 @@
   "title": "The Ride",
   "config": {
     "insightOut": {
-      "qrUrl": "",
+      "qrUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfbe3fDPBzxH7LyI5T1LcgXOtmJVk0eQI-u_XPzS_rdiKPqMw/viewform",
       "label": "Insight Out · Fill the form"
     },
     "voteSeconds": 60,
@@ -1034,9 +1034,9 @@
             "Move fast where you can. Pause where it matters.",
             "Build with the people who know the problem. Nobody gets there alone."
           ],
-          "more": "Want to go further? Insight Out · IdliStack.",
+          "more": "Want to go further? Insight Out.",
           "signoff": "See you in the next convoy.",
-          "note": "One line at a time. Then point people to Insight Out (AI and data) and IdliStack (hosting and upkeep)."
+          "note": "One line at a time. Then point people to Insight Out (AI and data)."
         }
       ]
     }

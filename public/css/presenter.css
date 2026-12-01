@@ -1058,3 +1058,12 @@ svg.ps-ic { color: var(--crew-bright); }
 .card.detour .msg { font: 500 24px/34px var(--f-ui); color: var(--d-on-surface-variant); }
 .card.detour.with-sheet .dt-title { font-size: 32px; line-height: 40px; }
 .card.detour.with-sheet .msg { font-size: 20px; line-height: 28px; }
+
+/* The Insight Out QR, large enough to scan from about 5 m: a white quiet zone around big squares */
+.io-qr { padding: 14px 20px 14px 14px; }
+.io-code { width: 260px; height: 260px; }
+/* Q3's Takeaway + Lead: the QR in its own column at the right edge, so the card keeps its height */
+.card.bridge.with-qr { grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) auto; max-width: none; padding-right: 32px; }
+.br-qr { align-self: center; margin-left: 32px; animation: rise 700ms 1.4s var(--glide-ease) both; }
+.br-qr .io-qr { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+.br-qr .io-code { width: 210px; height: 210px; }
