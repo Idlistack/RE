@@ -59,7 +59,7 @@ _Presenter note (not on screen): One screen, short. Point at the dashboard on th
 
 ## Stop 1 of 6 · Bengaluru
 
-Crew line on screen: “Someone shared this website with us. It made us look twice.”
+Crew line on screen: “A friend shared this website with us for bird spotting.”
 
 Website: **Hakki** (Bird photography website, https://hakki.photos/).
 _Presenter note (not on screen): Click the website (or press →) to bring it up full screen. Scroll with the mouse wheel or ↓ ↑. Then ask who built it._
