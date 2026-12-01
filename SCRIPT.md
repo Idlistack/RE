@@ -185,7 +185,7 @@ _Presenter note (not on screen): Names were removed, but the file showed exactly
 Card heading: **Conservation team** · Jhansi
 
 Voices (the team card):
-- Meera: “New sightings make the warnings better.”
+- Meera: “Verified sightings make the warnings better.”
 - Lakshmi: “My team needs an easy way to report.”
 - Arif: “Then the AI updates, and the warning goes out.”
 
