@@ -18,3 +18,7 @@ new_sqlite_classes = ["Game"]
 
 # The presenter PIN is a secret:  npx wrangler secret put ADMIN_PIN
 # For local `wrangler dev`, put ADMIN_PIN=1234 in a .dev.vars file.
+
+[observability.logs]
+enabled = false
+invocation_logs = true
