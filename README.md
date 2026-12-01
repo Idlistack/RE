@@ -158,7 +158,7 @@ dots), `personas`, `bolts` (the hidden costs), `stops` in order and `routes`. A 
 same facts as sentences, in the presenter's notes), `summary` (the phones' one line under
 the question), `steps`, and optionally `team` and `voices` (a three-voice stop), `sheet` (the spreadsheet),
 `intro` (`lines`: the character intro, one short centred card before the situation; the rider waits by the road), `bridge` (the Takeaway + Lead card after the stop: `takeaway`, `byChoice` { A–D } for the room's choice, `next`, and
-optionally `insight` / `highlight` and a presenter `note`), and for a team stop `teamName` (the card's header). Each
+optionally `insight` / `highlight` and a presenter `note`), and for a team stop `teamName` and `teamLine` (the card's header and the muted line under it). Each
 question option has `text`, `type`, `minutes`, `rupees`, an optional `bolt`, an `outcome` (the reveal's line), a `principle` (its plain meaning on the end scene) and a
 `why` (its one-line trade-off; kept in the file, not shown yet). Steps and hidden costs can carry a `note`
 too; a hidden cost's `riders` are the riders whose bikes carry its marker (Q4's: all three; never the Tech4Good crew).

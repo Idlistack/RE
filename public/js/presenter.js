@@ -856,7 +856,7 @@ function situationHTML(stop) {
 function cardHead(stop) {
   const place = placeOf(C, stop);
   if (stop.team)
-    return `<div class="situ-head"><div class="situ-who"><b>${esc(stop.teamName)}</b><span>${esc(place?.name || stop.spot)}</span></div></div>`;
+    return `<div class="situ-head"><div class="situ-who"><b>${esc(stop.teamName)}</b><span>${esc(place?.name || stop.spot)}</span>${stop.teamLine ? `<span class="situ-line">${esc(stop.teamLine)}</span>` : ""}</div></div>`;
   const p = C.personas[stop.persona];
   return `<div class="situ-head">${avatar(C, stop.persona, "situ-av")}<div class="situ-who"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${esc(stop.tag || stop.spot)}</span></div></div>`;
 }

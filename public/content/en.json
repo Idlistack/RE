@@ -308,7 +308,7 @@
       "breaksAt": "palace",
       "minutes": 60,
       "rupees": 1500,
-      "message": "One link broke. New sightings never reached the AI. Warnings used old data.",
+      "message": "New sightings never reached the AI. Nobody noticed.",
       "riders": [
         "meera",
         "lakshmi",
@@ -799,62 +799,63 @@
         {
           "id": "q4",
           "type": "question",
-          "question": "How do we connect reports, the AI and the warnings?",
+          "question": "Reports, the AI and the warnings must work together. What should the team do?",
           "options": [
             {
               "id": "A",
-              "text": "Join up the tools we already use",
-              "why": "Quick, but links break silently",
-              "principle": "Patch existing tools together",
+              "text": "Connect the existing tools directly to AI",
+              "why": "Quick, but many links can break",
+              "principle": "Link everything directly",
               "type": "shortcut",
               "minutes": -30,
               "rupees": 0,
               "bolt": "bolt4",
-              "outcome": "Linked up in a day."
+              "outcome": "Reports flow straight into AI."
             },
             {
               "id": "B",
-              "text": "One simple system everyone shares",
-              "why": "One place, easy to run and fix",
-              "principle": "One simple, shared system",
+              "text": "Bring all reports together and connect them to AI",
+              "why": "One place, easy to see and fix",
+              "principle": "One shared place for all the data",
               "type": "smart",
               "minutes": 15,
               "rupees": 150,
-              "outcome": "Report, update, warn, all in one place."
+              "outcome": "AI gets reports from one shared place."
             },
             {
               "id": "C",
-              "text": "Separate systems, checked at every step",
-              "why": "Safe, but every check delays warnings",
-              "principle": "Check every step separately",
+              "text": "Check each report before sending it to AI",
+              "why": "Trusted, but every warning waits for a check",
+              "principle": "Check everything by hand",
               "type": "careful",
               "minutes": 30,
               "rupees": 200,
-              "outcome": "Safe, but each check slows the warning."
+              "outcome": "Every report is checked first."
             },
             {
               "id": "D",
-              "text": "A custom system that covers every possible case",
-              "why": "Covers everything, ready too late",
-              "principle": "Plan for every case first",
+              "text": "Build a new app to handle everything",
+              "why": "Neat, but months away",
+              "principle": "Build new first",
               "type": "over-cautious",
               "minutes": 60,
               "rupees": 500,
-              "outcome": "It covers everything, but it's months away."
+              "outcome": "The app is still being built."
             }
           ],
           "note": "After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”"
         }
       ],
-      "summary": "Reports, the AI and the warnings, linked.",
+      "summary": "Reports come in on WhatsApp, calls and Excel.",
       "teamName": "Conservation team",
+      "teamLine": "Reports come in on WhatsApp, calls and Excel.",
       "bridge": {
-        "takeaway": "A system is only as strong as its weakest link.",
+        "takeaway": "Use the tools you have. Connect them through one place.",
         "byChoice": {
-          "A": "The team links the tools they already use.",
-          "B": "The team builds one shared system.",
-          "C": "The team keeps separate systems, checked at each step.",
-          "D": "The team starts a custom system for every case."
+          "A": "The team links every tool to the AI.",
+          "B": "The team brings all reports into one place.",
+          "C": "The team checks every report by hand.",
+          "D": "The team waits for the new app."
         },
         "next": "On to Delhi. Let's see how the night went."
       }
@@ -990,11 +991,22 @@
                   "when": [
                     {
                       "q4": [
+                        "C"
+                      ]
+                    }
+                  ],
+                  "text": "Warnings ran late on busy days.",
+                  "tone": "mixed"
+                },
+                {
+                  "when": [
+                    {
+                      "q4": [
                         "D"
                       ]
                     }
                   ],
-                  "text": "Warnings waited for the new system.",
+                  "text": "Warnings waited for the new app.",
                   "tone": "mixed"
                 },
                 {

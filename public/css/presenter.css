@@ -1044,3 +1044,8 @@ svg.ps-ic { color: var(--crew-bright); }
 /* Rider card rows: the label column fits the longest label; a long value may take a second line (never more) */
 .meta > div { grid-template-columns: 136px minmax(0, 1fr); gap: 16px; }
 .meta dd { white-space: normal; }
+.qcard .situ-who .situ-line { margin-top: 6px; white-space: normal; }
+/* Q4 (a two-line question beside the team card): tighter gaps in the question column so the card stays clear of the road */
+.card.qcard:has(.situ.team) { padding-top: 10px; padding-bottom: 10px; row-gap: 6px; }
+.qcard:has(.situ.team) .col-q { gap: 6px; }
+.qcard .situ.team { gap: 14px; }

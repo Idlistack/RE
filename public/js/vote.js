@@ -91,7 +91,7 @@ function dashHTML(T, paid) {
 function situationHTML(stop, compact) {
   const place = placeOf(C, stop);
   if (stop.team)
-    return `<section class="v-situ team" data-p="crew">${compact ? "" : `<div class="situ-head"><div><b class="title-lg">${esc(stop.teamName || "")}</b><span class="body-md muted">${esc(place?.name || stop.spot)}</span></div></div>`}<ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
+    return `<section class="v-situ team" data-p="crew">${compact ? "" : `<div class="situ-head"><div><b class="title-lg">${esc(stop.teamName || "")}</b><span class="body-md muted">${esc(place?.name || stop.spot)}</span>${stop.teamLine ? `<span class="body-md muted">${esc(stop.teamLine)}</span>` : ""}</div></div>`}<ul class="v-voices">${stop.voices.map((v) => `<li data-p="${esc(v.persona)}"><span class="badge sm">${icon(personaIcon(C, v.persona))}</span><div><b class="title-md">${esc(C.personas[v.persona].name)}</b><p class="body-md">“${esc(v.line)}”</p></div></li>`).join("")}</ul></section>`;
   const p = C.personas[stop.persona];
   const head = compact ? "" : `<div class="situ-head"><span class="badge">${icon(personaIcon(C, stop.persona))}</span><div><b class="title-lg">${esc(p.name)}</b><span class="body-md muted">${esc(p.role)} · ${esc(stop.tag || stop.spot)}</span></div></div>`;
   if (stop.sheet) return `<section class="v-situ with-sheet" data-p="${esc(stop.persona)}">${head}${sheetHTML(C, stop.sheet, { rows: stop.sheet.mini, columns: stop.sheet.miniColumns, mini: true })}</section>`;

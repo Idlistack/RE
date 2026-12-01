@@ -80,7 +80,7 @@ for (const st of C.stops) {
     w();
   }
   if (st.intro) w(`**Character intro** (its own screen before the situation; the rider waits by the road): ${st.team ? st.teamName : `${persona(st.persona).name} · ${persona(st.persona).role}`} · ${st.intro.lines.map((l) => `“${l}”`).join(" / ")}\n`);
-  if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}\n`);
+  if (st.teamName) w(`Card heading: **${st.teamName}** · ${place?.name || st.spot}${st.teamLine ? ` · under it: ${st.teamLine}` : ""}\n`);
   if (st.voices) {
     w("Voices (the team card):");
     st.voices.forEach((v) => w(`- ${persona(v.persona).name}: “${v.line}”`));

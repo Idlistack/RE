@@ -182,38 +182,38 @@ _Presenter note (not on screen): Names were removed, but the file showed exactly
 
 **Character intro** (its own screen before the situation; the rider waits by the road): Conservation team · “Meera, Lakshmi and Arif now work as one team.” / “New reports must reach the AI, then the families.”
 
-Card heading: **Conservation team** · Jhansi
+Card heading: **Conservation team** · Jhansi · under it: Reports come in on WhatsApp, calls and Excel.
 
 Voices (the team card):
 - Meera: “Verified sightings make the warnings better.”
 - Lakshmi: “My team needs an easy way to report.”
 - Arif: “Then the AI updates, and the warning goes out.”
 
-**Question 4 of 4: How do we connect reports, the AI and the warnings?**
+**Question 4 of 4: Reports, the AI and the warnings must work together. What should the team do?**
 
 | | Option | Type | Effect | Outcome |
 |---|---|---|---|---|
-| A | Join up the tools we already use | Shortcut | −30 min, Hidden cost | Linked up in a day. |
-| B | One simple system everyone shares | Smart | +15 min, +₹150 | Report, update, warn, all in one place. |
-| C | Separate systems, checked at every step | Careful | +30 min, +₹200 | Safe, but each check slows the warning. |
-| D | A custom system that covers every possible case | Too safe | +1 hr, +₹500 | It covers everything, but it's months away. |
+| A | Connect the existing tools directly to AI | Shortcut | −30 min, Hidden cost | Reports flow straight into AI. |
+| B | Bring all reports together and connect them to AI | Smart | +15 min, +₹150 | AI gets reports from one shared place. |
+| C | Check each report before sending it to AI | Careful | +30 min, +₹200 | Every report is checked first. |
+| D | Build a new app to handle everything | Too safe | +1 hr, +₹500 | The app is still being built. |
 
 _Presenter note (not on screen): After the reveal (about 60 seconds): “We've seen this many times. Tools built in a weekend, gone in a year. Building got easy with AI. Keeping it running needs a home the organisation controls, someone who knows how it works, and time for upkeep.”_
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
-- TAKEAWAY: **A system is only as strong as its weakest link.**
-- WHAT'S NEXT, the room's choice decides the line: A: “The team links the tools they already use.” · B: “The team builds one shared system.” · C: “The team keeps separate systems, checked at each step.” · D: “The team starts a custom system for every case.”
+- TAKEAWAY: **Use the tools you have. Connect them through one place.**
+- WHAT'S NEXT, the room's choice decides the line: A: “The team links every tool to the AI.” · B: “The team brings all reports into one place.” · C: “The team checks every report by hand.” · D: “The team waits for the new app.”
 - Next: On to Delhi. Let's see how the night went.
 
 ## Stop 6 of 6 · Travancore Palace · The gathering
 
-**Hidden cost** from The broken bridge (only if that shortcut was taken; marker on the team: Meera, Lakshmi, Arif): +1 hr, +₹1,500 · “One link broke. New sightings never reached the AI. Warnings used old data.”
+**Hidden cost** from The broken bridge (only if that shortcut was taken; marker on the team: Meera, Lakshmi, Arif): +1 hr, +₹1,500 · “New sightings never reached the AI. Nobody noticed.”
 
 **That night** (only the one line per row that matches the room's choices):
 - Cattle: Q1 = A → “Families ignored the warning. Cattle were lost.” · Q1 = D or Q2 = B → “Some cattle were left out at dusk.” · otherwise → “All cattle brought in safe.”
 - Families: Q2 = A → “Every family heard the warning in time.” · Q2 = B → “Many couldn't read the text.” · Q2 = C or D → “Some heard the warning too late.”
 - The tiger: Q3 = A → “Its movements were exposed.” · otherwise → “Its movements stayed protected.”
-- Warnings: Q4 = A → “Warnings ran on old data.” · Q4 = D → “Warnings waited for the new system.” · otherwise → “Warnings stayed up to date.”
+- Warnings: Q4 = A → “Warnings ran on old data.” · Q4 = C → “Warnings ran late on busy days.” · Q4 = D → “Warnings waited for the new app.” · otherwise → “Warnings stayed up to date.”
 _Presenter note (not on screen): Read the four lines slowly. They follow from the room's own choices. The outcome reflects the decisions made along the way._
 
 **Early warning system: the room's design** (one card; the four rows fade in, one per build step, the room's choice as a plain meaning):
@@ -223,7 +223,7 @@ _Presenter note (not on screen): Read the four lines slowly. They follow from th
 | Data | Warn everyone, every day | Check the AI with local knowledge | Build reporting before warning | Study first, warn later |
 | Delivery | Reach people the way they listen | Send fast, even if some miss it | Go through people they trust | Reach everyone, however long it takes |
 | Privacy | Hide names, keep exact places | Share only what's needed | Keep all data in-house | Keep AI out of it |
-| System | Patch existing tools together | One simple, shared system | Check every step separately | Plan for every case first |
+| System | Link everything directly | One shared place for all the data | Check everything by hand | Build new first |
 _Presenter note (not on screen): Read the four lines: this is the system the room's choices built._
 
 **Four routes** (worked out by the engine), with the room's own line and its arrival, fuel and hidden costs:
