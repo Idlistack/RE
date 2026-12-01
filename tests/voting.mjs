@@ -4,8 +4,8 @@
 // phone page that must show the same result as the projector. Expected values are worked out here from en.json.
 //
 // Per step (Live): stray keys before voting / while open do nothing; zero votes waits; each letter wins in turn by
-// majority 3/2/1/0 (vote changes, counted once); presenter pick overrides and 0 brings back the votes; a tie waits;
-// late join, resend, changed-after-lock, wrong step, wrong round, bad letter; a vote race with the lock; reopen and
+// majority (one vote per phone; a second vote is ignored); presenter pick overrides and 0 brings back the votes; a tie waits;
+// late join, resend, a second vote after the lock, wrong step, wrong round, bad letter; a vote race with the lock; reopen and
 // +15 s; a second projector tab agrees; the reveal, the phones' result and "On board" / "X / Y voted".
 // Full runs (votes only): all-best, all-careful, all-shortcuts, all-too-safe, mixed: every reveal, the clock, fuel,
 // hidden costs, each Takeaway + Lead card and the build steps on the route bar, That night and the routes. Host mode: the presenter's pick always applies. Reset.
@@ -223,23 +223,35 @@ for (const step of VOTED) {
   await press("v");
   check(N, "reopen: decision cleared (projector and server)", await until(async () => !(await dec(id)) && !(await serverState()).decisions[id] && (await serverState()).phase === "open"));
 
-  // Each letter wins in turn by majority 3/2/1/0 (the same six phones change their answers each round)
+  // Each letter wins in turn. One vote per phone per step, and reopening keeps the votes, so every round adds fresh
+  // phones: the first round 3/2/1/0, then enough votes for the next letter to take the lead. Expected counts add up.
+  const exp = { A: 0, B: 0, C: 0, D: 0 };
+  let phoneN = 0;
+  const fresh = (answers) => { const base = phoneN; phoneN += answers.length; for (const a of answers) exp[a]++; return castAll(id, answers, base); };
+  const expN = () => L.reduce((a, x) => a + exp[x], 0);
+  const tallyIs = async () => until(async () => { const t = (await S()).tallies[id]; return t?.n === expN() && L.every((x) => (t.counts[x] || 0) === exp[x]); });
+  const lead = (W) => Array(Math.max(...L.filter((x) => x !== W).map((x) => exp[x])) - exp[W] + 1).fill(W);
+  let dPhone = 0;
   for (const W of L) {
-    const ans = majority(W);
-    const okCast = await castAll(id, ans);
-    const want = counts(ans);
-    const tallyOk = await until(async () => { const t = (await S()).tallies[id]; return t?.n === 6 && L.every((x) => (t.counts[x] || 0) === (want[x] || 0)); });
-    check(N, `${W} wins 3/2/1/0: votes in, changes counted once (n = 6)`, okCast && tallyOk, JSON.stringify((await S()).tallies[id]));
+    if (W === "D") dPhone = phoneN;
+    const okCast = await fresh(W === "A" ? majority("A") : lead(W));
+    check(N, `${W} takes the lead: votes in, tally ${JSON.stringify(exp)}`, okCast && (await tallyIs()), JSON.stringify((await S()).tallies[id]));
+    if (W === "A") {
+      // A second vote from the same phone is ignored: 200, it keeps its first vote, nothing moves
+      const again = await vote(0, id, "D");
+      await sleep(200);
+      check(N, "a second vote from the same phone is ignored (200, first vote kept, tally unchanged)", again.status === 200 && again.data.ignored === true && again.data.answer === "A" && (await tallyIs()), JSON.stringify(again.data));
+    }
     await next(); // lock
     d = await waitDecision(id);
     const sv = (await serverState()).decisions[id];
-    check(N, `${W} wins 3/2/1/0: decision`, d?.winner === W && d.source === "votes" && JSON.stringify(d) === JSON.stringify(sv), JSON.stringify(d));
+    check(N, `${W} leads: decision`, d?.winner === W && d.source === "votes" && JSON.stringify(d) === JSON.stringify(sv), JSON.stringify(d));
     const ag = await barsAgree(step, d);
-    check(N, `${W} wins: bars, "X / Y voted", On board agree with the tally`, ag.ok, ag.why);
+    check(N, `${W} leads: bars, "X / Y voted", On board agree with the tally`, ag.ok, ag.why);
     const b = await bars();
-    check(N, `${W} wins: only ${W} marked, status names it`, b.filter((x) => x.lead).map((x) => x.id).join() === W && (await domText("[data-status]")).includes(`${C.ui.leading}: ${W}`));
+    check(N, `${W} leads: only ${W} marked, status names it`, b.filter((x) => x.lead).map((x) => x.id).join() === W && (await domText("[data-status]")).includes(`${C.ui.leading}: ${W}`));
     const d2 = await until(async () => { const x = await dec(id, P2); return x?.winner === W ? x : null; }, 4000);
-    check(N, `${W} wins: the second projector tab agrees`, d2 && JSON.stringify(d2) === JSON.stringify(d));
+    check(N, `${W} leads: the second projector tab agrees`, d2 && JSON.stringify(d2) === JSON.stringify(d));
     if (W !== "D") {
       await press("v");
       await until(async () => (await serverState()).phase === "open" && !(await dec(id)));
@@ -259,49 +271,53 @@ for (const step of VOTED) {
   d = await waitDecision(id, (x) => x?.winner === "D" && x.source === "votes");
   check(N, "0 brings back the vote winner (D, source votes, no tag)", d && !(await bars()).some((x) => x.pick));
 
-  // Late join, resend, change after lock, wrong step, wrong round, bad letter (locked now)
+  // Late join, resend, a different answer after the lock, wrong step (locked now)
   const st0 = await serverState();
-  const late = await vote(99, id, "A");
-  const resend = await vote(0, id, "D"); // phone 0 answered D in the last round
-  const changeAfter = await vote(0, id, "A");
-  const wrongStep = await vote(98, prevStep || "q9", "A");
+  const late = await vote(199, id, "A");
+  const resend = await vote(dPhone, id, "D"); // this phone voted D
+  const otherAfter = await vote(dPhone, id, "A");
+  const wrongStep = await vote(198, prevStep || "q9", "A");
   check(N, "late joiner can't vote on a locked step (409, nothing counted)", late.status === 409 && late.data.counted === null);
   check(N, "resend of the same answer after the lock: told it counted", resend.status === 200 && resend.data.answer === "D");
-  check(N, "a different answer after the lock: 409, told its earlier answer counted", changeAfter.status === 409 && changeAfter.data.counted === "D");
+  check(N, "a different answer after the lock: ignored, its first vote (D) stands", otherAfter.status === 200 && otherAfter.data.ignored === true && otherAfter.data.answer === "D");
   check(N, "vote for another step rejected", wrongStep.status === 409 && wrongStep.data.counted === null);
   check(N, "tally unchanged by all of these", JSON.stringify((await serverState()).decisions[id].tally) === JSON.stringify(st0.decisions[id].tally));
 
-  // Tie: 2/2/1/1 → waits; the presenter picks; the phones hear "tie"
+  // Tie: the runner-up catches the leader → waits; the presenter picks; the phones hear "tie"
   await press("v");
   await until(async () => (await serverState()).phase === "open");
-  const wrongRound = await vote(1, id, "A", "zzzzzz");
-  const badLetter = await vote(1, id, "E");
+  const wrongRound = await vote(197, id, "A", "zzzzzz");
+  const badLetter = await vote(196, id, "E");
   check(N, "vote with an old round rejected (stale)", wrongRound.status === 409 && wrongRound.data.reason === "stale");
   check(N, "an answer that isn't an option rejected", badLetter.status === 400);
-  await castAll(id, ["A", "A", "B", "B", "C", "D"]);
-  await until(async () => (await S()).tallies[id]?.counts.B === 2 && (await S()).tallies[id]?.counts.D === 1);
+  const second = L.filter((x) => x !== "D").sort((a, b) => exp[b] - exp[a])[0];
+  await fresh(Array(exp.D - exp[second]).fill(second));
+  await tallyIs();
+  const tied = L.filter((x) => exp[x] === exp.D);
   await next();
   d = await waitDecision(id);
-  check(N, "tie 2/2/1/1: no auto-pick (source tie-presenter, top A,B)", d && d.winner === null && d.source === "tie-presenter" && d.top.join() === "A,B", JSON.stringify(d));
-  check(N, "tie: projector says so, tied answers marked", (await domText(".tie-note")) === C.ui.tie && (await bars()).filter((x) => x.tie).map((x) => x.id).join() === "A,B");
+  check(N, `tie ${tied.join("/")}: no auto-pick (source tie-presenter)`, d && d.winner === null && d.source === "tie-presenter" && d.top.join() === tied.join(), JSON.stringify(d));
+  check(N, "tie: projector says so, tied answers marked", (await domText(".tie-note")) === C.ui.tie && (await bars()).filter((x) => x.tie).map((x) => x.id).join() === tied.join());
   check(N, "tie: phones told it's a tie", (await phoneState()).tie === true);
   check(N, "tie: the reveal waits", !(await next()));
   await press("b");
   await sleep(300);
   check(N, "tie: B alone doesn't pick", !(await dec(id))?.winner);
-  await press("a");
-  d = await waitDecision(id, (x) => x?.winner === "A");
-  check(N, "tie broken by a plain letter (A, source tie-presenter)", d && d.source === "tie-presenter");
+  const breaker = tied.find((x) => x !== "B");
+  await press(breaker.toLowerCase());
+  d = await waitDecision(id, (x) => x?.winner === breaker);
+  check(N, `tie broken by a plain letter (${breaker}, source tie-presenter)`, d && d.source === "tie-presenter");
 
   // Reopen + 15 s + a vote race with the lock: every 200 is in the decision, every 409 is not
   await press("v");
   await until(async () => (await serverState()).phase === "open");
   const W = FINAL[id];
-  await castAll(id, majority(W));
+  await fresh([...lead(W), W, W]);
+  const base = expN();
   const v0 = await P.evaluate(() => window.__ride.state.vote.duration);
   await press("=");
   const v1 = await P.evaluate(() => window.__ride.state.vote.duration);
-  check(N, "+15 s extends the open vote; tally unchanged", v1 >= v0 && (await until(async () => (await S()).tallies[id]?.n === 6)));
+  check(N, "+15 s extends the open vote; tally unchanged", v1 >= v0 && (await tallyIs()));
   const racers = Array.from({ length: 24 }, (_, k) => 200 + k);
   const raceP = Promise.all(racers.map((k, j) => sleep(j * 4).then(() => vote(k, id, W))));
   await sleep(20);
@@ -312,7 +328,7 @@ for (const step of VOTED) {
   const accepted = race.filter((r) => r.status === 200).length;
   const refused = race.filter((r) => r.status === 409 && r.data.counted === null).length;
   const sv = (await serverState()).decisions[id];
-  check(N, `last-second votes: ${accepted} counted, ${refused} refused, decision tally = 6 + counted`, accepted + refused === racers.length && sv.tally.n === 6 + accepted && JSON.stringify(sv.tally) === JSON.stringify(d.tally), JSON.stringify(sv.tally));
+  check(N, `last-second votes: ${accepted} counted, ${refused} refused, decision tally = ${base} + counted`, accepted + refused === racers.length && sv.tally.n === base + accepted && JSON.stringify(sv.tally) === JSON.stringify(d.tally), JSON.stringify(sv.tally));
   check(N, `final decision ${W} by votes`, d.winner === W && d.source === "votes");
   const agF = await barsAgree(step, d);
   check(N, "final: bars and counts agree with the tally", agF.ok, agF.why);
@@ -454,33 +470,28 @@ await next();
 await waitDecision("guess");
 await advanceTo("listen-adilabadA");
 const sess0 = await P.evaluate(() => window.__ride.state.vote.id);
-// The real phone (on the situation screen: voting is already open): taps B, then "Change my answer" and A: one vote, counted once, as A
+// The real phone (on the situation screen: voting is already open) taps B: one vote, locked in, no buttons left
 await phone.waitForSelector('[data-a="B"]', { timeout: 8000 });
 await phone.click('[data-a="B"]');
 await until(async () => (await S()).tallies.q1?.counts.B === 1);
-await phone.click("[data-change]");
-await phone.click('[data-a="A"]');
-const changed = await until(async () => { const t = (await S()).tallies.q1; return t?.n === 1 && t.counts.A === 1 && !t.counts.B; });
+const lockedIn = async () => phone.evaluate(() => !document.querySelector("[data-a]") && !document.querySelector("[data-change]") && (document.querySelector("#app")?.textContent || "").includes("Your vote: B."));
+check("Q1 (phone)", "the real phone votes B: 'Your vote: B', no vote buttons, no change button", !!(await until(lockedIn, 3000)));
+// A second vote from the same phone is ignored, and the phone keeps showing its first vote
+const realId = await phone.evaluate(() => localStorage.getItem("ride.voter"));
+const again = await api("/api/vote", { voter: realId, slot: "q1", answer: "A" });
+await sleep(300);
+check("Q1 (phone)", "a second vote from the real phone is ignored (first vote B kept, tally unchanged)", again.status === 200 && again.data.ignored && again.data.answer === "B" && (await S()).tallies.q1.n === 1 && (await S()).tallies.q1.counts.B === 1 && (await lockedIn()), JSON.stringify(again.data));
+await phone.reload();
+check("Q1 (phone)", "after a reload the phone shows its vote, no vote buttons", !!(await until(lockedIn, 8000)));
 const qa = await vote(500, "q1", "A");
-await until(async () => (await S()).tallies.q1?.counts.A === 2);
-const qc = await vote(500, "q1", "C");
-const moved = await until(async () => { const t = (await S()).tallies.q1; return t?.n === 2 && t.counts.A === 1 && t.counts.C === 1; }, 2000);
-check("Q1 (phone)", "simulated phone A → C: projector tally moves the vote at once", qa.data.ok && qc.data.changed && !!moved, JSON.stringify((await S()).tallies.q1));
-check("Q1 (phone)", "the real phone changes its answer: counted once, as the new answer", !!changed, JSON.stringify((await S()).tallies.q1));
+const moved = await until(async () => { const t = (await S()).tallies.q1; return t?.n === 2 && t.counts.A === 1 ? t : null; }, 2000);
+check("Q1 (phone)", "a new vote reaches the projector's tally at once", qa.data.ok && !!moved, JSON.stringify((await S()).tallies.q1));
 await castAll("q1", majority("A"));
 await until(async () => (await S()).tallies.q1?.n === 8);
 await next(); // to the question screen: same session, same votes, no lock
 const st1 = await S();
-// Real pages, on the question screen: the phone changes A → C and the projector's bars redraw at once
-await phone.click("[data-change]");
-await phone.click('[data-a="C"]');
-const redrawn = await until(async () => {
-  const t = (await S()).tallies.q1;
-  if (t?.n !== 8 || t.counts.C !== 3 || t.counts.A !== 3) return null;
-  const b = await bars();
-  return b.every((x) => x.pct === `${pct(t.counts[x.id] || 0, t.n)}%`) ? b : null;
-}, 3000);
-check("Q1 (phone)", "real phone A → C on the question screen: projector bars redraw (total unchanged)", !!redrawn, JSON.stringify(await bars()));
+const redrawn = await until(async () => { const t = (await S()).tallies.q1; const b = await bars(); return b.length === 4 && b.every((x) => x.pct === `${pct(t.counts[x.id] || 0, t.n)}%`) ? b : null; }, 3000);
+check("Q1 (phone)", "question screen: the bars show the same tally (A 4, B 3, C 1)", !!redrawn && st1.tallies.q1.counts.A === 4 && st1.tallies.q1.counts.B === 3 && st1.tallies.q1.counts.C === 1, JSON.stringify(st1.tallies.q1));
 check("Q1 (phone)", "situation → question: timer and votes kept, still open", st1.vote.id === sess0 && st1.tallies.q1?.n === 8 && !st1.closed.q1 && (await serverState()).phase === "open");
 await press("l"); // the presenter switches to Host mode (as when the server is lost)
 await until(() => P.evaluate(() => !window.__ride.live.on), 4000);

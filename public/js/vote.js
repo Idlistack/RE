@@ -29,7 +29,6 @@ let backoff = 1500;
 let lastKm = 0;
 let voteEnd = 0;
 let sheetOpen = false;
-let changing = false; // this phone asked to change its answer (voting still open)
 const conn = { ok: false, key: "connecting" };
 const P = (k, v) => fmt(C.ui.phone[k], v);
 
@@ -167,7 +166,7 @@ function render(force) {
     return;
   }
   const mem = memory();
-  const key = JSON.stringify([state.slot, ph, state.round, state.pick, state.tie, state.choices, mem.v, sending, notice, changing]);
+  const key = JSON.stringify([state.slot, ph, state.round, state.pick, state.tie, state.choices, mem.v, sending, notice]);
   if (key === renderedKey && !force) return side();
   renderedKey = key;
 
@@ -241,7 +240,7 @@ function insightLink() {
 /** After the reveal: the room's choice in a sentence, whether it saved or cost time, and this phone's pick. */
 function revealHTML(step, mem) {
   const pickText = (id) => `${id}. ${step.options.find((x) => x.id === id)?.text || ""}`;
-  const yours = mem.v !== undefined ? `<p class="body-md muted v-yours">${esc(P("yourPick", { answer: pickText(mem.v) }))}</p>` : "";
+  const yours = mem.v !== undefined ? `<p class="body-md muted v-yours">${esc(P("yourVote", { answer: pickText(mem.v) }))}</p>` : "";
   if (step.type === "guess") {
     const a = step.answer;
     return `${qHead(step)}${card("check", P("guessAnswer", { answer: a ? pickText(a) : "" }), step.revealLine || step.revealNote || "")}${yours}`;
@@ -266,12 +265,13 @@ function voteScreen(step, ph, mem) {
   const open = ph === "open";
   const voted = mem.v !== undefined;
   let body = "";
-  if (open && (!voted || changing)) {
+  if (open && !voted) {
     body = `${countdown()}<div class="v-opts" role="group" aria-labelledby="qh">${step.options.map((o) => `<button type="button" class="v-opt" data-a="${esc(o.id)}" ${sending ? "disabled" : ""}><span class="lead"><span class="key mono-md">${esc(o.id)}</span><span class="title-md v-t">${esc(o.text)}</span></span></button>`).join("")}</div>`;
   } else {
     const picked = step.options.find((o) => o.id === mem.v);
-    const pickLine = picked ? P("yourPick", { answer: `${picked.id}. ${picked.text}` }) : "";
-    if (open) body = `${countdown()}${card("check", P("youreIn"), pickLine)}<button type="button" class="v-link label-lg" data-change>${esc(P("changeAnswer"))}</button>`;
+    // Voted: the answer is locked in until the reveal (one vote per phone per step)
+    const pickLine = picked ? P("yourVote", { answer: `${picked.id}. ${picked.text}` }) : "";
+    if (open) body = `${countdown()}${card("lock", P("youreIn"), pickLine)}`;
     else if (state.tie) body = card("lock", P("tie"), pickLine, "quiet");
     else if (voted) body = card("lock", P("locked"), pickLine);
     else body = card("lock", P("lockedNoVote"), "", "quiet");
@@ -282,10 +282,6 @@ function voteScreen(step, ph, mem) {
   app.innerHTML = `${qHead(step)}${sum}${body}`;
   tickCountdowns();
   if (state.phase === "open") app.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => send(b.dataset.a)));
-  app.querySelector("[data-change]")?.addEventListener("click", () => {
-    changing = true;
-    render(true);
-  });
 }
 
 // ------------------------------------------------------------------ the situation sheet
@@ -334,11 +330,10 @@ async function post(path, body) {
   }
   return { status: 0, data: {} };
 }
-/** One vote per phone per step: a second tap (Change my answer) replaces the first on the server, never adds to it.
- *  Every vote carries the step id and the round; the server answers 200 (counted) or 409 (voting closed, or an old
- *  screen), and says whether an earlier answer from this phone counted. */
+/** One vote per phone per step: the first vote counts and the buttons go away. Every vote carries the step id and the
+ *  round; the server answers 200 (counted, or the vote this phone already gave) or 409 (voting closed, an old screen). */
 async function send(answer) {
-  if (!state || state.phase !== "open" || sending || (memory().v !== undefined && !changing)) return;
+  if (!state || state.phase !== "open" || sending || memory().v !== undefined) return;
   const slot = state.slot;
   const round = state.round;
   sending = true;
@@ -346,20 +341,14 @@ async function send(answer) {
   render(true);
   const { status, data } = await post("/api/vote", { voter: VOTER, slot, round, answer });
   sending = false;
-  changing = false;
   if (state.slot !== slot || state.round !== round) return render(true);
-  if (status === 200 && data.ok && data.answer && data.answer !== answer) {
-    // The server kept a different answer (one that ignores changes): say so, never pretend the change went in
-    remember({ v: data.answer });
-    notice = P("sendFailed");
-  } else if (status === 200 && data.ok) {
+  if (status === 200 && data.ok) {
+    // The vote that counts (this one, or the one this phone already gave for this step)
     remember({ v: data.answer ?? answer });
     announce(P("youreIn"));
     if (navigator.vibrate) navigator.vibrate(40);
-  } else if (status === 409) {
-    if (data.counted) remember({ v: data.counted });
-    notice = data.counted ? P("missedKept") : P("missedVote");
-  } else notice = P("sendFailed");
+  } else if (status === 409) notice = P("missedVote");
+  else notice = P("sendFailed");
   if (data.state) applyState(data.state);
   render(true);
 }
@@ -368,7 +357,6 @@ function applyState(st) {
   if (!st || st.hostOnly) return;
   state = st;
   if (st.vote) voteEnd = Date.now() + (st.vote.remainingMs || 0);
-  if (st.slot !== lastSlot || st.phase !== "open") changing = false;
   if (st.slot !== lastSlot) {
     sending = false;
     notice = "";

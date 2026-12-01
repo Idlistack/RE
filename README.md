@@ -62,8 +62,9 @@ the bars are drawn from, and stored per step (`{ stepId, round, tally, total, wi
 projector, the phones, the reveal, the effects, the Takeaway + Lead line, That night and the routes all read that record. In
 order: a presenter pick made in that step after its lock (A–D or a click; 0 takes it off; shown as "Presenter's
 pick"), else the most votes; a tie or no votes waits for the presenter, and so does the reveal. In Host mode the
-presenter's pick is the decision. One vote per phone per step: a changed vote replaces the old one; votes for
-another step, an old round or after the lock are refused, and the phone is told whether its earlier answer counted.
+presenter's pick is the decision. One vote per phone per step: the first vote counts and the phone then shows it
+("Your vote: B. …") with no buttons until the reveal, also after a reload; a later vote from the same phone is ignored.
+New votes for another step, an old round or after the lock are refused.
 Reopening voting keeps the votes and takes the decision off. `npm run test:voting` checks all of it on every step.
 The four routes (Best, Careful,
 All shortcuts, Too safe) are worked out from the options, never typed in; a route is marked "This room" when it

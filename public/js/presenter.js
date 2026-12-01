@@ -1321,7 +1321,7 @@ function updateTimers() {
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 /** Open (or reopen) voting on a step: a new session, and the step's decision (with any presenter pick) comes off.
- *  Votes already in stay (one per phone; a changed vote replaces the old one). */
+ *  Votes already in stay (one per phone per step; the first vote counts). */
 function startVote(slot, seconds) {
   const d = seconds || cfg("voteSeconds", 60);
   S.vote = { slot, id: newId(), duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };

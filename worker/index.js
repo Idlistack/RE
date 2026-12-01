@@ -10,7 +10,7 @@
 //     Precedence: the presenter's explicit pick in this step → the most votes → a tie or no votes waits (winner null)
 //   - the voting session per step ({ id, options }): reopening voting starts a new session (the decision comes off)
 //   - the room's choice at each question so far (option ids), so phones can show the trip dashboard
-//   - anonymous random voter ids, to allow one vote per phone per step (a changed vote replaces the old one; wiped
+//   - anonymous random voter ids, to allow one vote per phone per step (the first vote counts, later ones are ignored; wiped
 //     on reset)
 // No names, no IP addresses, no personal data.
 
@@ -50,10 +50,6 @@ const validAnswer = (a) => typeof a === "string" && ID_RE.test(a);
 function addToTally(t, a) {
   t.n += 1;
   t.counts[a] = (t.counts[a] || 0) + 1;
-}
-function moveInTally(t, from, to) {
-  t.counts[from] = Math.max(0, (t.counts[from] || 0) - 1);
-  t.counts[to] = (t.counts[to] || 0) + 1;
 }
 const cloneTally = (t) => ({ n: t?.n || 0, counts: { ...(t?.counts || {}) } });
 /** The options sharing the most votes, in the step's own option order (empty when nobody voted). */
@@ -228,9 +224,9 @@ export class Game {
   }
 
 
-  /** One vote per phone per step and session round. A changed vote replaces the old one (counted once). Votes are
-   *  accepted only while the server's phase is "open" for that step and it isn't locked; anything else gets 409 and
-   *  the phone is told whether an earlier answer of its own counted. */
+  /** One vote per phone per step and session round: the first vote counts. A later vote from the same phone for the
+   *  same step is ignored (200, with the vote that counted). New votes are accepted only while the server's phase is
+   *  "open" for that step and it isn't locked; otherwise 409. */
   async vote(body) {
     const { voter, slot, answer, round } = body || {};
     const s = this.state;
@@ -239,23 +235,19 @@ export class Game {
     if (typeof slot !== "string" || !SLOT_RE.test(slot)) return [{ error: "bad slot" }, 400];
     const key = `v:${s.round}:${slot}:${voter}`;
     const previous = await this.ctx.storage.get(key);
-    const open = slot === s.slot && s.phase === "open" && !s.decisions[slot] && (round === undefined || round === s.round);
-    if (!open) {
-      // Same answer resent (a retry after the lock): it counted, say so. Anything else is refused, the same way every time.
-      if (previous && previous === answer && (round === undefined || round === s.round)) return [{ ok: true, duplicate: true, answer: previous, state: this.publicState(false) }, 200];
-      return [{ ok: false, reason: round !== undefined && round !== s.round ? "stale" : "closed", counted: previous || null, state: this.publicState(false) }, 409];
-    }
+    const sameRound = round === undefined || round === s.round;
+    // This phone already voted on this step: its first vote stands; a later one is ignored, open or closed
+    if (previous && sameRound) return [{ ok: true, duplicate: true, ignored: previous !== answer, answer: previous, state: this.publicState(false) }, 200];
+    const open = slot === s.slot && s.phase === "open" && !s.decisions[slot] && sameRound;
+    if (!open) return [{ ok: false, reason: sameRound ? "closed" : "stale", counted: null, state: this.publicState(false) }, 409];
     const options = s.sessions[slot]?.options || [];
     if (options.length && !options.includes(answer)) return [{ error: "bad answer" }, 400];
-    if (previous === answer) return [{ ok: true, duplicate: true, answer, state: this.publicState(false) }, 200];
-    const t = (s.tallies[slot] = s.tallies[slot] || emptyTally());
-    if (previous) moveInTally(t, previous, answer);
-    else addToTally(t, answer);
+    addToTally((s.tallies[slot] = s.tallies[slot] || emptyTally()), answer);
     this.ctx.storage.put(key, answer);
     this.ctx.storage.put("state", s);
-    this.sendTo("presenter", this.publicState(true)); // the projector's bars move at once (a new or a changed vote)
+    this.sendTo("presenter", this.publicState(true)); // the projector's bars move at once
     this.scheduleBroadcast(false);
-    return [{ ok: true, answer, changed: !!previous, state: this.publicState(false) }, 200];
+    return [{ ok: true, answer, state: this.publicState(false) }, 200];
   }
 
   /** Lock a step: freeze its tally and decide (once per voting session). */
