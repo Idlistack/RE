@@ -380,6 +380,7 @@ function chapterText(s, stop) {
     const p = place(C.stops.slice(s.stop).find((x) => place(x)));
     return p ? U("towards", { place: p.name, km: km(p.km) }) : U("onTheRoad");
   }
+  if (stop?.warmup && stop.chapter) return U("warmupChapter", { name: stop.chapter }); // Bengaluru: the warm-up, every screen
   if (!stop?.chapter || isSiteScreen(s, stop)) return "";
   const { n, total } = stopNumber(C, stop);
   return U("chapter", { n, total, name: stop.chapter });
@@ -906,7 +907,7 @@ function patchStop(root, s, stop) {
     story.textContent = st ? st.text : "";
   }
   const qn = root.querySelector("[data-qn]");
-  if (qn) qn.textContent = ctx?.type === "question" ? questionOf(C, ctx.id) : "";
+  if (qn) qn.textContent = ctx?.type === "question" ? questionOf(C, ctx.id) : ctx?.type === "guess" && stop.warmup ? U("warmupQuestion") : "";
   // A team stop's LISTEN: the voices are in the team card; the right side names the place
   const head = root.querySelector("[data-head]");
   // LISTEN names the place; from VOTE on, the question
@@ -938,6 +939,9 @@ function refreshStatus(root, s, ctx) {
 function statusHTML(s, ctx) {
   if (!ctx) return "";
   const voted = live.on ? `<span class="st-voted" data-voted></span>` : "";
+  // Voting is open but the presenter hasn't started the countdown: people read the question (and can vote already)
+  if (["vote", "listen"].includes(s.beat) && S.vote.slot === ctx.id && S.vote.waiting && !S.closed[ctx.id])
+    return `<span class="st-label pcb st-open"><i class="dot pulse"></i>${esc(U("votingOpenRead"))}</span>${voted}`;
   if (s.beat === "vote" && !S.closed[s.slot])
     return live.on
       ? `<span class="st-label pcb st-open"><i class="dot pulse"></i>${esc(U("votingOpen"))}</span><span class="st-label st-up">${esc(U("timesUp"))}</span><span class="st-clock pcb" data-clock></span>${voted}`
@@ -961,7 +965,11 @@ function afterHTML(s, ctx) {
     const o = optionOf(ctx, roomChoice(ctx));
     return o ? `<div class="outcome" data-t="${esc(o.type)}">${chipsHTML([{ cls: "type", text: typeLabel(C, o.type) }, ...effectChips(C, o)], "big")}<p class="outcome-line pretty">${esc(o.outcome || "")}</p></div>` : "";
   }
-  if (s.beat === "reveal" && ctx.type === "guess") return `<p class="reveal-note balance">${esc(ctx.revealNote || "")}</p>${ctx.revealLine ? `<p class="reveal-line balance">${esc(ctx.revealLine)}</p>` : ""}`;
+  if (s.beat === "reveal" && ctx.type === "guess") {
+    // The warm-up's cost (whatever the room picked): the chips, and the line that points at the dashboard
+    const fx = ctx.effect ? `<div class="outcome warmup">${chipsHTML(effectChips(C, ctx.effect), "big")}${ctx.effectLine ? `<p class="outcome-line pretty">${esc(ctx.effectLine)}</p>` : ""}</div>` : "";
+    return `<p class="reveal-note balance">${esc(ctx.revealNote || "")}</p>${ctx.revealLine ? `<p class="reveal-line balance">${esc(ctx.revealLine)}</p>` : ""}${fx}`;
+  }
   return "";
 }
 
@@ -1272,9 +1280,9 @@ function renderRoad(s, stop, forward, T) {
 // ------------------------------------------------------------------ timers: THINK and VOTE clocks (mm:ss and a draining bar)
 const voteView = () => {
   const v = S.vote;
-  if (!v?.slot) return { slot: null, duration: 0, remainingMs: 0, paused: false, locked: false, running: false };
+  if (!v?.slot) return { slot: null, duration: 0, remainingMs: 0, paused: false, locked: false, running: false, waiting: false };
   const left = v.locked ? 0 : v.paused || !v.endsAt ? v.left : Math.max(0, v.endsAt - Date.now());
-  return { slot: v.slot, duration: v.duration, remainingMs: left, paused: !!v.paused, locked: !!v.locked, running: !!v.endsAt && !v.paused && !v.locked };
+  return { slot: v.slot, duration: v.duration, remainingMs: left, paused: !!v.paused, locked: !!v.locked, running: !!v.endsAt && !v.paused && !v.locked, waiting: !!v.waiting && !v.locked };
 };
 let lastTick = 0;
 function showClock(root, ms, frac, paused, up = false) {
@@ -1305,11 +1313,15 @@ function updateTimers() {
       return commit();
     }
   }
-  if (s.beat === "vote") {
+  if (s.beat === "vote" || (s.beat === "listen" && vs)) {
     const v = voteView();
-    const on = v.slot === s.slot && !v.locked && !S.closed[s.slot];
-    showClock(root, on ? v.remainingMs : 0, on && v.duration ? v.remainingMs / (v.duration * 1000) : 0, v.paused, on && v.remainingMs <= 0);
-    if (on && live.on && !openedAt[s.slot]) openedAt[s.slot] = Date.now();
+    const id = s.beat === "vote" ? s.slot : vs.id;
+    const on = v.slot === id && !v.locked && !S.closed[id];
+    // Before the presenter starts it: no clock, no bar (voting is open, the room reads the question)
+    root.querySelector(".card")?.classList.toggle("vote-waiting", on && v.waiting);
+    root.querySelector(".card")?.classList.toggle("vote-on", on);
+    showClock(root, on ? v.remainingMs : 0, on && v.duration ? v.remainingMs / (v.duration * 1000) : 0, v.paused, on && !v.waiting && v.remainingMs <= 0);
+    if (on && live.on && !openedAt[id]) openedAt[id] = Date.now();
     if (on && v.running) {
       const sec = Math.ceil(v.remainingMs / 1000);
       if (sec <= 5 && sec >= 1 && sec !== lastTick) {
@@ -1322,18 +1334,30 @@ function updateTimers() {
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 /** Open (or reopen) voting on a step: a new session, and the step's decision (with any presenter pick) comes off.
- *  Votes already in stay (one per phone per step; the first vote counts). */
-function startVote(slot, seconds) {
-  const d = seconds || cfg("voteSeconds", 60);
-  S.vote = { slot, id: newId(), duration: d, endsAt: Date.now() + d * 1000, left: d * 1000, paused: false, locked: false };
+ *  Votes already in stay (one per phone per step; the first vote counts). wait: voting is open but the countdown
+ *  waits for the presenter (startTimer); otherwise it runs at once. */
+function startVote(slot, seconds, wait = false) {
+  const d = seconds || cfg("voteSeconds", 120);
+  S.vote = { slot, id: newId(), duration: d, endsAt: wait ? null : Date.now() + d * 1000, left: d * 1000, paused: false, locked: false, waiting: wait };
   delete S.closed[slot];
   delete S.decisions[slot];
   lastTick = 0;
 }
+/** The presenter is ready: the countdown starts (voting was already open). */
+function startTimer() {
+  const v = S.vote;
+  S.vote = { ...v, waiting: false, paused: false, endsAt: Date.now() + v.left };
+  lastTick = 0;
+}
+/** Voting is open on the step on screen and its countdown hasn't started yet. */
+function timerWaiting(s = scr()) {
+  const vs = voteStepAt(s);
+  return !!vs && S.vote.slot === vs.id && !!S.vote.waiting && !S.vote.locked && !S.closed[vs.id];
+}
 /** Lock: voting stops. In Live mode the server makes the decision from its frozen tally (the next sync brings it
  *  back); in Host mode the decision is the presenter's pick (already made, or still to come). */
 function lockVotes(slot) {
-  S.vote = { ...S.vote, locked: true, endsAt: null, left: 0, paused: false };
+  S.vote = { ...S.vote, locked: true, endsAt: null, left: 0, paused: false, waiting: false };
   S.closed[slot] = true;
   sound.lock();
 }
@@ -1355,9 +1379,11 @@ function go(t) {
   }
   S.i = t;
   // Voting opens with the question: on the situation screen or the question screen, whichever comes first (moving
-  // between them keeps the countdown and the votes)
+  // between them keeps the countdown and the votes). Live: the countdown waits for the presenter's next press; from
+  // the situation screen that press shows the question screen and starts it. Host mode: it runs at once.
   const vs = voteStepAt(s);
-  if (vs && S.vote.slot !== vs.id && !S.closed[vs.id] && !S.decisions[vs.id]) startVote(vs.id);
+  if (vs && S.vote.slot !== vs.id && !S.closed[vs.id] && !S.decisions[vs.id]) startVote(vs.id, 0, live.on);
+  if (fwd && s.beat === "vote" && SCREENS[from]?.beat === "listen" && timerWaiting(s)) startTimer();
   if (s.beat === "locked" && !S.closed[s.slot]) lockVotes(s.slot);
   if (s.beat === "reveal") sound.reveal();
   if (s.beat === "fired") sound.roar();
@@ -1374,6 +1400,11 @@ function go(t) {
 }
 function next() {
   if (busy || modalOpen) return;
+  // On the question screen with voting open and the countdown not started: this press starts it (same screen)
+  if (scr().beat === "vote" && timerWaiting()) {
+    startTimer();
+    return commit();
+  }
   go(nextFrom(S.i + 1));
 }
 function back() {
@@ -1396,7 +1427,7 @@ function skip() {
 /** Lock now (on VOTE), or reopen voting with a fresh countdown (on a closed VOTE or on LOCK). */
 function toggleVote() {
   const s = scr();
-  if (s.beat === "vote" && !S.closed[s.slot]) return next();
+  if (s.beat === "vote" && !S.closed[s.slot]) return busy || modalOpen ? undefined : go(nextFrom(S.i + 1)); // lock
   const vi = s.beat === "locked" ? s.i - 1 : s.beat === "vote" ? s.i : -1;
   if (vi < 0) return;
   startVote(SCREENS[vi].slot);
@@ -1405,7 +1436,7 @@ function toggleVote() {
 }
 function pauseTimer() {
   const s = scr();
-  if (s.beat !== "vote" || S.vote.slot !== s.slot || S.vote.locked) return;
+  if (s.beat !== "vote" || S.vote.slot !== s.slot || S.vote.locked || S.vote.waiting) return;
   const v = S.vote;
   S.vote = v.paused ? { ...v, paused: false, endsAt: Date.now() + v.left } : { ...v, paused: true, left: Math.max(0, v.endsAt - Date.now()), endsAt: null };
   commit();
@@ -1415,8 +1446,9 @@ function extendTimer(sec = cfg("extendSeconds", 15)) {
   if (s.beat !== "vote") return;
   if (S.closed[s.slot] || S.vote.slot !== s.slot) return; // "+15 s" only extends an open vote
   const v = S.vote;
-  const left = (v.paused ? v.left : Math.max(0, v.endsAt - Date.now())) + sec * 1000;
-  S.vote = { ...v, left, endsAt: v.paused ? null : Date.now() + left, duration: Math.max(v.duration, Math.ceil(left / 1000)) };
+  const held = v.paused || v.waiting || !v.endsAt;
+  const left = (held ? v.left : Math.max(0, v.endsAt - Date.now())) + sec * 1000;
+  S.vote = { ...v, left, endsAt: held ? null : Date.now() + left, duration: Math.max(v.duration, Math.ceil(left / 1000)) };
   commit();
 }
 /** The presenter's pick for the step on screen, by letter, number or click; index -1 (key 0) takes it off.
@@ -1574,7 +1606,7 @@ function renderDock(force) {
   const voting = step && isVoteStep(step) && ["vote", "locked"].includes(s.beat);
   const b = (cmd, ic, label = "", cls = "", title = label) => `<button type="button" class="d-btn ${cls}" data-cmd="${cmd}" title="${esc(title)}">${icon(ic)}${label ? `<span>${esc(label)}</span>` : ""}</button>`;
   const ctl = [];
-  if (s.beat === "vote" && !S.closed[s.slot] && !v.locked) ctl.push(b("pause", v.paused ? "play_arrow" : "pause", "", "", v.paused ? "Resume" : "Pause"), b("extend", "add", "15 s", "", "Add 15 seconds"));
+  if (s.beat === "vote" && !S.closed[s.slot] && !v.locked && !v.waiting) ctl.push(b("pause", v.paused ? "play_arrow" : "pause", "", "", v.paused ? "Resume" : "Pause"), b("extend", "add", "15 s", "", "Add 15 seconds"));
   else if (voting) ctl.push(b("closeVote", "restart_alt", "Reopen voting"));
   if (canSkip() != null) ctl.push(b("skip", "skip_next", "Skip the pump"));
 
@@ -1597,7 +1629,7 @@ function renderDock(force) {
   const html = `<div class="d-box">${panel}${msgs ? `<div class="d-msgs">${msgs}</div>` : ""}
     <div class="d-bar">
       ${b("back", "arrow_back", "", "", "Back")}
-      <button type="button" class="d-btn go" data-cmd="next" ${busy || nextFrom(S.i + 1) > last ? "disabled" : ""}>${icon("arrow_forward")}<span>${esc(nextLabel(SCREENS, S.i, skipAt))}</span></button>
+      <button type="button" class="d-btn go" data-cmd="next" ${busy || nextFrom(S.i + 1) > last ? "disabled" : ""}>${icon("arrow_forward")}<span>${esc(s.beat === "vote" && timerWaiting(s) ? `Start the ${mss(v.remainingMs)} timer` : nextLabel(SCREENS, S.i, skipAt))}</span></button>
       ${ctl.length ? `<i class="d-sep"></i>${ctl.join("")}` : ""}
       <i class="d-sep"></i>
       ${live.canReturn && !live.on ? b("returnLive", "bolt", "Return to Live", "warn") : `<button type="button" class="d-btn" data-cmd="mode" title="${live.on ? "Switch to Host mode" : "Go live"}"><i class="d-dot ${live.on ? "on" : ""}"></i><span>${live.on ? `Live · ${live.riders}` : U("hostMode")}</span></button>`}
@@ -1873,7 +1905,7 @@ function syncServer() {
   const want = { ...desired(), seq: Date.now() * 1000 + (seqN++ % 1000) };
   const s = scr();
   const v = voteView();
-  const vote = v.slot === want.slot && (s.beat === "vote" || s.beat === "listen") ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, locked: v.locked || !!S.closed[s.slot] } : null;
+  const vote = v.slot === want.slot && (s.beat === "vote" || s.beat === "listen") ? { remainingMs: v.remainingMs, duration: v.duration, paused: v.paused, waiting: v.waiting, locked: v.locked || !!S.closed[s.slot] } : null;
   live.chain = live.chain.then(async () => {
     if (!live.on) return;
     try {
@@ -1914,7 +1946,7 @@ function renderJoinQr() {
   const s = scr();
   const v = voteView();
   const open = s.beat === "vote" && !S.closed[s.slot] && v.slot === s.slot && !v.locked;
-  const vText = open ? `${U("votingOpen")} · ${mss(v.remainingMs)}${v.paused ? " · paused" : ""}` : "";
+  const vText = open ? (v.waiting ? `${U("votingOpen")} · timer not started` : `${U("votingOpen")} · ${mss(v.remainingMs)}${v.paused ? " · paused" : ""}`) : "";
   const vote = el.querySelector("[data-jq-vote]");
   if (vote.textContent !== vText) vote.textContent = vText;
 }

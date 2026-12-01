@@ -187,7 +187,14 @@ try {
         await P.evaluate(() => { window.__ride.state.vote.endsAt = Date.now() + 600; });
         const locked = await until(async () => screens[(await at()).i].beat === "locked", 6000);
         ok(!!locked && (await api("/api/state")).data.phase === "closed", "q4: the countdown locks the votes by itself at 0");
-      } else await next(); // lock
+      } else {
+        // The countdown waits for the presenter on the warm-up's question screen: → starts it, then → locks
+        if (await P.evaluate(() => !!window.__ride.state.vote.waiting)) {
+          await P.keyboard.press("ArrowRight");
+          ok(!!(await until(() => P.evaluate(() => !!window.__ride.state.vote.endsAt), 3000)), `${id}: → starts the countdown on the same screen`);
+        }
+        await next(); // lock
+      }
       const d = await until(() => P.evaluate((id) => window.__ride.state.decisions[id]?.winner, id), 6000);
       ok(d === WIN[id], `${id}: the room's choice is the majority (${d})`);
       prevStep = id;

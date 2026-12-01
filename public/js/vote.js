@@ -72,7 +72,8 @@ const tripHere = (s) => tripAt(C, SCREENS, s ? s.i : 0, choiceOf);
 /** A waiting cue in the status card: a round badge with an icon, a line, an optional sub-line. */
 const card = (ic, big, sub = "", cls = "") =>
   `<div class="v-card ${cls}"><span class="badge">${ic === "!" ? warn() : icon(ic)}</span><div class="txt"><h2 class="headline-lg-m balance">${esc(big)}</h2>${sub ? `<p class="body-md muted">${esc(sub)}</p>` : ""}</div>${cls.includes("waiting") ? `<span class="wait"><i></i></span>` : ""}</div>`;
-const qHead = (step) => `<div class="q-head">${step.type === "question" ? `<span class="mono-md caps">${esc(questionOf(C, step.id))}</span>` : ""}<h1 class="headline-lg-m balance" id="qh">${esc(step.question)}</h1></div>`;
+const qLabel = (step) => (step.type === "question" ? questionOf(C, step.id) : step.type === "guess" && C.stops.find((st) => st.steps.includes(step))?.warmup ? P("warmup") : "");
+const qHead = (step) => `<div class="q-head">${qLabel(step) ? `<span class="mono-md caps">${esc(qLabel(step))}</span>` : ""}<h1 class="headline-lg-m balance" id="qh">${esc(step.question)}</h1></div>`;
 /** A real countdown: seconds left and a draining bar (updated four times a second). At 0, voting stays open until
  *  the presenter locks it: "Time's up. Locking soon." */
 const countdown = () => `<div class="v-count" data-count><span class="mono-md" data-left></span><span class="v-bar"><i data-bar></i></span></div>`;
@@ -135,6 +136,9 @@ function side() {
   } else if (!conn.ok) {
     el.className = "v-side bad";
     el.innerHTML = `${icon("wifi_off")}<span class="label-sm">${esc(P("reconnecting"))}</span>`;
+  } else if (state.phase === "open" && v && !v.locked && v.waiting) {
+    el.className = "v-side";
+    el.innerHTML = `<i class="dot" aria-hidden="true"></i><span class="label-sm">${esc(C.ui.votingOpen)}</span>`;
   } else if (state.phase === "open" && v && !v.locked) {
     const left = v.running ? Math.max(0, voteEnd - Date.now()) : v.remainingMs;
     el.className = "v-side";
@@ -150,9 +154,11 @@ function tickCountdowns() {
     const t = state?.vote;
     const left = !t ? 0 : t.locked ? 0 : t.running ? Math.max(0, voteEnd - Date.now()) : t.remainingMs;
     const frac = t?.duration ? left / (t.duration * 1000) : 0;
-    box.querySelector("[data-left]").textContent = left > 0 ? P("seconds", { n: Math.ceil(left / 1000) }) : P("timesUp");
-    box.querySelector("[data-bar]").style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
-    box.classList.toggle("low", left < 6000);
+    const wait = !!t?.waiting && !t.locked; // voting is open; the presenter hasn't started the countdown yet
+    box.querySelector("[data-left]").textContent = wait ? P("readQuestion") : left > 0 ? P("seconds", { n: Math.ceil(left / 1000) }) : P("timesUp");
+    box.querySelector("[data-bar]").style.transform = `scaleX(${wait ? 1 : Math.max(0, Math.min(1, frac))})`;
+    box.classList.toggle("low", !wait && left < 6000);
+    box.classList.toggle("waiting", wait);
   });
 }
 
@@ -243,7 +249,9 @@ function revealHTML(step, mem) {
   const yours = mem.v !== undefined ? `<p class="body-md muted v-yours">${esc(P("yourVote", { answer: pickText(mem.v) }))}</p>` : "";
   if (step.type === "guess") {
     const a = step.answer;
-    return `${qHead(step)}${card("check", P("guessAnswer", { answer: a ? pickText(a) : "" }), step.revealLine || step.revealNote || "")}${yours}`;
+    // The warm-up's cost, whatever the room picked: "+1 min, +₹10", and the line that points at the dashboard
+    const fx = step.effect ? `<p class="body-md v-warmup"><b>${esc(effectPhrase(C, step.effect))}</b>${step.effectLine ? ` · ${esc(step.effectLine)}` : ""}</p>` : "";
+    return `${qHead(step)}${card("check", P("guessAnswer", { answer: a ? pickText(a) : "" }), step.revealLine || step.revealNote || "")}${fx}${yours}`;
   }
   const o = state.pick ? optionOf(step, state.pick) : null;
   if (!o) return `${qHead(step)}${card("visibility", P("lookUp"))}${yours}`;

@@ -2,6 +2,8 @@
 
 Generated from `public/content/en.json` by `node tools/script.mjs`, in screen order. Text marked _(not on screen)_ is for the presenter only.
 
+**Voting:** it opens when the question appears (the situation screen for Q1–Q4, the question screen for the warm-up); phones can vote, the status reads “Voting open · read the question” and no timer runs. The presenter's next press (→) starts the 2:00 countdown on the projector and phones (from a situation screen it also shows the question screen). The votes lock at 0 or when the presenter locks; the reveal always locks first. +15 s extends an open timer; V reopens a locked vote. Host mode: the timer starts with the question, as before.
+
 **Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.
 
 **Build steps** (on the route bar, under their place): Data (Q1, Adilabad) · Delivery (Q2, Adilabad) · Privacy (Q3, Nagpur) · System (Q4, Jhansi). The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.
@@ -57,21 +59,23 @@ _Presenter note (not on screen): Ask the room if they're ready, then fire it up.
 - Take a shortcut, and there's a hidden cost later.
 _Presenter note (not on screen): One screen, short. Point at the dashboard on the lead motorcycle: arrival, fuel and hidden costs stay on screen all the way._
 
-## Stop 1 of 6 · Bengaluru
+## Warm-up · Bengaluru (header: WARM-UP · BENGALURU)
 
 Crew line on screen: “A friend shared this website with us for bird spotting.”
 
 Website: **Hakki** (Bird photography website, https://hakki.photos/).
 _Presenter note (not on screen): Click the website (or press →) to bring it up full screen. Scroll with the mouse wheel or ↓ ↑. Then ask who built it._
 
-**Guess: Who do you think built it?**
+**Warm-up question (phones: “Warm-up”): Who do you think built it?**
 - A. A bird photographer who knows some coding
 - B. A freelance designer
 - C. A small web development team
 - D. A Finance Guy ← the answer
 
 Reveal: **A Financial Guy with AI.**
-_Presenter note (not on screen): A quick guess, not one of the four questions. Lock it, then reveal who built it._
+
+Whatever the room picks: +1 min, +₹10 (chips under the answer) · “Every answer costs time and fuel. Watch the dashboard.” The dashboard moves to 6:01 PM · ₹2,010. No hidden cost.
+_Presenter note (not on screen): The warm-up, not one of the four questions. Voting opens with the question; press → to start the 2:00 timer, then lock and reveal who built it. Whatever the room picks costs 1 minute and ₹10: point at the dashboard._
 
 **Takeaway + Lead** (one card, two columns; the left fades in, then the right):
 - TAKEAWAY: **Anyone can build now.**
@@ -230,10 +234,10 @@ _Presenter note (not on screen): Read the four lines: this is the system the roo
 
 | Route | Picks | Arrival | Fuel | Hidden costs |
 |---|---|---|---|---|
-| Best route | B, A, B, B | 6:30 PM | ₹2,600 | 0 |
-| Careful route | C, C, C, C | 8:00 PM | ₹2,800 | 0 |
-| All shortcuts | A, B, A, A | 8:00 PM | ₹7,700 | 4 |
-| Too safe | D, D, D, D | 10:30 PM | ₹4,100 | 0 |
+| Best route | B, A, B, B | 6:31 PM | ₹2,610 | 0 |
+| Careful route | C, C, C, C | 8:01 PM | ₹2,810 | 0 |
+| All shortcuts | A, B, A, A | 8:01 PM | ₹7,710 | 4 |
+| Too safe | D, D, D, D | 10:31 PM | ₹4,110 | 0 |
 
 Under the routes: **Nobody made it by 6:00. The best choices get you closest.**
 

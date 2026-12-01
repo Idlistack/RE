@@ -580,6 +580,12 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 /* The timer bar shows while voting; its room is kept after, so the answers never move */
 [data-beat="locked"] .q-meter, [data-beat="reveal"] .q-meter { visibility: hidden; }
 [data-beat="listen"] .q-meter, [data-beat="listen"] .opts, [data-beat="listen"] .q-top { display: none; }
+/* Voting open, the countdown not started: the situation screen shows the status row; no clock, no bar */
+[data-beat="listen"] .card.vote-on .q-top { display: flex; }
+[data-beat="listen"] .qcard.vote-on .q-status { visibility: visible; }
+.card.vote-waiting .q-meter { visibility: hidden; }
+/* The warm-up's cost under the reveal */
+.outcome.warmup { margin-top: var(--g-md); }
 
 /* Answers: the share of votes fills each card from the left */
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--g-sm); }
