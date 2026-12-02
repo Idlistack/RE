@@ -169,10 +169,10 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 
 /* ================================================================ v5-final */
 /* The one-line situation under the question */
-.v-sum { margin-top: calc(var(--g-sm) * -1); color: var(--l-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--pc); padding-left: var(--g-sm); }
-/* Big answers, up to two lines */
+.v-sum { margin-top: calc(var(--g-sm) * -1); color: var(--l-on-surface-variant); border-left: 3px solid var(--pc); padding-left: var(--g-sm); }
+/* Big answers, always in full (they wrap to as many lines as they need; the button grows) */
 .v-opt { padding: var(--g-md); min-height: 64px; }
-.v-opt .v-t { font-size: 17px; line-height: 23px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v-opt .v-t { font-size: 17px; line-height: 23px; }
 .v-rules { display: flex; flex-direction: column; gap: var(--g-xs); margin-top: var(--g-sm); }
 .v-cost { font-family: var(--f-mono); color: #92400E; }
 /* Arif's spreadsheet, the 3-row mini version in the situation sheet (scrolls sideways for the last columns) */
@@ -233,3 +233,14 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .v-design { display: flex; flex-direction: column; gap: var(--g-sm); }
 .v-design li { padding: var(--g-sm) var(--g-md); border-radius: var(--r-md); background: var(--l-surface-lowest); border: 1px solid var(--l-outline-variant); }
 .v-design .label-sm { color: var(--l-on-surface-variant); }
+.v-io-head { text-align: center; }
+
+/* Nothing on a phone is ever cut short: answers wrap in full. To keep the four answers on screen, only the spacing
+   tightens (the font stays): the button's padding, the gap between buttons, the gap above the timer. The letter badge
+   stays centred as the button grows; a long list may scroll. */
+.v-opt { padding: 12px var(--g-md); min-height: 56px; align-items: center; }
+.v-opt .lead { align-items: center; min-width: 0; }
+.v-opt .v-t { overflow-wrap: anywhere; }
+.v-opts { gap: 10px; }
+main:has(.v-opts) { gap: var(--g-md); justify-content: flex-start; }
+.v-ledger .w { white-space: normal; overflow: visible; }
